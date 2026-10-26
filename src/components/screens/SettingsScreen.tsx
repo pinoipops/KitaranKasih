@@ -1,0 +1,381 @@
+import React, { useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  Bell,
+  Check,
+  ChevronLeft,
+  Download,
+  HardDrive,
+  Heart,
+  Lock,
+  RefreshCw,
+  Save,
+  Shield,
+  Sparkles,
+  Trash2,
+  Upload,
+} from 'lucide-react';
+import { UserSettings } from '../../types/cycle';
+import { exportDataAsJSON, importDataFromJSON } from '../../utils/storage';
+import { DisclaimerBox } from '../common/DisclaimerBox';
+
+interface SettingsScreenProps {
+  settings: UserSettings;
+  isSampleData: boolean;
+  onUpdateSettings: (newSettings: Partial<UserSettings>) => void;
+  onLoadSampleData: () => void;
+  onClearSampleData: () => void;
+  onClearAllData: () => void;
+  onBack: () => void;
+}
+
+export const SettingsScreen: React.FC<SettingsScreenProps> = ({
+  settings,
+  isSampleData,
+  onUpdateSettings,
+  onLoadSampleData,
+  onClearSampleData,
+  onClearAllData,
+  onBack,
+}) => {
+  const [wifeName, setWifeName] = useState(settings.wifeName || 'Isteri');
+  const [husbandName, setHusbandName] = useState(settings.husbandName || 'Suami');
+  const [cycleLength, setCycleLength] = useState(settings.defaultCycleLength || 28);
+  const [periodDuration, setPeriodDuration] = useState(settings.defaultPeriodDuration || 5);
+  const [lutealLength, setLutealLength] = useState(settings.estimatedLutealLength || 14);
+  const [partnerConsent, setPartnerConsent] = useState(settings.partnerSharingConsent || false);
+  const [remindersEnabled, setRemindersEnabled] = useState(true);
+
+  const [savedSuccess, setSavedSuccess] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleSaveSettings = (e: React.FormEvent) => {
+    e.preventDefault();
+    onUpdateSettings({
+      wifeName: wifeName.trim() || 'Isteri',
+      husbandName: husbandName.trim() || 'Suami',
+      defaultCycleLength: Number(cycleLength),
+      defaultPeriodDuration: Number(periodDuration),
+      estimatedLutealLength: Number(lutealLength),
+      partnerSharingConsent: partnerConsent,
+    });
+    setSavedSuccess(true);
+    setTimeout(() => setSavedSuccess(false), 2000);
+  };
+
+  const handleExportJSON = () => {
+    const jsonStr = exportDataAsJSON();
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `teman-kitaran-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleImportClick = () => {
+    if (fileInputRef.current) {
+      fileInputRef.current.click();
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const content = event.target?.result as string;
+      const res = importDataFromJSON(content);
+      if (res.success) {
+        alert('Data berjaya diimport! Halaman akan dimuatkan semula.');
+        window.location.reload();
+      } else {
+        alert('Ralat semasa import fail: ' + res.error);
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const handleResetConfirm = () => {
+    if (
+      window.confirm(
+        'AMARAN: Adakah anda pasti mahu memadam SEMUA rekod dan tetapan Teman Kitaran pada peranti ini? Tindakan ini tidak boleh diundur.'
+      )
+    ) {
+      onClearAllData();
+      window.location.reload();
+    }
+  };
+
+  return (
+    <div className="space-y-4 pb-28 px-4 pt-3">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <button
+          onClick={onBack}
+          className="inline-flex items-center gap-1 text-xs text-[#5C5650] hover:text-[#242120] py-1 px-2 rounded-lg hover:bg-[#F2ECE4] transition-colors"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          <span>Kembali</span>
+        </button>
+
+        <h2 className="text-sm font-serif font-bold text-[#242120]">
+          Tetapan & Privasi
+        </h2>
+
+        <div className="w-12" />
+      </div>
+
+      <form onSubmit={handleSaveSettings} className="space-y-4">
+        {/* Partner Profile Names */}
+        <div className="tk-card p-4 space-y-3 bg-white">
+          <h3 className="font-serif text-sm font-semibold text-[#242120] flex items-center gap-2">
+            <Heart className="w-4 h-4 text-[#7A223B]" />
+            <span>Panggilan Pasangan</span>
+          </h3>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[11px] text-[#7A726A]">Nama / Panggilan Isteri</label>
+              <input
+                type="text"
+                value={wifeName}
+                onChange={(e) => setWifeName(e.target.value)}
+                className="w-full mt-1 px-3 py-2 bg-[#FAF8F5] rounded-xl border border-[#DDD5CB] text-xs text-[#242120] focus:outline-hidden focus:border-[#7A223B]"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] text-[#7A726A]">Nama / Panggilan Suami</label>
+              <input
+                type="text"
+                value={husbandName}
+                onChange={(e) => setHusbandName(e.target.value)}
+                className="w-full mt-1 px-3 py-2 bg-[#FAF8F5] rounded-xl border border-[#DDD5CB] text-xs text-[#242120] focus:outline-hidden focus:border-[#7A223B]"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Cycle Length Assumptions */}
+        <div className="tk-card p-4 space-y-3 bg-white">
+          <div className="flex items-center justify-between">
+            <h3 className="font-serif text-sm font-semibold text-[#242120]">
+              Andaian Parameter Kitaran
+            </h3>
+            <span className="text-[11px] text-[#7A726A]">Boleh diubah</span>
+          </div>
+          <p className="text-[11px] text-[#7A726A] leading-relaxed">
+            Digunakan sebagai unjuran awal sehingga sekurang-kurangnya 3 kitaran lengkap direkodkan.
+          </p>
+
+          <div className="grid grid-cols-3 gap-2 pt-1">
+            <div>
+              <label className="block text-[10px] text-[#7A726A]">Panjang Kitaran</label>
+              <div className="mt-1 flex items-center bg-[#FAF8F5] border border-[#DDD5CB] rounded-xl px-2.5 py-1.5">
+                <input
+                  type="number"
+                  min="20"
+                  max="50"
+                  value={cycleLength}
+                  onChange={(e) => setCycleLength(Number(e.target.value))}
+                  className="w-full bg-transparent text-xs text-[#242120] focus:outline-hidden font-medium"
+                />
+                <span className="text-[10px] text-[#8C847D]">hari</span>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[10px] text-[#7A726A]">Tempoh Haid</label>
+              <div className="mt-1 flex items-center bg-[#FAF8F5] border border-[#DDD5CB] rounded-xl px-2.5 py-1.5">
+                <input
+                  type="number"
+                  min="2"
+                  max="14"
+                  value={periodDuration}
+                  onChange={(e) => setPeriodDuration(Number(e.target.value))}
+                  className="w-full bg-transparent text-xs text-[#242120] focus:outline-hidden font-medium"
+                />
+                <span className="text-[10px] text-[#8C847D]">hari</span>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-[10px] text-[#7A726A]">Fasa Luteal</label>
+              <div className="mt-1 flex items-center bg-[#FAF8F5] border border-[#DDD5CB] rounded-xl px-2.5 py-1.5">
+                <input
+                  type="number"
+                  min="10"
+                  max="18"
+                  value={lutealLength}
+                  onChange={(e) => setLutealLength(Number(e.target.value))}
+                  className="w-full bg-transparent text-xs text-[#242120] focus:outline-hidden font-medium"
+                />
+                <span className="text-[10px] text-[#8C847D]">hari</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Privacy & Consent Controls */}
+        <div className="tk-card p-4 space-y-3 bg-white">
+          <div className="flex items-center gap-2">
+            <Shield className="w-4 h-4 text-[#7A223B]" />
+            <h3 className="font-serif text-sm font-semibold text-[#242120]">
+              Kawalan Privasi & Perkongsian
+            </h3>
+          </div>
+
+          <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FAF8F5] border border-[#EAE3DA]">
+            <div>
+              <span className="text-xs font-medium text-[#242120] block">
+                Kebenaran Perkongsian Catatan
+              </span>
+              <span className="text-[10px] text-[#7A726A]">
+                Hanya nota yang ditanda "Kongsi" boleh dibaca oleh pasangan
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={partnerConsent}
+              onChange={(e) => setPartnerConsent(e.target.checked)}
+              className="rounded text-[#7A223B] focus:ring-[#7A223B] w-4 h-4"
+            />
+          </div>
+
+          <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FAF8F5] border border-[#EAE3DA]">
+            <div>
+              <span className="text-xs font-medium text-[#242120] block">
+                Peringatan Lembut Harian (Simulasi)
+              </span>
+              <span className="text-[10px] text-[#7A726A]">
+                Peringatan empati & tip suami di skrin utama
+              </span>
+            </div>
+            <input
+              type="checkbox"
+              checked={remindersEnabled}
+              onChange={(e) => setRemindersEnabled(e.target.checked)}
+              className="rounded text-[#7A223B] focus:ring-[#7A223B] w-4 h-4"
+            />
+          </div>
+        </div>
+
+        {/* Save button */}
+        <button
+          type="submit"
+          className="w-full py-2.5 px-4 rounded-xl bg-[#7A223B] text-white text-xs font-medium hover:bg-[#631B30] transition-colors flex items-center justify-center gap-1.5 shadow-xs"
+        >
+          {savedSuccess ? (
+            <>
+              <Check className="w-4 h-4 text-[#8CD1A6]" />
+              <span>Tetapan Berjaya Disimpan!</span>
+            </>
+          ) : (
+            <>
+              <Save className="w-4 h-4" />
+              <span>Simpan Perubahan Tetapan</span>
+            </>
+          )}
+        </button>
+      </form>
+
+      {/* Local Storage Disclosure */}
+      <div className="tk-card p-4 space-y-2 bg-[#FFFDFB]">
+        <div className="flex items-start gap-2">
+          <HardDrive className="w-4 h-4 text-[#80776F] shrink-0 mt-0.5" />
+          <div>
+            <h4 className="text-xs font-semibold text-[#242120]">
+              Penzahiran Storan Tempatan (Web Storage)
+            </h4>
+            <p className="text-[11px] text-[#696159] leading-relaxed mt-0.5">
+              Semua maklumat disimpan di dalam pelayar peranti ini melalui Web Storage (localStorage). Tiada pelayan luaran, analitik penjejak, atau pangkalan data awan digunakan. Sila eksport salinan JSON secara berkala untuk sandaran peribadi.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Data Management: Export, Import, Sample Data, Reset */}
+      <div className="tk-card p-4 space-y-3 bg-white">
+        <h3 className="font-serif text-sm font-semibold text-[#242120]">
+          Pengurusan Data Peribadi
+        </h3>
+
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={handleExportJSON}
+            className="p-2.5 rounded-xl border border-[#DDD5CB] text-xs text-[#4A443F] hover:bg-[#FAF8F5] transition-colors flex items-center justify-center gap-1.5"
+          >
+            <Download className="w-3.5 h-3.5 text-[#7A223B]" />
+            <span>Eksport Data (JSON)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleImportClick}
+            className="p-2.5 rounded-xl border border-[#DDD5CB] text-xs text-[#4A443F] hover:bg-[#FAF8F5] transition-colors flex items-center justify-center gap-1.5"
+          >
+            <Upload className="w-3.5 h-3.5 text-[#4A6B5B]" />
+            <span>Import Fail JSON</span>
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json"
+            onChange={handleFileChange}
+            className="hidden"
+          />
+        </div>
+
+        {/* Sample Data evaluation toggle */}
+        <div className="pt-2 border-t border-[#F0EAE2] space-y-2">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="text-xs font-medium text-[#242120] block">
+                Data Contoh Ilustrasi
+              </span>
+              <span className="text-[10px] text-[#7A726A]">
+                Muat 3 kitaran lengkap bagi tujuan penilaian fungsi & graf
+              </span>
+            </div>
+            {isSampleData ? (
+              <button
+                type="button"
+                onClick={onClearSampleData}
+                className="text-xs px-2.5 py-1 rounded-lg border border-[#E8CCD6] text-[#9E324E] hover:bg-[#FAF0F3] transition-colors"
+              >
+                Padam Contoh
+              </button>
+            ) : (
+              <button
+                type="button"
+                onClick={onLoadSampleData}
+                className="text-xs px-2.5 py-1 rounded-lg bg-[#FAF0F3] text-[#7A223B] border border-[#EACCD6] hover:bg-[#F5E1E8] font-medium transition-colors"
+              >
+                Muat Data Contoh
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Clear All / Reset Data */}
+        <div className="pt-2 border-t border-[#F0EAE2]">
+          <button
+            type="button"
+            onClick={handleResetConfirm}
+            className="w-full py-2.5 px-3 rounded-xl border border-[#F0CCD4] text-xs text-[#A8324E] hover:bg-[#FAF0F3] transition-colors flex items-center justify-center gap-1.5 font-medium"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>Padam Semua Data Peranti (Reset Prototaip)</span>
+          </button>
+        </div>
+      </div>
+
+      <DisclaimerBox />
+    </div>
+  );
+};

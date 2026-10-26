@@ -1,0 +1,401 @@
+import React, { useState } from 'react';
+import {
+  Activity,
+  Check,
+  ChevronLeft,
+  Moon,
+  Smile,
+  Sparkles,
+  Trash2,
+  User,
+  Zap,
+} from 'lucide-react';
+import { DailyLog, UserSettings } from '../../types/cycle';
+import { formatMalayDate, getTodayISO } from '../../utils/dateUtils';
+import { DisclaimerBox } from '../common/DisclaimerBox';
+
+interface LogScreenProps {
+  initialDate?: string;
+  existingLogs: DailyLog[];
+  settings: UserSettings;
+  onSaveLog: (log: DailyLog) => void;
+  onDeleteLog: (date: string) => void;
+  onBack: () => void;
+}
+
+export const LogScreen: React.FC<LogScreenProps> = ({
+  initialDate = getTodayISO(),
+  existingLogs,
+  settings,
+  onSaveLog,
+  onDeleteLog,
+  onBack,
+}) => {
+  const [selectedDate, setSelectedDate] = useState(initialDate);
+
+  // Check if a log already exists for selectedDate
+  const currentLog = existingLogs.find((l) => l.date === selectedDate);
+
+  const [author, setAuthor] = useState<'isteri' | 'suami'>(currentLog?.author || 'isteri');
+  const [mood, setMood] = useState<DailyLog['mood']>(currentLog?.mood || 'tenang');
+  const [energyLevel, setEnergyLevel] = useState<number>(currentLog?.energyLevel || 3);
+  const [physicalSymptoms, setPhysicalSymptoms] = useState<string[]>(
+    currentLog?.physicalSymptoms || []
+  );
+  const [symptomSeverity, setSymptomSeverity] = useState<number>(
+    currentLog?.symptomSeverity || 1
+  );
+  const [sleepHours, setSleepHours] = useState<number>(currentLog?.sleepHours || 7);
+  const [personalNotes, setPersonalNotes] = useState<string>(
+    currentLog?.personalNotes || ''
+  );
+
+  const [showSavedToast, setShowSavedToast] = useState(false);
+
+  // When date changes, populate from existing log if found
+  const handleDateChange = (newDate: string) => {
+    setSelectedDate(newDate);
+    const found = existingLogs.find((l) => l.date === newDate);
+    if (found) {
+      setAuthor(found.author || 'isteri');
+      setMood(found.mood || 'tenang');
+      setEnergyLevel(found.energyLevel || 3);
+      setPhysicalSymptoms(found.physicalSymptoms || []);
+      setSymptomSeverity(found.symptomSeverity || 1);
+      setSleepHours(found.sleepHours || 7);
+      setPersonalNotes(found.personalNotes || '');
+    } else {
+      setAuthor('isteri');
+      setMood('tenang');
+      setEnergyLevel(3);
+      setPhysicalSymptoms([]);
+      setSymptomSeverity(1);
+      setSleepHours(7);
+      setPersonalNotes('');
+    }
+  };
+
+  const handleToggleSymptom = (sym: string) => {
+    if (sym === 'tiada') {
+      setPhysicalSymptoms(['tiada']);
+      return;
+    }
+    const filtered = physicalSymptoms.filter((s) => s !== 'tiada');
+    if (filtered.includes(sym)) {
+      setPhysicalSymptoms(filtered.filter((s) => s !== sym));
+    } else {
+      setPhysicalSymptoms([...filtered, sym]);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const newLog: DailyLog = {
+      date: selectedDate,
+      author,
+      mood,
+      energyLevel,
+      physicalSymptoms: physicalSymptoms.length > 0 ? physicalSymptoms : ['tiada'],
+      symptomSeverity,
+      sleepHours,
+      personalNotes: personalNotes.trim() || undefined,
+      updatedAt: new Date().toISOString(),
+    };
+
+    onSaveLog(newLog);
+    setShowSavedToast(true);
+    setTimeout(() => {
+      setShowSavedToast(false);
+      onBack();
+    }, 800);
+  };
+
+  const handleDelete = () => {
+    if (window.confirm(`Padam catatan pemerhatian bagi tarikh ${formatMalayDate(selectedDate)}?`)) {
+      onDeleteLog(selectedDate);
+      onBack();
+    }
+  };
+
+  const moodOptions: Array<{ id: DailyLog['mood']; label: string; emoji: string }> = [
+    { id: 'tenang', label: 'Tenang', emoji: '🌿' },
+    { id: 'gembira', label: 'Ceria', emoji: '✨' },
+    { id: 'bersemangat', label: 'Bersemangat', emoji: '⚡' },
+    { id: 'neutral', label: 'Biasa', emoji: '☁️' },
+    { id: 'sensitif', label: 'Sensitif', emoji: '🕊️' },
+    { id: 'letih', label: 'Letih', emoji: '🥀' },
+    { id: 'cemas', label: 'Gelisah', emoji: '🌧️' },
+  ];
+
+  const symptomList = [
+    { id: 'tiada', label: 'Tiada Gejala' },
+    { id: 'senggugut', label: 'Senggugut / Kekejangan' },
+    { id: 'kembung', label: 'Kembung Perut' },
+    { id: 'sakit_kepala', label: 'Sakit Kepala' },
+    { id: 'sakit_pinggang', label: 'Sakit Pinggang' },
+    { id: 'lenguh_badan', label: 'Lenguh Sendi' },
+    { id: 'lembut_payudara', label: 'Sensitiviti Dada' },
+    { id: 'jerawat', label: 'Perubahan Kulit' },
+  ];
+
+  return (
+    <div className="space-y-4 pb-28 px-4 pt-3">
+      {/* Top Header */}
+      <div className="flex items-center justify-between">
+        <button
+          onClick={onBack}
+          className="inline-flex items-center gap-1 text-xs text-[#5C5650] hover:text-[#242120] py-1 px-2 rounded-lg hover:bg-[#F2ECE4] transition-colors"
+        >
+          <ChevronLeft className="w-4 h-4" />
+          <span>Kembali</span>
+        </button>
+
+        <span className="text-xs font-serif font-bold text-[#7A223B]">
+          {currentLog ? 'Kemaskini Catatan' : 'Catatan Pemerhatian'}
+        </span>
+
+        {currentLog && (
+          <button
+            type="button"
+            onClick={handleDelete}
+            className="p-1.5 rounded-lg text-[#94314C] hover:bg-[#FAF0F3] transition-colors"
+            title="Padam Catatan Hari Ini"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Date & Author Selection */}
+        <div className="tk-card p-4 space-y-3 bg-white">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <label className="block text-xs font-medium text-[#4D4742]">Tarikh Catatan</label>
+              <input
+                type="date"
+                value={selectedDate}
+                max={getTodayISO()}
+                onChange={(e) => handleDateChange(e.target.value)}
+                className="mt-1 px-3 py-1.5 bg-[#FAF8F5] rounded-xl border border-[#DDD5CB] text-xs text-[#242120] focus:outline-hidden focus:border-[#7A223B]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-medium text-[#4D4742]">Penulis Catatan</label>
+              <div className="flex items-center gap-1 mt-1 bg-[#FAF8F5] p-0.5 rounded-xl border border-[#DDD5CB]">
+                <button
+                  type="button"
+                  onClick={() => setAuthor('isteri')}
+                  className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
+                    author === 'isteri'
+                      ? 'bg-[#7A223B] text-white shadow-xs'
+                      : 'text-[#696159] hover:bg-[#F2ECE4]'
+                  }`}
+                >
+                  {settings.wifeName || 'Isteri'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAuthor('suami')}
+                  className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
+                    author === 'suami'
+                      ? 'bg-[#7A223B] text-white shadow-xs'
+                      : 'text-[#696159] hover:bg-[#F2ECE4]'
+                  }`}
+                >
+                  {settings.husbandName || 'Suami'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Mood Selection */}
+        <div className="tk-card p-4 space-y-3 bg-white">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#242120] flex items-center gap-1.5">
+              <Smile className="w-4 h-4 text-[#7A223B]" />
+              <span>Mood Hari Ini</span>
+            </span>
+            <span className="text-[11px] text-[#80776F] capitalize">
+              {mood}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+            {moodOptions.map((opt) => {
+              const isSelected = mood === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => setMood(opt.id)}
+                  className={`py-2 px-1 rounded-xl text-center flex flex-col items-center gap-1 border transition-all ${
+                    isSelected
+                      ? 'bg-[#FAF0F3] border-[#7A223B] text-[#7A223B] font-semibold'
+                      : 'bg-[#FAF8F5] border-[#EAE3DA] text-[#5C5650] hover:bg-[#F2ECE4]'
+                  }`}
+                >
+                  <span className="text-base">{opt.emoji}</span>
+                  <span className="text-[10px]">{opt.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Energy Level Slider */}
+        <div className="tk-card p-4 space-y-3 bg-white">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#242120] flex items-center gap-1.5">
+              <Zap className="w-4 h-4 text-[#965636]" />
+              <span>Tahap Tenaga Fizikal</span>
+            </span>
+            <span className="text-xs font-bold text-[#965636]">
+              {energyLevel} / 5
+            </span>
+          </div>
+
+          <div className="space-y-1">
+            <input
+              type="range"
+              min="1"
+              max="5"
+              step="1"
+              value={energyLevel}
+              onChange={(e) => setEnergyLevel(Number(e.target.value))}
+              className="w-full accent-[#965636] cursor-pointer"
+            />
+            <div className="flex justify-between text-[10px] text-[#8C847D]">
+              <span>1 - Sangat Rendah</span>
+              <span>3 - Sederhana</span>
+              <span>5 - Cergas Penuh</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Physical Symptoms Multi-select */}
+        <div className="tk-card p-4 space-y-3 bg-white">
+          <span className="text-xs font-semibold text-[#242120] flex items-center gap-1.5">
+            <Activity className="w-4 h-4 text-[#7A223B]" />
+            <span>Pemerhatian Gejala Fizikal</span>
+          </span>
+
+          <div className="flex flex-wrap gap-1.5">
+            {symptomList.map((item) => {
+              const isSelected = physicalSymptoms.includes(item.id);
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => handleToggleSymptom(item.id)}
+                  className={`text-xs py-1.5 px-3 rounded-full border transition-all ${
+                    isSelected
+                      ? 'bg-[#7A223B] text-white border-[#5E182C] font-medium'
+                      : 'bg-[#FAF8F5] text-[#5C5650] border-[#E0D7CC] hover:bg-[#F2ECE4]'
+                  }`}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Severity if symptoms chosen */}
+          {physicalSymptoms.length > 0 && !physicalSymptoms.includes('tiada') && (
+            <div className="pt-2 border-t border-[#F0EAE2] space-y-1">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-[#696159]">Keterukan Gejala:</span>
+                <span className="font-semibold text-[#7A223B]">
+                  Tahap {symptomSeverity} / 5
+                </span>
+              </div>
+              <input
+                type="range"
+                min="1"
+                max="5"
+                value={symptomSeverity}
+                onChange={(e) => setSymptomSeverity(Number(e.target.value))}
+                className="w-full accent-[#7A223B] cursor-pointer"
+              />
+            </div>
+          )}
+        </div>
+
+        {/* Sleep Hours */}
+        <div className="tk-card p-4 space-y-2 bg-white">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold text-[#242120] flex items-center gap-1.5">
+              <Moon className="w-4 h-4 text-[#4A6B5B]" />
+              <span>Tempoh Tidur Semalam</span>
+            </span>
+            <span className="text-xs font-bold text-[#4A6B5B]">
+              {sleepHours} jam
+            </span>
+          </div>
+
+          <div className="flex items-center gap-2">
+            {[5, 6, 7, 8, 9].map((hrs) => (
+              <button
+                key={hrs}
+                type="button"
+                onClick={() => setSleepHours(hrs)}
+                className={`flex-1 py-1 text-xs rounded-lg border transition-colors ${
+                  sleepHours === hrs
+                    ? 'bg-[#F2F7F4] border-[#CADDCF] text-[#2E4C3E] font-bold'
+                    : 'bg-[#FAF8F5] border-[#E2D9CE] text-[#696159]'
+                }`}
+              >
+                {hrs}j
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Personal Notes */}
+        <div className="tk-card p-4 space-y-2 bg-white">
+          <label className="block text-xs font-semibold text-[#242120]">
+            Catatan Peribadi Ringkas (Pilihan)
+          </label>
+          <textarea
+            rows={2}
+            value={personalNotes}
+            onChange={(e) => setPersonalNotes(e.target.value)}
+            placeholder="cth. Rasa lenguh selepas kerja petang, minum susu suam sebelum tidur."
+            className="w-full px-3 py-2 bg-[#FAF8F5] rounded-xl border border-[#DDD5CB] text-xs text-[#242120] focus:outline-hidden focus:border-[#7A223B]"
+          />
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex gap-2 pt-1">
+          <button
+            type="button"
+            onClick={onBack}
+            className="py-3 px-4 rounded-xl border border-[#D5C7B8] text-xs text-[#5C5650] hover:bg-[#F2ECE4] transition-colors"
+          >
+            Batal
+          </button>
+
+          <button
+            type="submit"
+            className="flex-1 py-3 px-4 rounded-xl bg-[#7A223B] text-white text-sm font-medium hover:bg-[#631B30] transition-colors flex items-center justify-center gap-2 shadow-xs"
+          >
+            <Check className="w-4 h-4" />
+            <span>Simpan Catatan Harian</span>
+          </button>
+        </div>
+      </form>
+
+      {/* Toast Feedback */}
+      {showSavedToast && (
+        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-[#242120] text-white text-xs px-4 py-2 rounded-xl shadow-lg flex items-center gap-2 animate-in fade-in">
+          <Check className="w-4 h-4 text-[#8CD1A6]" />
+          <span>Catatan berjaya disimpan!</span>
+        </div>
+      )}
+
+      <DisclaimerBox compact />
+    </div>
+  );
+};
