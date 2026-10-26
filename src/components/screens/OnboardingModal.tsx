@@ -69,7 +69,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#FAF8F5] overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-[#FAF8F5] overflow-y-auto">
       {/* STEP 0: Mockup Screen 1 — Full-page Laman Utama Landing */}
       {step === 0 && (
         <div className="w-full max-w-md min-h-screen bg-[#FAF8F5] flex flex-col justify-between p-6 animate-in fade-in duration-200">
