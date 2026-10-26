@@ -190,6 +190,19 @@ export function App() {
     setActiveTab('catat');
   };
 
+  // First-time users see the dedicated welcome landing screen
+  if (isOnboardingOpen) {
+    return (
+      <ViewportFrame>
+        <OnboardingModal
+          isOpen={true}
+          onComplete={handleCompleteOnboarding}
+          onLoadSampleData={handleLoadSampleData}
+        />
+      </ViewportFrame>
+    );
+  }
+
   return (
     <ViewportFrame>
       {/* Top Header */}

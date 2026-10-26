@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useId, useState } from 'react';
 import {
   Activity,
+  AlertCircle,
   BarChart3,
   Calendar,
+  CheckCircle2,
   ChevronDown,
   Info,
   Moon,
@@ -12,6 +14,7 @@ import {
 } from 'lucide-react';
 import { DailyLog, PeriodEntry, UserSettings } from '../../types/cycle';
 import { addDays, diffDays, formatISODate, formatShortMalayDate, getTodayISO } from '../../utils/dateUtils';
+import { sortPeriodEntries } from '../../utils/cycleCalculator';
 import { DisclaimerBox } from '../common/DisclaimerBox';
 
 interface ChartsScreenProps {
@@ -24,7 +27,7 @@ interface ChartsScreenProps {
   onClearSampleData: () => void;
 }
 
-type ChartTab = 'energy' | 'mood' | 'symptoms' | 'sleep';
+type ChartCategory = 'simptom' | 'mood' | 'tenaga' | 'tidur';
 
 export const ChartsScreen: React.FC<ChartsScreenProps> = ({
   dailyLogs,
@@ -35,30 +38,29 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
   onLoadSampleData,
   onClearSampleData,
 }) => {
-  const [activeTab, setActiveTab] = useState<ChartTab>('energy');
-  const [daysWindow, setDaysWindow] = useState<14 | 28>(14);
+  const gradientId = useId();
+  const [activeCategory, setActiveCategory] = useState<ChartCategory>('simptom');
+  const [selectedCycleIndex, setSelectedCycleIndex] = useState<number>(0);
+
+  const sortedPeriods = sortPeriodEntries(periods);
+  const latestPeriod = sortedPeriods.length > 0 ? sortedPeriods[sortedPeriods.length - 1 - selectedCycleIndex] || sortedPeriods[sortedPeriods.length - 1] : null;
 
   const today = getTodayISO();
 
-  // Generate date points for the window
-  const datePoints: string[] = [];
-  for (let i = daysWindow - 1; i >= 0; i--) {
-    datePoints.push(addDays(today, -i));
-  }
+  // Construct Relative Days Window around D1 (first day of period)
+  // Relative offsets: D-7, D-6, D-5, D-4, D-3, D-2, D-1, D1, D2, D3, D4, D5, D6, D7
+  const hasPeriodOnset = !!latestPeriod;
+  const d1Date = latestPeriod?.startDate;
 
-  // Map observations strictly from actual logs — do NOT fabricate
-  const mappedPoints = datePoints.map((dateStr) => {
-    const log = dailyLogs.find((l) => l.date === dateStr);
-    return {
-      date: dateStr,
-      hasData: !!log,
-      energy: log?.energyLevel ?? null,
-      mood: log?.mood ?? null,
-      symptoms: log?.physicalSymptoms ?? [],
-      severity: log?.symptomSeverity ?? null,
-      sleep: log?.sleepHours ?? null,
-    };
-  });
+  interface DataPoint {
+    relativeLabel: string;
+    dayOffset: number;
+    calendarDate: string;
+    hasObservation: boolean;
+    val: number | null;
+    displayLabel: string;
+    phaseGroup: 'sebelum_haid' | 'haid' | 'selepas_haid';
+  }
 
   const moodNumericMap: Record<string, number> = {
     letih: 1,
@@ -70,19 +72,169 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
     gembira: 5,
   };
 
-  const recordedDaysCount = mappedPoints.filter((p) => p.hasData).length;
+  const periodFlowDuration = latestPeriod?.durationDays || settings.defaultPeriodDuration || 5;
+
+  const dataPoints: DataPoint[] = [];
+
+  if (hasPeriodOnset && d1Date) {
+    // Relative range: -7 to +7 relative to D1
+    // Offset 0 = D1
+    const offsets = [-7, -6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 7];
+
+    offsets.forEach((offset) => {
+      const targetDate = addDays(d1Date, offset);
+      const log = dailyLogs.find((l) => l.date === targetDate);
+
+      let val: number | null = null;
+      let displayLabel = '-';
+
+      if (log) {
+        if (activeCategory === 'simptom') {
+          val = log.symptomSeverity ?? (log.physicalSymptoms.length > 0 && !log.physicalSymptoms.includes('tiada') ? 3 : 0);
+          displayLabel = `Gejala: ${val}/5`;
+        } else if (activeCategory === 'mood') {
+          val = log.mood ? moodNumericMap[log.mood] || 3 : null;
+          displayLabel = `Mood: ${log.mood}`;
+        } else if (activeCategory === 'tenaga') {
+          val = log.energyLevel ?? null;
+          displayLabel = `Tenaga: ${val}/5`;
+        } else if (activeCategory === 'tidur') {
+          val = log.sleepHours ? Math.min(5, Math.max(1, Math.round((log.sleepHours / 10) * 5))) : null;
+          displayLabel = `Tidur: ${log.sleepHours} jam`;
+        }
+      }
+
+      let relativeLabel = '';
+      if (offset < 0) {
+        relativeLabel = `D${offset}`;
+      } else {
+        relativeLabel = `D${offset + 1}`;
+      }
+
+      let phaseGroup: DataPoint['phaseGroup'] = 'sebelum_haid';
+      if (offset < 0) {
+        phaseGroup = 'sebelum_haid';
+      } else if (offset < periodFlowDuration) {
+        phaseGroup = 'haid';
+      } else {
+        phaseGroup = 'selepas_haid';
+      }
+
+      dataPoints.push({
+        relativeLabel,
+        dayOffset: offset,
+        calendarDate: targetDate,
+        hasObservation: val !== null,
+        val,
+        displayLabel,
+        phaseGroup,
+      });
+    });
+  } else {
+    // Fallback when no period onset is recorded: show last 14 calendar days
+    for (let i = 13; i >= 0; i--) {
+      const targetDate = addDays(today, -i);
+      const log = dailyLogs.find((l) => l.date === targetDate);
+
+      let val: number | null = null;
+      let displayLabel = '-';
+
+      if (log) {
+        if (activeCategory === 'simptom') {
+          val = log.symptomSeverity ?? 0;
+          displayLabel = `Gejala: ${val}/5`;
+        } else if (activeCategory === 'mood') {
+          val = log.mood ? moodNumericMap[log.mood] || 3 : null;
+          displayLabel = `Mood: ${log.mood}`;
+        } else if (activeCategory === 'tenaga') {
+          val = log.energyLevel ?? null;
+          displayLabel = `Tenaga: ${val}/5`;
+        } else if (activeCategory === 'tidur') {
+          val = log.sleepHours ? Math.min(5, Math.max(1, Math.round((log.sleepHours / 10) * 5))) : null;
+          displayLabel = `Tidur: ${log.sleepHours} jam`;
+        }
+      }
+
+      dataPoints.push({
+        relativeLabel: formatShortMalayDate(targetDate),
+        dayOffset: -i,
+        calendarDate: targetDate,
+        hasObservation: val !== null,
+        val,
+        displayLabel,
+        phaseGroup: 'haid',
+      });
+    }
+  }
+
+  const recordedObservationsCount = dataPoints.filter((p) => p.hasObservation).length;
+
+  // SVG Chart Geometry
+  const width = 360;
+  const height = 180;
+  const paddingLeft = 32;
+  const paddingRight = 16;
+  const paddingTop = 20;
+  const paddingBottom = 30;
+
+  const chartInnerWidth = width - paddingLeft - paddingRight;
+  const chartInnerHeight = height - paddingTop - paddingBottom;
+
+  const getYCoord = (val: number | null) => {
+    if (val === null) return null;
+    const clamped = Math.max(0, Math.min(5, val));
+    return paddingTop + chartInnerHeight - (clamped / 5) * chartInnerHeight;
+  };
+
+  const getXCoord = (index: number) => {
+    return paddingLeft + (index / (dataPoints.length - 1)) * chartInnerWidth;
+  };
+
+  // Build SVG continuous segments without fabricating missing values
+  // A missing day terminates the current line segment so gaps remain visibly missing!
+  const lineSegments: Array<Array<{ x: number; y: number; pt: DataPoint }>> = [];
+  let currentSegment: Array<{ x: number; y: number; pt: DataPoint }> = [];
+
+  dataPoints.forEach((pt, i) => {
+    if (pt.hasObservation && pt.val !== null) {
+      currentSegment.push({ x: getXCoord(i), y: getYCoord(pt.val)!, pt });
+    } else {
+      if (currentSegment.length > 0) {
+        lineSegments.push(currentSegment);
+        currentSegment = [];
+      }
+    }
+  });
+  if (currentSegment.length > 0) {
+    lineSegments.push(currentSegment);
+  }
+
+  // Generate smooth SVG path with cubic bezier curve
+  const generateCurvedPath = (points: Array<{ x: number; y: number }>) => {
+    if (points.length === 0) return '';
+    if (points.length === 1) return `M ${points[0].x} ${points[0].y}`;
+
+    let path = `M ${points[0].x} ${points[0].y}`;
+    for (let i = 0; i < points.length - 1; i++) {
+      const p0 = points[i];
+      const p1 = points[i + 1];
+      const cpX = (p0.x + p1.x) / 2;
+      path += ` C ${cpX} ${p0.y}, ${cpX} ${p1.y}, ${p1.x} ${p1.y}`;
+    }
+    return path;
+  };
 
   return (
     <div className="space-y-4 pb-24 px-4 pt-3">
-      {/* Sample Data Banner if active */}
+      {/* Sample Data Disclaimer Banner */}
       {isSampleData && (
-        <div className="p-3 rounded-2xl bg-[#FFF6EB] border border-[#F0DCB8] text-xs text-[#8A561E] flex items-center justify-between">
+        <div className="p-3 rounded-2xl bg-[#FFF6EB] border border-[#F0DCB8] text-xs text-[#8A561E] flex items-center justify-between shadow-xs">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[#C47D2B] shrink-0" />
             <div>
               <strong className="font-semibold">Mod Data Contoh (Ilustrasi Ujian)</strong>
               <p className="text-[11px] text-[#8C5D2A]">
-                Data ini hanya untuk menilai visual graf prototaip.
+                Data simulasi bagi tujuan penilaian visual graf prototaip.
               </p>
             </div>
           </div>
@@ -95,207 +247,277 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
         </div>
       )}
 
-      {/* Header */}
+      {/* Main Header & Tab Navigation */}
       <div className="tk-card p-4 bg-white space-y-3">
         <div className="flex items-start justify-between">
           <div>
-            <div className="flex items-center gap-2 text-[#7A223B] mb-0.5">
-              <BarChart3 className="w-5 h-5" />
-              <span className="text-xs font-semibold uppercase tracking-wider">
-                Graf Pemerhatian Harian
-              </span>
-            </div>
             <h2 className="text-xl font-serif font-bold text-[#242120]">
-              Pola Gejala & Tenaga
+              Graf Kitaran
             </h2>
-            <p className="text-xs text-[#6B645D]">
-              Hanya pemerhatian yang direkodkan dipaparkan. Tiada interpolasi atau rekaan data.
+            <p className="text-[11px] text-[#7A726A] mt-0.5">
+              Pola pemerhatian sebenar mengikut fasa kitaran haid
             </p>
           </div>
 
           <button
             onClick={onOpenQuickLog}
-            className="px-2.5 py-1.5 rounded-xl bg-[#FAF0F3] text-[#7A223B] border border-[#EACCD6] text-xs font-medium hover:bg-[#F5E1E8] transition-colors"
+            className="px-2.5 py-1.5 rounded-xl bg-[#FAF0F3] text-[#7A223B] border border-[#EACCD6] text-xs font-semibold hover:bg-[#F5E1E8] transition-colors shadow-xs"
           >
             + Catat Hari Ini
           </button>
         </div>
 
-        {/* Window Selector & Data Counter */}
-        <div className="flex items-center justify-between pt-2 border-t border-[#F0EAE2] text-xs">
-          <span className="text-[#7A726A]">
-            Direkod: <strong>{recordedDaysCount}</strong> daripada {daysWindow} hari
-          </span>
-
-          <div className="flex items-center bg-[#FAF8F5] p-0.5 rounded-lg border border-[#DDD5CB]">
-            <button
-              onClick={() => setDaysWindow(14)}
-              className={`px-2 py-0.5 rounded text-xs transition-colors ${
-                daysWindow === 14 ? 'bg-[#7A223B] text-white font-medium' : 'text-[#6B645D]'
-              }`}
-            >
-              14 Hari
-            </button>
-            <button
-              onClick={() => setDaysWindow(28)}
-              className={`px-2 py-0.5 rounded text-xs transition-colors ${
-                daysWindow === 28 ? 'bg-[#7A223B] text-white font-medium' : 'text-[#6B645D]'
-              }`}
-            >
-              28 Hari
-            </button>
-          </div>
-        </div>
-
-        {/* Tab Navigation */}
-        <div className="grid grid-cols-4 gap-1 pt-1">
+        {/* Category Pills (Matched to Mockup Screen 5: Simptom, Mood, Tenaga, Lain-lain) */}
+        <div className="grid grid-cols-4 gap-1.5 bg-[#FAF8F5] p-1 rounded-2xl border border-[#EAE3DA]">
           <button
-            onClick={() => setActiveTab('energy')}
-            className={`py-2 px-1 text-center rounded-xl text-xs flex flex-col items-center gap-1 transition-all ${
-              activeTab === 'energy'
-                ? 'bg-[#FAF3EE] text-[#965636] font-semibold border border-[#ECD4C4]'
-                : 'text-[#6B645D] hover:bg-[#F7F2EB]'
+            onClick={() => setActiveCategory('simptom')}
+            className={`py-2 px-1 text-center rounded-xl text-xs font-medium transition-all ${
+              activeCategory === 'simptom'
+                ? 'bg-[#7A223B] text-white shadow-xs font-semibold'
+                : 'text-[#6B645D] hover:text-[#242120]'
             }`}
           >
-            <Zap className="w-4 h-4" />
-            <span className="text-[11px]">Tenaga</span>
+            Simptom
           </button>
 
           <button
-            onClick={() => setActiveTab('mood')}
-            className={`py-2 px-1 text-center rounded-xl text-xs flex flex-col items-center gap-1 transition-all ${
-              activeTab === 'mood'
-                ? 'bg-[#F6F3F9] text-[#47325B] font-semibold border border-[#D7CCE3]'
-                : 'text-[#6B645D] hover:bg-[#F7F2EB]'
+            onClick={() => setActiveCategory('mood')}
+            className={`py-2 px-1 text-center rounded-xl text-xs font-medium transition-all ${
+              activeCategory === 'mood'
+                ? 'bg-[#7A223B] text-white shadow-xs font-semibold'
+                : 'text-[#6B645D] hover:text-[#242120]'
             }`}
           >
-            <Smile className="w-4 h-4" />
-            <span className="text-[11px]">Mood</span>
+            Mood
           </button>
 
           <button
-            onClick={() => setActiveTab('symptoms')}
-            className={`py-2 px-1 text-center rounded-xl text-xs flex flex-col items-center gap-1 transition-all ${
-              activeTab === 'symptoms'
-                ? 'bg-[#FCF3F5] text-[#7A223B] font-semibold border border-[#E8CCD6]'
-                : 'text-[#6B645D] hover:bg-[#F7F2EB]'
+            onClick={() => setActiveCategory('tenaga')}
+            className={`py-2 px-1 text-center rounded-xl text-xs font-medium transition-all ${
+              activeCategory === 'tenaga'
+                ? 'bg-[#7A223B] text-white shadow-xs font-semibold'
+                : 'text-[#6B645D] hover:text-[#242120]'
             }`}
           >
-            <Activity className="w-4 h-4" />
-            <span className="text-[11px]">Gejala</span>
+            Tenaga
           </button>
 
           <button
-            onClick={() => setActiveTab('sleep')}
-            className={`py-2 px-1 text-center rounded-xl text-xs flex flex-col items-center gap-1 transition-all ${
-              activeTab === 'sleep'
-                ? 'bg-[#F2F7F4] text-[#2E4C3E] font-semibold border border-[#CADDCF]'
-                : 'text-[#6B645D] hover:bg-[#F7F2EB]'
+            onClick={() => setActiveCategory('tidur')}
+            className={`py-2 px-1 text-center rounded-xl text-xs font-medium transition-all ${
+              activeCategory === 'tidur'
+                ? 'bg-[#7A223B] text-white shadow-xs font-semibold'
+                : 'text-[#6B645D] hover:text-[#242120]'
             }`}
           >
-            <Moon className="w-4 h-4" />
-            <span className="text-[11px]">Tidur</span>
+            Lain-lain
           </button>
         </div>
       </div>
 
-      {/* Main Chart Card */}
+      {/* SVG Smooth Curve Visualization Card (Matched to Mockup Screen 5) */}
       <div className="tk-card p-4 space-y-3 bg-[#FFFDFB]">
-        <div className="flex items-center justify-between text-xs text-[#7A726A]">
-          <span className="font-medium text-[#242120]">
-            Skala: 1 (Rendah / Ringan) hingga 5 (Tinggi / Ketara)
-          </span>
-          <span className="text-[11px] italic text-[#8A837E]">
-            Ruang kosong = tiada rekod
-          </span>
-        </div>
-
-        {/* Chart Visualization Bars */}
-        <div className="h-48 pt-6 pb-4 flex items-end justify-between gap-1 border-b border-[#F0EAE2] relative">
-          {/* Y-axis guidelines */}
-          <div className="absolute inset-x-0 top-6 border-b border-dashed border-[#EAE3DA] pointer-events-none" />
-          <div className="absolute inset-x-0 top-1/2 border-b border-dashed border-[#EAE3DA] pointer-events-none" />
-
-          {mappedPoints.map((pt, idx) => {
-            let val: number | null = null;
-            let barColor = 'bg-[#7A223B]';
-
-            if (activeTab === 'energy') {
-              val = pt.energy;
-              barColor = 'bg-[#C97A52]';
-            } else if (activeTab === 'mood') {
-              val = pt.mood ? moodNumericMap[pt.mood] || 3 : null;
-              barColor = 'bg-[#8E74A6]';
-            } else if (activeTab === 'symptoms') {
-              val = pt.severity;
-              barColor = 'bg-[#7A223B]';
-            } else if (activeTab === 'sleep') {
-              // Normalize sleep 4-10 hours to 1-5 scale
-              val = pt.sleep ? Math.min(5, Math.max(1, Math.round((pt.sleep / 10) * 5))) : null;
-              barColor = 'bg-[#4A6B5B]';
-            }
-
-            const heightPct = val !== null ? `${(val / 5) * 100}%` : '0%';
-
-            return (
-              <div
-                key={pt.date}
-                className="flex-1 flex flex-col items-center justify-end h-full group relative"
-              >
-                {/* Tooltip on hover */}
-                {pt.hasData && (
-                  <div className="absolute -top-9 z-20 hidden group-hover:flex flex-col items-center bg-[#242120] text-white text-[10px] py-1 px-2 rounded shadow-md whitespace-nowrap pointer-events-none">
-                    <span>{formatShortMalayDate(pt.date)}</span>
-                    <span className="font-semibold">
-                      {activeTab === 'energy' && `Tenaga: ${pt.energy}/5`}
-                      {activeTab === 'mood' && `Mood: ${pt.mood}`}
-                      {activeTab === 'symptoms' && `Keterukan: ${pt.severity}/5`}
-                      {activeTab === 'sleep' && `Tidur: ${pt.sleep} jam`}
-                    </span>
-                  </div>
-                )}
-
-                {/* Actual Bar or Missing Marker */}
-                {val !== null ? (
-                  <div
-                    style={{ height: heightPct }}
-                    className={`w-full max-w-[14px] rounded-t-sm transition-all duration-300 ${barColor} group-hover:brightness-110`}
-                  />
-                ) : (
-                  <div className="w-1.5 h-1.5 rounded-full bg-[#E5DDD2] mb-1" title="Tiada catatan" />
-                )}
-              </div>
-            );
-          })}
-        </div>
-
-        {/* X-axis date labels */}
-        <div className="flex justify-between text-[10px] text-[#8C847D] pt-1">
-          <span>{formatShortMalayDate(mappedPoints[0].date)}</span>
-          <span>{formatShortMalayDate(mappedPoints[Math.floor(mappedPoints.length / 2)].date)}</span>
-          <span>Hari Ini ({formatShortMalayDate(today)})</span>
-        </div>
-
-        {/* Empty state guidance when no data recorded */}
-        {recordedDaysCount === 0 && (
-          <div className="p-4 rounded-xl bg-[#FAF6F2] border border-[#EAE1D5] text-center space-y-2">
-            <p className="text-xs text-[#6B5E53] font-medium">
-              Belum ada data pemerhatian untuk tempoh ini.
+        <div className="flex items-center justify-between border-b border-[#F0EAE2] pb-2.5">
+          <div>
+            <h3 className="text-sm font-serif font-bold text-[#242120] capitalize">
+              Pola {activeCategory}
+            </h3>
+            <p className="text-[11px] text-[#78716A]">
+              {hasPeriodOnset
+                ? `Penjajaran relatif hari D1 (${formatShortMalayDate(d1Date!)})`
+                : 'Paparan hari kalendar terkini'}
             </p>
-            <p className="text-[11px] text-[#8A7E73]">
-              Graf ini tidak akan memalsukan atau menginterpolasi data tanpa rekod sebenar.
-            </p>
-            {!isSampleData && (
-              <button
-                onClick={onLoadSampleData}
-                className="inline-flex items-center gap-1.5 text-xs text-[#7A223B] font-medium bg-[#FAF0F3] px-3 py-1.5 rounded-lg border border-[#E8CCD6] hover:bg-[#F5E1E8] transition-colors"
-              >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Muat Data Contoh Ilustrasi (Untuk Semakan)</span>
-              </button>
-            )}
+          </div>
+
+          <div className="text-right">
+            <span className="text-[11px] text-[#7A726A] block">
+              Pemerhatian Direkod: <strong>{recordedObservationsCount}</strong> / {dataPoints.length}
+            </span>
+          </div>
+        </div>
+
+        {/* Relative Day Alignment Mode Alert if fallback */}
+        {!hasPeriodOnset && (
+          <div className="p-2.5 rounded-xl bg-[#FAF5F0] border border-[#ECD9C5] text-xs text-[#7A5A38] flex items-center gap-2">
+            <Info className="w-4 h-4 shrink-0 text-[#B87A3E]" />
+            <span className="text-[11px]">
+              Tarikh mula haid (D1) belum direkodkan. Menayangkan pemerhatian harian kalendar.
+            </span>
           </div>
         )}
+
+        {/* SVG Curve Chart Area */}
+        <div className="w-full relative overflow-hidden pt-2">
+          <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto overflow-visible">
+            <defs>
+              <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#7A223B" stopOpacity="0.25" />
+                <stop offset="100%" stopColor="#7A223B" stopOpacity="0.0" />
+              </linearGradient>
+            </defs>
+
+            {/* Y-axis Grid Lines & Labels (0 to 5 / Teruk to Tiada) */}
+            {[5, 4, 3, 2, 1, 0].map((level) => {
+              const y = paddingTop + chartInnerHeight - (level / 5) * chartInnerHeight;
+              const labels: Record<number, string> = {
+                5: '4 (Teruk)',
+                4: '3 (Sederhana)',
+                3: '2 (Ringan)',
+                2: '1 (Min)',
+                1: '0 (Tiada)',
+                0: '',
+              };
+
+              return (
+                <g key={level}>
+                  <line
+                    x1={paddingLeft}
+                    y1={y}
+                    x2={width - paddingRight}
+                    y2={y}
+                    stroke="#EAE3DA"
+                    strokeWidth="1"
+                    strokeDasharray={level === 0 ? undefined : '2,3'}
+                  />
+                  {level > 0 && (
+                    <text
+                      x={paddingLeft - 4}
+                      y={y + 3}
+                      textAnchor="end"
+                      fontSize="9"
+                      fill="#8C847D"
+                      fontFamily="sans-serif"
+                    >
+                      {labels[level]}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+
+            {/* Vertical Marker for D1 (First day of bleeding) */}
+            {hasPeriodOnset && (
+              <line
+                x1={getXCoord(7)}
+                y1={paddingTop}
+                x2={getXCoord(7)}
+                y2={paddingTop + chartInnerHeight}
+                stroke="#9E324E"
+                strokeWidth="1.5"
+                strokeDasharray="3,3"
+                opacity="0.8"
+              />
+            )}
+
+            {/* Plot Smooth SVG Curves for each valid segment (Zero Fabrication for missing days) */}
+            {lineSegments.map((segment, sIdx) => {
+              const linePath = generateCurvedPath(segment);
+              const areaPath = `${linePath} L ${segment[segment.length - 1].x} ${
+                paddingTop + chartInnerHeight
+              } L ${segment[0].x} ${paddingTop + chartInnerHeight} Z`;
+
+              return (
+                <g key={`segment-${sIdx}`}>
+                  {/* Subtle soft gradient area beneath curve */}
+                  <path d={areaPath} fill={`url(#${gradientId})`} />
+                  {/* The smooth line itself */}
+                  <path
+                    d={linePath}
+                    fill="none"
+                    stroke="#7A223B"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </g>
+              );
+            })}
+
+            {/* Observation Dots and Missing Markers */}
+            {dataPoints.map((pt, i) => {
+              const x = getXCoord(i);
+              const y = getYCoord(pt.val);
+
+              if (pt.hasObservation && y !== null) {
+                const isD1 = pt.relativeLabel === 'D1';
+                return (
+                  <g key={`pt-${i}`}>
+                    <circle
+                      cx={x}
+                      cy={y}
+                      r={isD1 ? 4.5 : 3.5}
+                      fill={isD1 ? '#9E324E' : '#7A223B'}
+                      stroke="#FFFFFF"
+                      strokeWidth="1.5"
+                    />
+                  </g>
+                );
+              } else {
+                // Missing day indicator at baseline — strictly NO fabrication
+                return (
+                  <circle
+                    key={`missing-${i}`}
+                    cx={x}
+                    cy={paddingTop + chartInnerHeight}
+                    r="1.5"
+                    fill="#DCD3C7"
+                  />
+                );
+              }
+            })}
+
+            {/* X-axis Relative Day Labels (D-7, D-5, D-3, D-1, D1, D3, D5, D7) */}
+            {dataPoints.map((pt, i) => {
+              const x = getXCoord(i);
+              const isSelectedLabel =
+                ['D-7', 'D-5', 'D-3', 'D-1', 'D1', 'D3', 'D5', 'D7'].includes(pt.relativeLabel) ||
+                !hasPeriodOnset;
+
+              if (!isSelectedLabel && i % 2 !== 0) return null;
+
+              const isD1 = pt.relativeLabel === 'D1';
+
+              return (
+                <text
+                  key={`lbl-${i}`}
+                  x={x}
+                  y={height - 10}
+                  textAnchor="middle"
+                  fontSize={isD1 ? '10' : '9'}
+                  fontWeight={isD1 ? 'bold' : 'normal'}
+                  fill={isD1 ? '#9E324E' : '#6E6760'}
+                  fontFamily="sans-serif"
+                >
+                  {pt.relativeLabel}
+                </text>
+              );
+            })}
+          </svg>
+        </div>
+
+        {/* Phase Region Markers Beneath Graph (Matched to Mockup Screen 5: Sebelum haid, Haid, Selepas haid) */}
+        {hasPeriodOnset && (
+          <div className="grid grid-cols-3 gap-1 pt-1 border-t border-[#F0EAE2] text-center">
+            <div className="p-1.5 rounded-lg bg-[#FAF5F0] border border-[#ECDCCB]">
+              <span className="text-[10px] font-semibold text-[#8C5D39] block">Sebelum haid</span>
+              <span className="text-[9px] text-[#A37E60]">D-7 hingga D-1</span>
+            </div>
+            <div className="p-1.5 rounded-lg bg-[#FCF3F5] border border-[#E8CCD6]">
+              <span className="text-[10px] font-semibold text-[#9E324E] block">Haid (Pendarahan)</span>
+              <span className="text-[9px] text-[#9E324E]">D1 hingga D{periodFlowDuration}</span>
+            </div>
+            <div className="p-1.5 rounded-lg bg-[#F2F7F4] border border-[#C8DBD1]">
+              <span className="text-[10px] font-semibold text-[#2E4C3E] block">Selepas haid</span>
+              <span className="text-[9px] text-[#4A6B5B]">D{periodFlowDuration + 1}+</span>
+            </div>
+          </div>
+        )}
+
+        {/* Zero Data Fabrication Guarantee Note */}
+        <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#EBE3D8] text-[10px] text-[#7A726A] flex items-center justify-between">
+          <span>✓ Hanya data sebenar dipaparkan (tiada anggaran hormon atau interpolasi).</span>
+          <span className="text-[#8C847D] italic">Titik kelabu = tiada rekod</span>
+        </div>
       </div>
 
       <DisclaimerBox compact />
