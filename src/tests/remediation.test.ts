@@ -23,6 +23,7 @@ import {
 } from '../utils/storage';
 import { addDays, diffDays } from '../utils/dateUtils';
 import { PeriodEntry } from '../types/cycle';
+import { getChartPhaseBands, getRecordedBleedingDuration } from '../components/screens/ChartsScreen';
 
 describe('Remediation TK-AUD-001 — Onboarding & Returning User Behaviour', () => {
   it('correctly identifies first-launch vs returning user state', () => {
@@ -138,5 +139,63 @@ describe('Remediation TK-AUD-003 — Cycle Chart Relative Day Alignment & No Fab
 
     expect(mappedOffsets[3].hasData).toBe(true);
     expect(mappedOffsets[3].val).toBe(5);
+  });
+
+  it('reflects recorded bleeding duration longer than five days (e.g. 7 days or 8 days) without assuming D5', () => {
+    // Scenario A: durationDays explicitly set to 7 days
+    const period7Days: PeriodEntry = {
+      id: 'p-7days',
+      startDate: '2026-10-10',
+      durationDays: 7,
+    };
+    expect(getRecordedBleedingDuration(period7Days)).toBe(7);
+
+    const bands7 = getChartPhaseBands(period7Days);
+    expect(bands7).toHaveLength(3);
+    expect(bands7[0].title).toBe('Sebelum haid');
+    expect(bands7[0].rangeLabel).toBe('D-7 hingga D-1');
+    expect(bands7[1].title).toBe('Haid (Pendarahan)');
+    expect(bands7[1].rangeLabel).toBe('D1 hingga D7'); // NOT D5!
+    expect(bands7[2].title).toBe('Selepas haid');
+    expect(bands7[2].rangeLabel).toBe('D8+'); // NOT D6+!
+
+    // Scenario B: duration computed from startDate and endDate (e.g. 8 days)
+    const period8Days: PeriodEntry = {
+      id: 'p-8days',
+      startDate: '2026-10-01',
+      endDate: '2026-10-08',
+    };
+    expect(getRecordedBleedingDuration(period8Days)).toBe(8);
+
+    const bands8 = getChartPhaseBands(period8Days);
+    expect(bands8[1].rangeLabel).toBe('D1 hingga D8');
+    expect(bands8[2].rangeLabel).toBe('D9+');
+  });
+
+  it('handles unavailable bleeding duration information with neutral cycle-day labels or omission', () => {
+    // Scenario A: onset is known, but duration is not recorded
+    const periodNoDuration: PeriodEntry = {
+      id: 'p-nodur',
+      startDate: '2026-10-15',
+    };
+    expect(getRecordedBleedingDuration(periodNoDuration)).toBeNull();
+
+    const neutralBands = getChartPhaseBands(periodNoDuration);
+    expect(neutralBands).toHaveLength(3);
+    expect(neutralBands[0].title).toBe('Sebelum D1');
+    expect(neutralBands[0].rangeLabel).toBe('D-7 hingga D-1');
+    expect(neutralBands[1].title).toBe('Mula Haid (D1)');
+    expect(neutralBands[1].rangeLabel).toBe('Hari permulaan');
+    expect(neutralBands[2].title).toBe('Hari Seterusnya');
+    expect(neutralBands[2].rangeLabel).toBe('D2+ (tiada rekod tempoh)');
+    // Strictly verify no D5 assumption is present in any label
+    neutralBands.forEach((band) => {
+      expect(band.rangeLabel).not.toContain('D5');
+      expect(band.rangeLabel).not.toContain('D6+');
+    });
+
+    // Scenario B: no period at all -> omit unsupported phase bands
+    expect(getChartPhaseBands(null)).toHaveLength(0);
+    expect(getChartPhaseBands(undefined)).toHaveLength(0);
   });
 });

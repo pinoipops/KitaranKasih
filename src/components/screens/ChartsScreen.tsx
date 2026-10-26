@@ -29,6 +29,102 @@ interface ChartsScreenProps {
 
 type ChartCategory = 'simptom' | 'mood' | 'tenaga' | 'tidur';
 
+/**
+ * Extracts the explicit recorded bleeding duration in days.
+ * Returns null if duration is unrecorded or unavailable, preventing assumptions about D5.
+ */
+export function getRecordedBleedingDuration(period: PeriodEntry | null | undefined): number | null {
+  if (!period) return null;
+  if (typeof period.durationDays === 'number' && period.durationDays >= 1) {
+    return period.durationDays;
+  }
+  if (period.startDate && period.endDate) {
+    const d = diffDays(period.endDate, period.startDate) + 1;
+    if (d >= 1) return d;
+  }
+  return null;
+}
+
+export interface ChartPhaseBand {
+  title: string;
+  rangeLabel: string;
+  bgClass: string;
+  borderClass: string;
+  titleColorClass: string;
+  rangeColorClass: string;
+}
+
+/**
+ * Generates descriptive phase bands beneath the chart.
+ * - If bleeding duration is recorded: D1 to D{duration}, D{duration+1}+.
+ * - If bleeding duration is unavailable: uses neutral cycle-day labels without assuming D5.
+ * - If no period onset: returns empty array (omits unsupported phase bands).
+ */
+export function getChartPhaseBands(period: PeriodEntry | null | undefined): ChartPhaseBand[] {
+  if (!period || !period.startDate) {
+    return [];
+  }
+
+  const recordedDuration = getRecordedBleedingDuration(period);
+
+  if (recordedDuration !== null) {
+    return [
+      {
+        title: 'Sebelum haid',
+        rangeLabel: 'D-7 hingga D-1',
+        bgClass: 'bg-[#FAF5F0]',
+        borderClass: 'border-[#ECDCCB]',
+        titleColorClass: 'text-[#8C5D39]',
+        rangeColorClass: 'text-[#A37E60]',
+      },
+      {
+        title: 'Haid (Pendarahan)',
+        rangeLabel: `D1 hingga D${recordedDuration}`,
+        bgClass: 'bg-[#FCF3F5]',
+        borderClass: 'border-[#E8CCD6]',
+        titleColorClass: 'text-[#9E324E]',
+        rangeColorClass: 'text-[#9E324E]',
+      },
+      {
+        title: 'Selepas haid',
+        rangeLabel: `D${recordedDuration + 1}+`,
+        bgClass: 'bg-[#F2F7F4]',
+        borderClass: 'border-[#C8DBD1]',
+        titleColorClass: 'text-[#2E4C3E]',
+        rangeColorClass: 'text-[#4A6B5B]',
+      },
+    ];
+  }
+
+  // Duration unavailable / unrecorded: provide neutral cycle-day labels without assuming D5
+  return [
+    {
+      title: 'Sebelum D1',
+      rangeLabel: 'D-7 hingga D-1',
+      bgClass: 'bg-[#FAF5F0]',
+      borderClass: 'border-[#ECDCCB]',
+      titleColorClass: 'text-[#8C5D39]',
+      rangeColorClass: 'text-[#A37E60]',
+    },
+    {
+      title: 'Mula Haid (D1)',
+      rangeLabel: 'Hari permulaan',
+      bgClass: 'bg-[#FCF3F5]',
+      borderClass: 'border-[#E8CCD6]',
+      titleColorClass: 'text-[#9E324E]',
+      rangeColorClass: 'text-[#9E324E]',
+    },
+    {
+      title: 'Hari Seterusnya',
+      rangeLabel: 'D2+ (tiada rekod tempoh)',
+      bgClass: 'bg-[#F8F7F5]',
+      borderClass: 'border-[#E2DED9]',
+      titleColorClass: 'text-[#5C5650]',
+      rangeColorClass: 'text-[#7A746E]',
+    },
+  ];
+}
+
 export const ChartsScreen: React.FC<ChartsScreenProps> = ({
   dailyLogs,
   periods,
@@ -72,7 +168,8 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
     gembira: 5,
   };
 
-  const periodFlowDuration = latestPeriod?.durationDays || settings.defaultPeriodDuration || 5;
+  const recordedDuration = getRecordedBleedingDuration(latestPeriod);
+  const phaseBands = getChartPhaseBands(latestPeriod);
 
   const dataPoints: DataPoint[] = [];
 
@@ -114,7 +211,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
       let phaseGroup: DataPoint['phaseGroup'] = 'sebelum_haid';
       if (offset < 0) {
         phaseGroup = 'sebelum_haid';
-      } else if (offset < periodFlowDuration) {
+      } else if (recordedDuration !== null ? offset < recordedDuration : offset === 0) {
         phaseGroup = 'haid';
       } else {
         phaseGroup = 'selepas_haid';
@@ -495,21 +592,15 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
           </svg>
         </div>
 
-        {/* Phase Region Markers Beneath Graph (Matched to Mockup Screen 5: Sebelum haid, Haid, Selepas haid) */}
-        {hasPeriodOnset && (
+        {/* Phase Region Markers Beneath Graph (Reflects recorded bleeding duration or neutral labels without assuming D5) */}
+        {hasPeriodOnset && phaseBands.length > 0 && (
           <div className="grid grid-cols-3 gap-1 pt-1 border-t border-[#F0EAE2] text-center">
-            <div className="p-1.5 rounded-lg bg-[#FAF5F0] border border-[#ECDCCB]">
-              <span className="text-[10px] font-semibold text-[#8C5D39] block">Sebelum haid</span>
-              <span className="text-[9px] text-[#A37E60]">D-7 hingga D-1</span>
-            </div>
-            <div className="p-1.5 rounded-lg bg-[#FCF3F5] border border-[#E8CCD6]">
-              <span className="text-[10px] font-semibold text-[#9E324E] block">Haid (Pendarahan)</span>
-              <span className="text-[9px] text-[#9E324E]">D1 hingga D{periodFlowDuration}</span>
-            </div>
-            <div className="p-1.5 rounded-lg bg-[#F2F7F4] border border-[#C8DBD1]">
-              <span className="text-[10px] font-semibold text-[#2E4C3E] block">Selepas haid</span>
-              <span className="text-[9px] text-[#4A6B5B]">D{periodFlowDuration + 1}+</span>
-            </div>
+            {phaseBands.map((band, idx) => (
+              <div key={idx} className={`p-1.5 rounded-lg ${band.bgClass} border ${band.borderClass}`}>
+                <span className={`text-[10px] font-semibold ${band.titleColorClass} block`}>{band.title}</span>
+                <span className={`text-[9px] ${band.rangeColorClass}`}>{band.rangeLabel}</span>
+              </div>
+            ))}
           </div>
         )}
 
