@@ -28,7 +28,7 @@ export const Header: React.FC<HeaderProps> = ({
           <div>
             <div className="flex items-center gap-1.5">
               <span className="font-serif text-base font-semibold tracking-tight text-[#242120]">
-                Teman Kitaran
+                KitaranKasih
               </span>
               {isSampleData && (
                 <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#FAF0E6] text-[#8C5D39] border border-[#ECDCCB] font-medium">

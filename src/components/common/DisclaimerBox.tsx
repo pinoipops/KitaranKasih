@@ -32,7 +32,7 @@ export const DisclaimerBox: React.FC<DisclaimerBoxProps> = ({
               Ujian yang direkodkan hanya meliputi laluan: Onboarding → data sampel → Dashboard → Kalendar → Graf. Dalam laluan tersebut, tiada permintaan XHR/Fetch bagi API data pengguna, analitik atau telemetri direkodkan.
             </p>
             <p>
-              Aplikasi memuatkan CSS dan fon daripada Google Fonts; permintaan ini menghantar maklumat sambungan teknikal seperti alamat IP kepada pelayan Google. Berdasarkan kenyataan rasmi Google (bukan jaminan bebas yang dibuat oleh Teman Kitaran), Google menyatakan bahawa data Google Fonts tidak digunakan untuk pembentukan profil pengguna akhir atau pengiklanan.
+              Aplikasi memuatkan CSS dan fon daripada Google Fonts; permintaan ini menghantar maklumat sambungan teknikal seperti alamat IP kepada pelayan Google. Berdasarkan kenyataan rasmi Google (bukan jaminan bebas yang dibuat oleh KitaranKasih), Google menyatakan bahawa data Google Fonts tidak digunakan untuk pembentukan profil pengguna akhir atau pengiklanan.
             </p>
             <p className="text-[10px] text-[#7A726A]">
               Ujian ini tidak membuktikan tingkah laku bagi semua skrin, fungsi eksport/import atau semua keadaan aplikasi di luar laluan yang diuji.
@@ -70,7 +70,7 @@ export const DisclaimerBox: React.FC<DisclaimerBoxProps> = ({
       <div>
         <p className="font-medium text-[#4D3C33] mb-0.5">Penafian & Batasan Prototype</p>
         <p>
-          Teman Kitaran direka untuk memupuk kefahaman pasangan dan komunikasi yang membina. Ia <strong>bukan</strong> penentu kesuburan, perancang kehamilan, atau alat diagnostik klinikal. Gejala dan kitaran setiap individu adalah unik.
+          KitaranKasih direka untuk memupuk kefahaman pasangan dan komunikasi yang membina. Ia <strong>bukan</strong> penentu kesuburan, perancang kehamilan, atau alat diagnostik klinikal. Gejala dan kitaran setiap individu adalah unik.
         </p>
       </div>
     </div>

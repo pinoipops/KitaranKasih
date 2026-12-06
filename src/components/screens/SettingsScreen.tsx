@@ -103,7 +103,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   const handleResetConfirm = () => {
     if (
       window.confirm(
-        'AMARAN: Adakah anda pasti mahu memadam SEMUA rekod dan tetapan Teman Kitaran pada peranti ini? Tindakan ini tidak boleh diundur.'
+        'AMARAN: Adakah anda pasti mahu memadam SEMUA rekod dan tetapan KitaranKasih pada peranti ini? Tindakan ini tidak boleh diundur.'
       )
     ) {
       onClearAllData();

@@ -267,7 +267,7 @@ export function exportDataAsJSON(): string {
   const exportPayload = {
     exportedAt: new Date().toISOString(),
     appVersion: '1.0.0',
-    product: 'Teman Kitaran',
+    product: 'KitaranKasih',
     settings: getStoredSettings(),
     periods: getStoredPeriods(),
     dailyLogs: getStoredDailyLogs(),

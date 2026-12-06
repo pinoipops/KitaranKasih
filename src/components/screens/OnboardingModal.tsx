@@ -93,7 +93,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
             <div>
               <h1 className="text-2xl sm:text-3xl font-serif font-bold tracking-tight text-[#242120]">
-                Teman Kitaran
+                KitaranKasih
               </h1>
               <p className="text-xs sm:text-sm text-[#78716A] mt-1.5 font-medium">
                 Saling memahami. Lebih dekat setiap hari.
@@ -198,7 +198,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             <div className="w-10 h-10 rounded-2xl bg-white/10 mx-auto flex items-center justify-center mb-2">
               <Heart className="w-5 h-5 fill-white text-[#FAF0F3]" />
             </div>
-            <h2 className="text-xl font-serif font-bold tracking-tight">Persediaan Teman Kitaran</h2>
+            <h2 className="text-xl font-serif font-bold tracking-tight">Persediaan KitaranKasih</h2>
             <p className="text-[11px] text-[#F2D7DE] mt-0.5">
               Langkah {step} daripada 3
             </p>
@@ -382,7 +382,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                         className="mt-0.5 rounded text-[#7A223B] focus:ring-[#7A223B]"
                       />
                       <span className="text-xs text-[#423D39] font-medium leading-snug">
-                        Saya faham bahawa data disimpan secara setempat dan Teman Kitaran adalah panduan empati peribadi, bukan khidmat perubatan klinikal.
+                        Saya faham bahawa data disimpan secara setempat dan KitaranKasih adalah panduan empati peribadi, bukan khidmat perubatan klinikal.
                       </span>
                     </label>
                   </div>
@@ -409,7 +409,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     }`}
                   >
                     <Check className="w-4 h-4" />
-                    <span>Sedia & Mulakan Teman Kitaran</span>
+                    <span>Sedia & Mulakan KitaranKasih</span>
                   </button>
                 </div>
               </div>
