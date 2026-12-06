@@ -193,8 +193,13 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
                 {formatMalayDate(status.estimatedNextPeriodStart)}
               </strong>
             </p>
+            {/* BUG-04 fix: show effective cycle length used, not raw default setting */}
             <p className="text-[11px] text-[#80776F]">
-              (Menggunakan asas kiraan {settings.defaultCycleLength} hari, tertakluk kepada variasi biologi sebenar)
+              {history.cycles.length >= 2 && history.averageCycleLength
+                ? `(Berdasarkan purata ${history.averageCycleLength} hari daripada ${history.cycles.length} kitaran direkodkan)`
+                : history.cycles.length === 1
+                  ? `(Berdasarkan 1 kitaran direkodkan: ${history.cycles[0].cycleLength} hari; akan dikemas kini apabila lebih kitaran direkodkan)`
+                  : `(Menggunakan anggaran lalai ${settings.defaultCycleLength} hari — rekodkan lebih kitaran untuk unjuran tepat)`}
             </p>
           </div>
         ) : (

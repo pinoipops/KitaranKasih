@@ -44,13 +44,14 @@ export const DisclaimerBox: React.FC<DisclaimerBoxProps> = ({
               >
                 Google Fonts FAQ — Privacy
               </a>
+              {/* BUG-08 fix: corrected dead URL — original "googblogs.com" is not a valid Google domain */}
               <a
-                href="https://www.googblogs.com/your-privacy-and-google-fonts/"
+                href="https://fonts.google.com/about"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline hover:text-[#5E182C]"
               >
-                Google: Your Privacy and Google Fonts
+                Google Fonts — Tentang Perkhidmatan
               </a>
             </div>
           </div>

@@ -6,6 +6,8 @@ import {
   Calendar,
   CheckCircle2,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Info,
   Moon,
   Smile,
@@ -252,6 +254,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
         }
       }
 
+      // BUG-09 fix: fallback mode has no D1 anchor, phase is unknown — use neutral marker
       dataPoints.push({
         relativeLabel: formatShortMalayDate(targetDate),
         dayOffset: -i,
@@ -259,7 +262,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
         hasObservation: val !== null,
         val,
         displayLabel,
-        phaseGroup: 'haid',
+        phaseGroup: 'sebelum_haid',
       });
     }
   }
@@ -284,6 +287,8 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
   };
 
   const getXCoord = (index: number) => {
+    // BUG-02 fix: guard division by zero when only 1 data point exists
+    if (dataPoints.length <= 1) return paddingLeft + chartInnerWidth / 2;
     return paddingLeft + (index / (dataPoints.length - 1)) * chartInnerWidth;
   };
 
@@ -399,6 +404,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
             Tenaga
           </button>
 
+          {/* BUG-06 fix: label matches data — 'tidur' category shows sleep hours */}
           <button
             onClick={() => setActiveCategory('tidur')}
             className={`py-2 px-1 text-center rounded-xl text-xs font-medium transition-all ${
@@ -407,17 +413,51 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
                 : 'text-[#6B645D] hover:text-[#242120]'
             }`}
           >
-            Lain-lain
+            Tidur
           </button>
         </div>
       </div>
+
+      {/* BUG-07 fix: Cycle selector UI — was orphaned state with no control */}
+      {sortedPeriods.length > 1 && (
+        <div className="flex items-center justify-between bg-white rounded-2xl border border-[#EAE3DA] px-4 py-2.5 shadow-xs">
+          <button
+            onClick={() => setSelectedCycleIndex(Math.min(selectedCycleIndex + 1, sortedPeriods.length - 1))}
+            disabled={selectedCycleIndex >= sortedPeriods.length - 1}
+            className="p-1 rounded-lg text-[#7A223B] hover:bg-[#FAF0F3] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            aria-label="Kitaran sebelum"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+
+          <div className="text-center">
+            <span className="text-xs font-semibold text-[#242120]">
+              {selectedCycleIndex === 0 ? 'Kitaran Terkini' : `Kitaran ${sortedPeriods.length - selectedCycleIndex} daripada ${sortedPeriods.length}`}
+            </span>
+            {latestPeriod && (
+              <span className="text-[10px] text-[#7A726A] block">
+                D1: {formatShortMalayDate(latestPeriod.startDate)}
+              </span>
+            )}
+          </div>
+
+          <button
+            onClick={() => setSelectedCycleIndex(Math.max(selectedCycleIndex - 1, 0))}
+            disabled={selectedCycleIndex <= 0}
+            className="p-1 rounded-lg text-[#7A223B] hover:bg-[#FAF0F3] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            aria-label="Kitaran selepas"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
+      )}
 
       {/* SVG Smooth Curve Visualization Card (Matched to Mockup Screen 5) */}
       <div className="tk-card p-4 space-y-3 bg-[#FFFDFB]">
         <div className="flex items-center justify-between border-b border-[#F0EAE2] pb-2.5">
           <div>
             <h3 className="text-sm font-serif font-bold text-[#242120] capitalize">
-              Pola {activeCategory}
+              {activeCategory === 'tidur' ? 'Pola Tidur (Jam)' : `Pola ${activeCategory}`}
             </h3>
             <p className="text-[11px] text-[#78716A]">
               {hasPeriodOnset
@@ -453,17 +493,29 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
               </linearGradient>
             </defs>
 
-            {/* Y-axis Grid Lines & Labels (0 to 5 / Teruk to Tiada) */}
+            {/* Y-axis Grid Lines & Labels (1 to 5) */}
+            {/* BUG-03 fix: labels now match actual stored values (1=min, 5=teruk) */}
+            {/* BUG-06 fix: sleep hours use hour-based labels not severity labels */}
             {[5, 4, 3, 2, 1, 0].map((level) => {
               const y = paddingTop + chartInnerHeight - (level / 5) * chartInnerHeight;
-              const labels: Record<number, string> = {
-                5: '4 (Teruk)',
-                4: '3 (Sederhana)',
-                3: '2 (Ringan)',
-                2: '1 (Min)',
-                1: '0 (Tiada)',
+              const severityLabels: Record<number, string> = {
+                5: '5 Teruk',
+                4: '4 Sederhana',
+                3: '3 Ringan',
+                2: '2 Min',
+                1: '1 Tiada',
                 0: '',
               };
+              // Sleep is normalised: (sleepHours/10)*5, so level 5 ≈ 10h, level 1 ≈ 2h
+              const sleepLabels: Record<number, string> = {
+                5: '≥9j',
+                4: '8j',
+                3: '6j',
+                2: '4j',
+                1: '≤2j',
+                0: '',
+              };
+              const labels = activeCategory === 'tidur' ? sleepLabels : severityLabels;
 
               return (
                 <g key={level}>

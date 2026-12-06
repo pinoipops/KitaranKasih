@@ -50,11 +50,13 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
       });
     });
 
+    // BUG-05 fix: exclude logs without energyLevel from average — imputing 3 skews results
+    const logsWithEnergy = logsInCycle.filter((l) => l.energyLevel != null);
     const avgEnergy =
-      logsInCycle.length > 0
+      logsWithEnergy.length > 0
         ? Math.round(
-            (logsInCycle.reduce((acc, l) => acc + (l.energyLevel || 3), 0) /
-              logsInCycle.length) *
+            (logsWithEnergy.reduce((acc, l) => acc + l.energyLevel!, 0) /
+              logsWithEnergy.length) *
               10
           ) / 10
         : null;
