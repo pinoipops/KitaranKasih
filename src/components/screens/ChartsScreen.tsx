@@ -499,11 +499,11 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
             {[5, 4, 3, 2, 1, 0].map((level) => {
               const y = paddingTop + chartInnerHeight - (level / 5) * chartInnerHeight;
               const severityLabels: Record<number, string> = {
-                5: '5 Teruk',
-                4: '4 Sederhana',
-                3: '3 Ringan',
-                2: '2 Min',
-                1: '1 Tiada',
+                5: 'Teruk',
+                4: 'Sederh.',
+                3: 'Ringan',
+                2: 'Min',
+                1: 'Tiada',
                 0: '',
               };
               // Sleep is normalised: (sleepHours/10)*5, so level 5 ≈ 10h, level 1 ≈ 2h
