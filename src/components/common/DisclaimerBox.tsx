@@ -1,17 +1,60 @@
 import React from 'react';
-import { Info } from 'lucide-react';
+import { Info, Shield } from 'lucide-react';
 
 interface DisclaimerBoxProps {
   compact?: boolean;
   className?: string;
+  showTechnicalPrivacy?: boolean;
 }
 
-export const DisclaimerBox: React.FC<DisclaimerBoxProps> = ({ compact = false, className = '' }) => {
+export const DisclaimerBox: React.FC<DisclaimerBoxProps> = ({
+  compact = false,
+  className = '',
+  showTechnicalPrivacy = false,
+}) => {
   if (compact) {
     return (
-      <div className={`flex items-start gap-2 py-2 px-3 rounded-lg bg-[#FAF3EE] border border-[#ECD4C4] text-xs text-[#7A4B2A] ${className}`}>
-        <Info className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#965636]" />
-        <span>Anggaran kitaran & panduan empati — bukan nasihat atau diagnosis perubatan.</span>
+      <div className={`space-y-2.5 ${className}`}>
+        <div className="flex items-start gap-2 py-2 px-3 rounded-lg bg-[#FAF3EE] border border-[#ECD4C4] text-xs text-[#7A4B2A]">
+          <Info className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#965636]" />
+          <span>Anggaran kitaran & panduan empati — bukan nasihat atau diagnosis perubatan.</span>
+        </div>
+
+        {showTechnicalPrivacy && (
+          <div className="p-3 rounded-xl bg-[#F7F4EF] border border-[#E5DDD2] text-[11px] text-[#5C554E] leading-relaxed space-y-2">
+            <div className="flex items-center gap-1.5 font-semibold text-[#3D3732]">
+              <Shield className="w-3.5 h-3.5 text-[#7A223B]" />
+              <span>Nota Teknikal Privasi & Had Laluan Ujian Rangkaian</span>
+            </div>
+            <p>
+              Ujian yang direkodkan hanya meliputi laluan: Onboarding → data sampel → Dashboard → Kalendar → Graf. Dalam laluan tersebut, tiada permintaan XHR/Fetch bagi API data pengguna, analitik atau telemetri direkodkan.
+            </p>
+            <p>
+              Aplikasi memuatkan CSS dan fon daripada Google Fonts; permintaan ini menghantar maklumat sambungan teknikal seperti alamat IP kepada pelayan Google. Berdasarkan kenyataan rasmi Google (bukan jaminan bebas yang dibuat oleh Teman Kitaran), Google menyatakan bahawa data Google Fonts tidak digunakan untuk pembentukan profil pengguna akhir atau pengiklanan.
+            </p>
+            <p className="text-[10px] text-[#7A726A]">
+              Ujian ini tidak membuktikan tingkah laku bagi semua skrin, fungsi eksport/import atau semua keadaan aplikasi di luar laluan yang diuji.
+            </p>
+            <div className="pt-1 flex flex-wrap gap-x-3 gap-y-1 text-[10px] text-[#7A223B]">
+              <a
+                href="https://developers.google.com/fonts/faq/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-[#5E182C]"
+              >
+                Google Fonts FAQ — Privacy
+              </a>
+              <a
+                href="https://www.googblogs.com/your-privacy-and-google-fonts/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline hover:text-[#5E182C]"
+              >
+                Google: Your Privacy and Google Fonts
+              </a>
+            </div>
+          </div>
+        )}
       </div>
     );
   }

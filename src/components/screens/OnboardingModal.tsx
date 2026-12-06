@@ -184,7 +184,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               className="w-full py-2.5 px-4 rounded-full border border-[#D5C7B8] text-xs text-[#6B5A4D] hover:bg-[#F2ECE4] transition-colors flex items-center justify-center gap-1.5 font-medium"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#965636]" />
-              <span>Cuba Terus dengan Data Contoh (Pilihan Cepat)</span>
+              <span>Lihat contoh demonstrasi (tanpa rekod peribadi)</span>
             </button>
           </div>
         </div>
@@ -270,7 +270,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 <div className="bg-white p-4 rounded-2xl border border-[#EBE3D8] space-y-3">
                   <h3 className="font-serif text-sm font-semibold text-[#242120]">Maklumat Kitaran Asas</h3>
                   <p className="text-xs text-[#6B645D]">
-                    Anggaran awal untuk kalendar. Anda boleh mengemaskininya pada bila-bila masa.
+                    Dengan persetujuan isteri, masukkan tarikh mula haid terakhir yang diketahui untuk membuat anggaran kalendar.
                   </p>
 
                   <div className="space-y-3 pt-1">
@@ -366,10 +366,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
                   <div className="text-xs text-[#5C5652] space-y-2 leading-relaxed">
                     <p>
-                      🔒 <strong>Storan Peranti Tempatan Sahaja:</strong> Semua data anda disimpan hanya di dalam pelayar peranti ini (`localStorage`). Tiada data peribadi yang dihantar ke mana-mana pelayan luaran atau awan.
+                      🔒 <strong>Storan Setempat Pelayar:</strong> Rekod kitaran disimpan dalam storan setempat pelayar pada peranti ini. Sesiapa yang boleh membuka profil pelayar yang sama mungkin dapat melihat rekod. Memadam data laman boleh menyebabkan rekod hilang.
                     </p>
                     <p>
-                      🛡️ <strong>Privasi Pasangan:</strong> Catatan peribadi isteri dan suami adalah <em>sulit secara lalai (private-by-default)</em>. Catatan hanya boleh dilihat jika penulis memberikan izin perkongsian secara eksplisit.
+                      🛡️ <strong>Aliran Paparan Aplikasi:</strong> Dalam antara muka aplikasi, catatan peribadi ditetapkan sebagai rahsia secara lalai dan hanya dipaparkan kepada pasangan jika dipilih untuk dikongsi. Ini adalah kawalan paparan dalam aplikasi sahaja, bukan penyulitan teknikal (encryption) — sesiapa yang membuka profil pelayar yang sama pada peranti ini masih boleh melihat data yang disimpan secara setempat.
                     </p>
                   </div>
 
@@ -388,7 +388,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   </div>
                 </div>
 
-                <DisclaimerBox compact />
+                <DisclaimerBox compact showTechnicalPrivacy />
 
                 <div className="flex gap-2">
                   <button

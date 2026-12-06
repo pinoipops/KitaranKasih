@@ -68,12 +68,12 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
           why: 'Mengurangkan beban mental dan memberi kelegaan serta-merta tanpa perlu isteri meminta.',
         },
         {
-          prompt: 'Sayang nak abang buatkan air suam atau sediakan minyak urut untuk pinggang?',
-          why: 'Tawaran spesifik menunjukkan kepekaan terhadap rasa tidak selesa secara fizikal.',
+          prompt: 'Sayang nak abang sediakan tuam suam atau temankan sekejap?',
+          why: 'Tawarkan bantuan terlebih dahulu dan sentiasa hormati jawapan atau pilihan isteri untuk tidak disentuh.',
         },
       ],
       thingsToAvoid: [
-        'Jangan anggap senggugut atau keletihan sekadar "alasan" atau perkara remeh.',
+        'Dengar keluhan sakit atau penat dengan serius; jangan menganggapnya sebagai alasan atau perkara remeh.',
         'Elakkan mengeluh jika keadaan rumah tidak sesempurna hari biasa.',
       ],
     },
@@ -177,7 +177,7 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
         },
       ],
       thingsToAvoid: [
-        'JANGAN sekali-kali bertanya secara sindiran: "Awak ni PMS ke apa?". Frasa ini meremehkan perasaan dan mencetuskan luka emosi.',
+        'Jangan gunakan PMS sebagai sindiran atau alasan untuk menolak perasaan yang dikongsikan.',
         'Jangan cuba "membaiki" atau mendiagnosis perasaan isteri. Beliau hanya perlukan sokongan dan empati.',
       ],
     },

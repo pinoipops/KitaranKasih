@@ -605,9 +605,8 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
         )}
 
         {/* Zero Data Fabrication Guarantee Note */}
-        <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#EBE3D8] text-[10px] text-[#7A726A] flex items-center justify-between">
-          <span>✓ Hanya data sebenar dipaparkan (tiada anggaran hormon atau interpolasi).</span>
-          <span className="text-[#8C847D] italic">Titik kelabu = tiada rekod</span>
+        <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#EBE3D8] text-[10px] text-[#7A726A] leading-relaxed">
+          <span>Titik menandakan nilai yang direkodkan. Hari tanpa catatan ditandakan &apos;Tiada rekod&apos;. Jalur fasa di bawah menunjukkan fasa anggaran berdasarkan kalendar.</span>
         </div>
       </div>
 

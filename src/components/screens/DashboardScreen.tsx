@@ -12,7 +12,7 @@ import {
   Sparkles,
   UserCheck,
 } from 'lucide-react';
-import { CalculatedCycleStatus, DailyLog, PeriodEntry, UserSettings } from '../../types/cycle';
+import { CalculatedCycleStatus, DailyLog, PeriodEntry, PhaseDetails, UserSettings } from '../../types/cycle';
 import { PhaseBadge } from '../common/PhaseBadge';
 import { DisclaimerBox } from '../common/DisclaimerBox';
 import { formatMalayDate, getTodayISO } from '../../utils/dateUtils';
@@ -27,6 +27,16 @@ interface DashboardScreenProps {
   onNavigateToGuide: () => void;
   onNavigateToSummary: () => void;
 }
+
+const getPhasePartnerTip = (phase: PhaseDetails | null): string => {
+  if (!phase) {
+    return 'Tanyakan khabar dengan lemah-lembut, dengarkan tanpa terburu-buru memberi penyelesaian, dan tunjukkan kehadiran anda.';
+  }
+  if (phase.key === 'luteal') {
+    return 'Dengar dengan tenang tanpa defensif, elakkan membuat andaian tentang perasaannya, dan tanyakan: "Sayang rasa macam mana hari ini? Ada apa-apa yang abang boleh bantu ringankan?"';
+  }
+  return phase.partnerTip;
+};
 
 export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   status,
@@ -71,8 +81,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
       case 'luteal':
       default:
         return [
-          { id: 'l1', text: 'Tanya lembut: "Ada apa-apa yang abang boleh tolong mudahkan hari ini?"' },
-          { id: 'l2', text: 'Bersabar dan jangan besarkan perkara-perkara kecil atau remeh.' },
+          { id: 'l1', text: 'Tanya dengan lembut: "Sayang rasa macam mana hari ini? Ada apa-apa yang abang boleh bantu ringankan?"' },
+          { id: 'l2', text: 'Jika perbualan mula tegang, berhenti seketika dan sambung apabila kedua-duanya bersedia.' },
           { id: 'l3', text: 'Sediakan snek kesukaan atau bantu uruskan makan malam.' },
         ];
     }
@@ -184,6 +194,10 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
             : 'Setiap wanita mempunyai ritma dan reaksi badan yang berbeza sepanjang kitaran. Rekod pemerhatian sebenar untuk memahami corak individu.'}
         </p>
 
+        <p className="text-[11px] text-[#7A726A] bg-[#FAF8F5] p-2.5 rounded-xl border border-[#EBE3D8] leading-relaxed">
+          Fasa dalam kalendar ini ialah anggaran. Pengalaman setiap individu berbeza; tanyakan bagaimana keadaan beliau hari ini.
+        </p>
+
         {/* Actual today log status if recorded */}
         <div className="pt-2 border-t border-[#F0EAE2] flex items-center justify-between">
           {todayLog ? (
@@ -227,15 +241,9 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         </div>
 
         <div className="p-3 rounded-xl bg-[#FAF6F2] border border-[#EAE1D5] text-xs text-[#5E5147] leading-relaxed">
-          {status.phaseDetails ? (
-            <p className="font-medium text-[#4A3C32]">
-              {status.phaseDetails.partnerTip}
-            </p>
-          ) : (
-            <p>
-              Tanyakan khabar dengan lemah-lembut, dengarkan tanpa terburu-buru memberi penyelesaian, dan tunjukkan kehadiran anda.
-            </p>
-          )}
+          <p className="font-medium text-[#4A3C32]">
+            {getPhasePartnerTip(status.phaseDetails)}
+          </p>
         </div>
 
         {/* Daily Action Checklist */}

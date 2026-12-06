@@ -1,0 +1,81 @@
+{
+  "totalRequests": 6,
+  "localCount": 3,
+  "externalCount": 3,
+  "externalRequests": [
+    {
+      "requestId": "15492.9",
+      "url": "https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap",
+      "method": "GET",
+      "type": "Stylesheet",
+      "domain": "fonts.googleapis.com",
+      "isExternal": true,
+      "status": 200,
+      "mimeType": "text/css",
+      "fromDiskCache": false,
+      "protocol": "h2"
+    },
+    {
+      "requestId": "15492.20",
+      "url": "https://fonts.gstatic.com/s/newsreader/v26/cY9AfjOCX1hbuyalUrK4397yjA.woff2",
+      "method": "GET",
+      "type": "Font",
+      "domain": "fonts.gstatic.com",
+      "isExternal": true,
+      "status": 200,
+      "mimeType": "font/woff2",
+      "fromDiskCache": false,
+      "protocol": "h3"
+    },
+    {
+      "requestId": "15492.30",
+      "url": "https://fonts.gstatic.com/s/plusjakartasans/v12/LDIoaomQNQcsA88c7O9yZ4KMCoOg4Ko20yw.woff2",
+      "method": "GET",
+      "type": "Font",
+      "domain": "fonts.gstatic.com",
+      "isExternal": true,
+      "status": 200,
+      "mimeType": "font/woff2",
+      "fromDiskCache": false,
+      "protocol": "h3"
+    }
+  ],
+  "localRequests": [
+    {
+      "requestId": "0EFC2122BE6F8D9D76D3E90E098F258F",
+      "url": "http://127.0.0.1:4175/",
+      "method": "GET",
+      "type": "Document",
+      "domain": "127.0.0.1",
+      "isExternal": false,
+      "status": 200,
+      "mimeType": "text/html",
+      "fromDiskCache": false,
+      "protocol": "http/1.1"
+    },
+    {
+      "requestId": "15492.10",
+      "url": "http://127.0.0.1:4175/assets/index-BW2tqNfS.js",
+      "method": "GET",
+      "type": "Script",
+      "domain": "127.0.0.1",
+      "isExternal": false,
+      "status": 200,
+      "mimeType": "application/javascript",
+      "fromDiskCache": false,
+      "protocol": "http/1.1"
+    },
+    {
+      "requestId": "15492.11",
+      "url": "http://127.0.0.1:4175/assets/index-rLwhq6RF.css",
+      "method": "GET",
+      "type": "Stylesheet",
+      "domain": "127.0.0.1",
+      "isExternal": false,
+      "status": 200,
+      "mimeType": "text/css",
+      "fromDiskCache": false,
+      "protocol": "http/1.1"
+    }
+  ]
+}

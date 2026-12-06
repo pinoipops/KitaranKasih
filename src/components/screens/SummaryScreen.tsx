@@ -71,7 +71,7 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
           </h3>
           {history.canShowAverage ? (
             <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#F2F7F4] text-[#2E4C3E] border border-[#C8DBD1] font-medium">
-              Data Sah (≥3 kitaran)
+              Purata tersedia (≥3 kitaran direkodkan)
             </span>
           ) : (
             <span className="text-[11px] px-2 py-0.5 rounded-full bg-[#FAF3EE] text-[#7A4B2A] border border-[#ECD4C4] font-medium">

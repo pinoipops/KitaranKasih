@@ -1,0 +1,6 @@
+diff --git a/src/components/screens/OnboardingModal.tsx b/src/components/screens/OnboardingModal.tsx
+--- a/src/components/screens/OnboardingModal.tsx
++++ b/src/components/screens/OnboardingModal.tsx
+@@ -72,1 +72,1 @@
+-  <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#FAF8F5] overflow-y-auto">
++  <div className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-[#FAF8F5] overflow-y-auto">

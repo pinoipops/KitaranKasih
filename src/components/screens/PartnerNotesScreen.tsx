@@ -94,7 +94,7 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
           Catatan Kasih Pasangan
         </h2>
         <p className="text-xs text-[#6B645D] mt-1 leading-relaxed">
-          Ruang menulis kata penghargaan, keperluan harian, atau isi hati. <strong>Sulit secara lalai</strong> dan hanya dikongsi dengan izin jelas.
+          Ruang untuk menulis penghargaan, keperluan harian atau catatan peribadi. Catatan disimpan secara setempat pada peranti ini. Sesiapa yang boleh membuka profil pelayar yang sama pada peranti ini mungkin dapat melihat catatan yang disimpan.
         </p>
 
         {/* Author Perspective Switcher */}

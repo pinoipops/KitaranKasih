@@ -105,7 +105,7 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
           Pola Berulang Merentasi Kitaran
         </h2>
         <p className="text-xs text-[#6B645D] mt-1 leading-relaxed">
-          Mengenal pasti corak konsisten melalui perbandingan kitaran yang telah direkodkan. Perulangan gejala adalah korelasi statistik pemerhatian, bukan pembuktian hormon klinikal.
+          Mengenal pasti corak konsisten melalui perbandingan kitaran yang telah direkodkan. Corak ini dirumus daripada catatan yang anda masukkan. Ia tidak mengukur tahap hormon dan bukan diagnosis perubatan.
         </p>
       </div>
 
