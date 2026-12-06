@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import React, { useEffect, useId, useState } from 'react';
 import {
   Activity,
   AlertCircle,
@@ -141,14 +141,29 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
   const [selectedCycleIndex, setSelectedCycleIndex] = useState<number>(0);
 
   const sortedPeriods = sortPeriodEntries(periods);
-  const latestPeriod = sortedPeriods.length > 0 ? sortedPeriods[sortedPeriods.length - 1 - selectedCycleIndex] || sortedPeriods[sortedPeriods.length - 1] : null;
+
+  // Clamp selectedCycleIndex when periods prop shrinks (e.g. user deletes a period on another screen)
+  // Prevents label showing 'Kitaran 0 daripada N' when index is out-of-bounds
+  useEffect(() => {
+    if (sortedPeriods.length === 0) {
+      setSelectedCycleIndex(0);
+    } else {
+      setSelectedCycleIndex(i => Math.min(i, sortedPeriods.length - 1));
+    }
+  }, [sortedPeriods.length]);
+
+  // Renamed from latestPeriod → selectedPeriod: reflects the cycle the user has selected,
+  // not necessarily the most recent period (BUG-07 fix introduced selectedCycleIndex)
+  const selectedPeriod = sortedPeriods.length > 0
+    ? sortedPeriods[sortedPeriods.length - 1 - selectedCycleIndex] ?? sortedPeriods[sortedPeriods.length - 1]
+    : null;
 
   const today = getTodayISO();
 
   // Construct Relative Days Window around D1 (first day of period)
   // Relative offsets: D-7, D-6, D-5, D-4, D-3, D-2, D-1, D1, D2, D3, D4, D5, D6, D7
-  const hasPeriodOnset = !!latestPeriod;
-  const d1Date = latestPeriod?.startDate;
+  const hasPeriodOnset = !!selectedPeriod;
+  const d1Date = selectedPeriod?.startDate;
 
   interface DataPoint {
     relativeLabel: string;
@@ -170,8 +185,8 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
     gembira: 5,
   };
 
-  const recordedDuration = getRecordedBleedingDuration(latestPeriod);
-  const phaseBands = getChartPhaseBands(latestPeriod);
+  const recordedDuration = getRecordedBleedingDuration(selectedPeriod);
+  const phaseBands = getChartPhaseBands(selectedPeriod);
 
   const dataPoints: DataPoint[] = [];
 
@@ -434,9 +449,9 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
             <span className="text-xs font-semibold text-[#242120]">
               {selectedCycleIndex === 0 ? 'Kitaran Terkini' : `Kitaran ${sortedPeriods.length - selectedCycleIndex} daripada ${sortedPeriods.length}`}
             </span>
-            {latestPeriod && (
+            {selectedPeriod && (
               <span className="text-[10px] text-[#7A726A] block">
-                D1: {formatShortMalayDate(latestPeriod.startDate)}
+                D1: {formatShortMalayDate(selectedPeriod.startDate)}
               </span>
             )}
           </div>

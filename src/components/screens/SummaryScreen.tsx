@@ -193,13 +193,20 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
                 {formatMalayDate(status.estimatedNextPeriodStart)}
               </strong>
             </p>
-            {/* BUG-04 fix: show effective cycle length used, not raw default setting */}
+            {/* BUG-04 fix (rev 2): match the effective cycle length calculateCycleStatus actually uses.
+                 ≥3 complete cycles → averageCycleLength (canShowAverage).
+                 Exactly 2 cycles  → raw average of those 2 (averageCycleLength is null here, but
+                                     calculateCycleStatus computes it via the same formula on line 169).
+                 1 cycle           → that cycle's length.
+                 0 cycles          → settings default. */}
             <p className="text-[11px] text-[#80776F]">
-              {history.cycles.length >= 2 && history.averageCycleLength
+              {history.cycles.length >= 3 && history.averageCycleLength
                 ? `(Berdasarkan purata ${history.averageCycleLength} hari daripada ${history.cycles.length} kitaran direkodkan)`
-                : history.cycles.length === 1
-                  ? `(Berdasarkan 1 kitaran direkodkan: ${history.cycles[0].cycleLength} hari; akan dikemas kini apabila lebih kitaran direkodkan)`
-                  : `(Menggunakan anggaran lalai ${settings.defaultCycleLength} hari — rekodkan lebih kitaran untuk unjuran tepat)`}
+                : history.cycles.length === 2
+                  ? `(Berdasarkan purata ${Math.round((history.cycles[0].cycleLength + history.cycles[1].cycleLength) / 2)} hari daripada 2 kitaran direkodkan — purata akan dipaparkan setelah 3 kitaran lengkap)`
+                  : history.cycles.length === 1
+                    ? `(Berdasarkan 1 kitaran direkodkan: ${history.cycles[0].cycleLength} hari)`
+                    : `(Menggunakan anggaran lalai ${settings.defaultCycleLength} hari — rekodkan lebih kitaran untuk unjuran tepat)`}
             </p>
           </div>
         ) : (

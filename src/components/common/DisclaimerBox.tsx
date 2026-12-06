@@ -14,6 +14,8 @@ export const DisclaimerBox: React.FC<DisclaimerBoxProps> = ({
 }) => {
   if (compact) {
     return (
+      // className applies to the outer wrapper (space-y-2.5); for spacing on the pill itself
+      // pass a wrapper className — this is intentional post-audit API behaviour.
       <div className={`space-y-2.5 ${className}`}>
         <div className="flex items-start gap-2 py-2 px-3 rounded-lg bg-[#FAF3EE] border border-[#ECD4C4] text-xs text-[#7A4B2A]">
           <Info className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#965636]" />
