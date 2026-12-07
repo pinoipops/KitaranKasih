@@ -1,10 +1,5 @@
 import React from 'react';
-import {
-  GitCompare,
-  History,
-  Info,
-  TrendingUp,
-} from 'lucide-react';
+import { History, Info, Lightbulb, TrendingUp } from 'lucide-react';
 import { DailyLog, PeriodEntry, UserSettings } from '../../types/cycle';
 import { calculateCycleHistory } from '../../utils/cycleCalculator';
 import { diffDays, formatShortMalayDate } from '../../utils/dateUtils';
@@ -87,156 +82,154 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
     sakit_pinggang: 'Sakit Pinggang',
     lenguh_badan: 'Lenguh Sendi / Badan',
     lembut_payudara: 'Sensitiviti Dada',
+    jerawat: 'Perubahan Kulit',
   };
 
   return (
-    <div className="space-y-4 pb-4 px-4 pt-3">
-      {/* Header */}
-      <div className="tk-card-elevated p-5 bg-gradient-to-br from-[#FFFDFB] to-[#EEF1EC] border-[#EAE2D6]">
-        <div className="flex items-center gap-2 text-[#8C4A5E] mb-1">
-          <GitCompare className="w-5 h-5" />
-          <span className="text-xs font-semibold uppercase tracking-wider">
-            Perbandingan Kitaran
-          </span>
-        </div>
-        <h2 className="text-xl font-serif font-bold text-[#262422]">
-          Pola Berulang Merentasi Kitaran
+    <div className="space-y-5 pb-4 px-4 pt-3">
+      <section className="tk-card-elevated p-5 bg-white" aria-labelledby="compare-title">
+        <h2 id="compare-title" className="text-2xl font-serif text-[#262422] leading-tight">
+          Perbandingan Kitaran
         </h2>
-        <p className="text-xs text-[#6B645D] mt-1 leading-relaxed">
-          Mengenal pasti corak konsisten melalui perbandingan kitaran yang telah direkodkan. Corak ini dirumus daripada catatan yang anda masukkan. Ia tidak mengukur tahap hormon dan bukan diagnosis perubatan.
+        <p className="text-[13px] text-[#5C564F] mt-1.5 leading-relaxed">
+          Mencari corak yang berulang antara kitaran, daripada catatan yang anda masukkan. Ini bukan ukuran hormon dan bukan diagnosis perubatan.
         </p>
-      </div>
+      </section>
 
-      {/* Cross-Cycle Pattern Identification */}
-      <div className="tk-card p-4 space-y-3 bg-white">
-        <div className="flex items-center justify-between">
-          <h3 className="font-serif text-sm font-semibold text-[#262422] flex items-center gap-1.5">
-            <TrendingUp className="w-4 h-4 text-[#8C4A5E]" />
-            <span>Pemerhatian Konsisten</span>
+      <section className="tk-card p-5 space-y-4 bg-white" aria-labelledby="consistent-title">
+        <div className="flex items-start justify-between gap-3">
+          <h3 id="consistent-title" className="font-serif text-xl leading-tight text-[#262422] flex items-center gap-2">
+            <TrendingUp className="w-[18px] h-[18px] text-[#8C4A5E] shrink-0" aria-hidden="true" />
+            <span>Pemerhatian konsisten</span>
           </h3>
-          <span className="text-[11px] text-[#7A726A]">
-            {hasEnoughCycles ? `${cyclesWithData.length} Kitaran Dibandingkan` : 'Perlu ≥2 Kitaran'}
+          <span className="shrink-0 text-xs text-[#5C564F] pt-1">
+            {hasEnoughCycles ? `${cyclesWithData.length} kitaran dibandingkan` : 'Perlu 2 kitaran'}
           </span>
         </div>
 
         {hasEnoughCycles ? (
           recurringAcrossCycles.length > 0 ? (
-            <div className="space-y-2">
-              <p className="text-xs text-[#524D48]">
-                Gejala berikut direkodkan secara berulang dalam lebih daripada satu kitaran:
+            <div className="space-y-3">
+              <p className="text-[13px] text-[#4A443F]">
+                Gejala ini direkod berulang dalam lebih daripada satu kitaran:
               </p>
-              <div className="flex flex-wrap gap-1.5">
+              <ul className="flex flex-wrap gap-2">
                 {recurringAcrossCycles.map((sym) => (
-                  <span
+                  <li
                     key={sym}
-                    className="px-2.5 py-1 rounded-full text-xs bg-[#F7EDF0] text-[#8C4A5E] border border-[#E3C7D0] font-medium shadow-sm"
+                    className="px-3 py-1.5 rounded-full text-[13px] bg-[#F7EDF0] text-[#7A3A4D] border border-[#E3C7D0] font-medium"
                   >
-                    ✦ {symptomMalayLabels[sym] || sym}
-                  </span>
+                    {symptomMalayLabels[sym] || sym}
+                  </li>
                 ))}
-              </div>
-              <div className="p-2.5 rounded-xl bg-[#FAF6F2] border border-[#EAE1D5] text-[11px] text-[#6E6155] leading-relaxed">
-                💡 <strong>Catatan Kefahaman:</strong> Kehadiran gejala yang berulang ini membantu suami membuat persediaan awal (contohnya menyediakan air suam atau membantu kerja berat) beberapa hari sebelum fasa berkenaan tiba.
-              </div>
+              </ul>
+              <p className="flex items-start gap-2.5 p-3.5 rounded-xl bg-[#FAF6F2] text-[13px] text-[#4A3C32] leading-relaxed">
+                <Lightbulb className="w-[18px] h-[18px] mt-0.5 shrink-0 text-[#965636]" aria-hidden="true" />
+                <span>
+                  Corak ini membantu suami bersedia awal, contohnya sediakan air suam atau ambil alih kerja berat beberapa hari sebelum fasa itu tiba.
+                </span>
+              </p>
             </div>
           ) : (
-            <p className="text-xs text-[#6B645D] italic p-3 bg-[#F8F7F4] rounded-xl border border-[#EDE5DA]">
-              Belum ada gejala fizikal yang direkodkan secara konsisten merentasi 2 kitaran.
+            <p className="text-[13px] text-[#5C564F] italic p-3.5 bg-[#F8F7F4] rounded-xl">
+              Belum ada gejala fizikal yang direkod secara konsisten dalam 2 kitaran.
             </p>
           )
         ) : (
-          <div className="p-3.5 rounded-xl bg-[#EEF1EC] border border-[#ECD9C5] text-xs text-[#7A5A38] space-y-1.5">
-            <div className="flex items-start gap-2">
-              <Info className="w-4 h-4 text-[#B87A3E] shrink-0 mt-0.5" />
+          <div className="space-y-3">
+            <div className="flex items-start gap-2.5 text-[13px] text-[#4A443F] leading-relaxed">
+              <Info className="w-[18px] h-[18px] text-[#B87A3E] shrink-0 mt-0.5" aria-hidden="true" />
               <p>
-                <strong>Batasan Data Semasa:</strong> Perbandingan kitaran memerlukan sekurang-kurangnya <strong>2 kitaran lengkap</strong> untuk membezakan kebetulan daripada corak yang bermakna.
+                Perbandingan perlukan sekurang-kurangnya <strong>2 kitaran lengkap</strong>, supaya kebetulan tidak disangka corak.
               </p>
             </div>
-            <p className="text-[11px] text-[#8C6B4B]">
-              Teruskan merekod tarikh mula haid dan gejala harian di skrin Kalendar untuk membuka perbandingan penuh.
+            <p className="text-[13px] text-[#5C564F]">
+              Teruskan catat tarikh mula haid dan gejala harian di Kalendar.
             </p>
+            <button
+              type="button"
+              onClick={onNavigateToCalendar}
+              className="text-[13px] text-[#8C4A5E] font-medium hover:underline py-1"
+            >
+              Buka Kalendar →
+            </button>
           </div>
         )}
-      </div>
+      </section>
 
-      {/* Cycle-by-Cycle Breakdown Comparison Cards */}
-      <div className="tk-card p-4 space-y-3 bg-white">
-        <h3 className="font-serif text-sm font-semibold text-[#262422]">
-          Perincian Setiap Kitaran
+      <section className="tk-card p-5 space-y-3 bg-white" aria-labelledby="breakdown-title">
+        <h3 id="breakdown-title" className="font-serif text-xl leading-tight text-[#262422]">
+          Perincian setiap kitaran
         </h3>
 
         {cyclesWithData.length > 0 ? (
-          <div className="space-y-3">
+          <ul className="divide-y divide-[#EEF1EC]">
             {cyclesWithData.map((c) => (
-              <div
-                key={c.cycleNumber}
-                className="p-3.5 rounded-xl bg-[#F8F7F4] border border-[#EAE2D6] space-y-2 text-xs hover:shadow-sm transition-all"
-              >
-                <div className="flex items-center justify-between border-b border-[#EBE3D8] pb-2">
+              <li key={c.cycleNumber} className="py-4 first:pt-1 last:pb-1 space-y-3">
+                <div className="flex items-start justify-between gap-3">
                   <div>
-                    <span className="font-bold text-[#262422]">Kitaran #{c.cycleNumber}</span>
-                    <span className="text-[11px] text-[#7A726A] block">
+                    <span className="text-base font-semibold text-[#262422] block">
+                      Kitaran #{c.cycleNumber}
+                    </span>
+                    <span className="text-xs text-[#5C564F]">
                       {formatShortMalayDate(c.startDate)} – {formatShortMalayDate(c.endDate)}
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[#8C4A5E] font-bold text-sm block">
-                      {c.cycleLength} hari
-                    </span>
-                    <span className="text-[10px] text-[#7A726A]">
-                      Tempoh aliran: {c.periodDuration} hari
-                    </span>
+                    <span className="text-[#8C4A5E] font-semibold text-base block">{c.cycleLength} hari</span>
+                    <span className="text-xs text-[#5C564F]">Haid {c.periodDuration} hari</span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
+                <dl className="grid grid-cols-2 gap-3 text-[13px]">
                   <div>
-                    <span className="text-[#7A726A] block">Hari Pemerhatian Direkod:</span>
-                    <span className="font-medium text-[#262422]">
-                      {c.logsCount > 0 ? `${c.logsCount} hari` : 'Tiada catatan gejala'}
-                    </span>
+                    <dt className="text-xs text-[#5C564F]">Hari dicatat</dt>
+                    <dd className="font-medium text-[#262422] mt-0.5">
+                      {c.logsCount > 0 ? `${c.logsCount} hari` : 'Tiada catatan'}
+                    </dd>
                   </div>
                   <div>
-                    <span className="text-[#7A726A] block">Purata Tenaga:</span>
-                    <span className="font-medium text-[#262422]">
+                    <dt className="text-xs text-[#5C564F]">Purata tenaga</dt>
+                    <dd className="font-medium text-[#262422] mt-0.5">
                       {c.avgEnergy !== null ? `${c.avgEnergy} / 5` : '-'}
-                    </span>
+                    </dd>
                   </div>
-                </div>
+                </dl>
 
                 {Object.keys(c.recurringSymptoms).length > 0 && (
-                  <div className="pt-1.5 border-t border-[#E2E5DE]">
-                    <span className="text-[10px] text-[#7A726A] block mb-1">
-                      Gejala yang dicatatkan:
-                    </span>
-                    <div className="flex flex-wrap gap-1">
+                  <div>
+                    <p className="text-xs text-[#5C564F] mb-1.5">Gejala dicatat</p>
+                    <ul className="flex flex-wrap gap-1.5">
                       {Object.keys(c.recurringSymptoms).map((sym) => (
-                        <span
+                        <li
                           key={sym}
-                          className="px-2 py-0.5 rounded bg-white border border-[#DDD5CB] text-[10px] text-[#5C5650]"
+                          className="px-2.5 py-1 rounded-lg bg-[#F8F7F4] border border-[#E2E5DE] text-xs text-[#4A443F]"
                         >
                           {symptomMalayLabels[sym] || sym} ({c.recurringSymptoms[sym]}x)
-                        </span>
+                        </li>
                       ))}
-                    </div>
+                    </ul>
                   </div>
                 )}
-              </div>
+              </li>
             ))}
-          </div>
+          </ul>
         ) : (
-          <div className="py-6 text-center text-xs text-[#8A837E] bg-[#FEFCFA] rounded-xl border border-[#E5DDD2] space-y-1">
-            <History className="w-6 h-6 mx-auto text-[#B8ADA2] mb-1" />
-            <p className="font-medium text-[#59524C]">Belum ada kitaran lengkap untuk diperbandingkan</p>
+          <div className="py-6 text-center bg-[#F8F7F4] rounded-xl space-y-1.5">
+            <History className="w-6 h-6 mx-auto text-[#9A9189]" aria-hidden="true" />
+            <p className="text-sm font-medium text-[#4A443F] px-4">
+              Belum ada kitaran lengkap untuk dibandingkan
+            </p>
             <button
+              type="button"
               onClick={onNavigateToCalendar}
-              className="text-[#8C4A5E] text-xs font-medium hover:underline pt-1"
+              className="text-[13px] text-[#8C4A5E] font-medium hover:underline py-1"
             >
               Masukkan rekod haid di Kalendar →
             </button>
           </div>
         )}
-      </div>
+      </section>
     </div>
   );
 };
