@@ -4,6 +4,9 @@
  */
 
 export function parseISODate(dateStr: string): Date {
+  if (!isValidISODate(dateStr)) {
+    throw new Error(`Tarikh ISO tidak sah: ${dateStr}`);
+  }
   const [year, month, day] = dateStr.split('-').map(Number);
   return new Date(year, month - 1, day);
 }
@@ -43,7 +46,7 @@ export function getDaysInMonth(year: number, monthIndex: number): number {
 }
 
 export function formatMalayDate(dateStr: string, includeDayName = false): string {
-  if (!dateStr) return '';
+  if (!dateStr || !isValidISODate(dateStr)) return '';
   const [y, m, d] = dateStr.split('-').map(Number);
   const date = new Date(y, m - 1, d);
 
@@ -66,7 +69,7 @@ export function formatMalayDate(dateStr: string, includeDayName = false): string
 }
 
 export function formatShortMalayDate(dateStr: string): string {
-  if (!dateStr) return '';
+  if (!dateStr || !isValidISODate(dateStr)) return '';
   const [, m, d] = dateStr.split('-').map(Number);
   const monthsMalayShort = [
     'Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun',

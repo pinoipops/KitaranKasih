@@ -5,9 +5,7 @@ import {
   ChevronLeft,
   Moon,
   Smile,
-  Sparkles,
   Trash2,
-  User,
   Zap,
 } from 'lucide-react';
 import { DailyLog, UserSettings } from '../../types/cycle';
@@ -19,7 +17,7 @@ interface LogScreenProps {
   existingLogs: DailyLog[];
   settings: UserSettings;
   onSaveLog: (log: DailyLog) => void;
-  onDeleteLog: (date: string) => void;
+  onDeleteLog: (date: string, author?: 'isteri' | 'suami') => void;
   onBack: () => void;
 }
 
@@ -32,11 +30,9 @@ export const LogScreen: React.FC<LogScreenProps> = ({
   onBack,
 }) => {
   const [selectedDate, setSelectedDate] = useState(initialDate);
+  const [author, setAuthor] = useState<'isteri' | 'suami'>('isteri');
 
-  // Check if a log already exists for selectedDate
-  const currentLog = existingLogs.find((l) => l.date === selectedDate);
-
-  const [author, setAuthor] = useState<'isteri' | 'suami'>(currentLog?.author || 'isteri');
+  const currentLog = existingLogs.find((l) => l.date === selectedDate && l.author === author);
   const [mood, setMood] = useState<DailyLog['mood']>(currentLog?.mood || 'tenang');
   const [energyLevel, setEnergyLevel] = useState<number>(currentLog?.energyLevel || 3);
   const [physicalSymptoms, setPhysicalSymptoms] = useState<string[]>(
@@ -52,12 +48,8 @@ export const LogScreen: React.FC<LogScreenProps> = ({
 
   const [showSavedToast, setShowSavedToast] = useState(false);
 
-  // When date changes, populate from existing log if found
-  const handleDateChange = (newDate: string) => {
-    setSelectedDate(newDate);
-    const found = existingLogs.find((l) => l.date === newDate);
+  const applyLogFields = (found?: DailyLog) => {
     if (found) {
-      setAuthor(found.author || 'isteri');
       setMood(found.mood || 'tenang');
       setEnergyLevel(found.energyLevel || 3);
       setPhysicalSymptoms(found.physicalSymptoms || []);
@@ -65,7 +57,6 @@ export const LogScreen: React.FC<LogScreenProps> = ({
       setSleepHours(found.sleepHours || 7);
       setPersonalNotes(found.personalNotes || '');
     } else {
-      setAuthor('isteri');
       setMood('tenang');
       setEnergyLevel(3);
       setPhysicalSymptoms([]);
@@ -73,6 +64,18 @@ export const LogScreen: React.FC<LogScreenProps> = ({
       setSleepHours(7);
       setPersonalNotes('');
     }
+  };
+
+  const handleDateChange = (newDate: string) => {
+    setSelectedDate(newDate);
+    const found = existingLogs.find((l) => l.date === newDate && l.author === author);
+    applyLogFields(found);
+  };
+
+  const handleAuthorChange = (nextAuthor: 'isteri' | 'suami') => {
+    setAuthor(nextAuthor);
+    const found = existingLogs.find((l) => l.date === selectedDate && l.author === nextAuthor);
+    applyLogFields(found);
   };
 
   const handleToggleSymptom = (sym: string) => {
@@ -112,7 +115,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
 
   const handleDelete = () => {
     if (window.confirm(`Padam catatan pemerhatian bagi tarikh ${formatMalayDate(selectedDate)}?`)) {
-      onDeleteLog(selectedDate);
+      onDeleteLog(selectedDate, author);
       onBack();
     }
   };
@@ -140,7 +143,6 @@ export const LogScreen: React.FC<LogScreenProps> = ({
 
   return (
     <div className="space-y-4 pb-28 px-4 pt-3">
-      {/* Top Header */}
       <div className="flex items-center justify-between">
         <button
           onClick={onBack}
@@ -167,7 +169,6 @@ export const LogScreen: React.FC<LogScreenProps> = ({
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
-        {/* Date & Author Selection */}
         <div className="tk-card p-4 space-y-3 bg-white">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -186,32 +187,31 @@ export const LogScreen: React.FC<LogScreenProps> = ({
               <div className="flex items-center gap-1 mt-1 bg-[#FAF8F5] p-0.5 rounded-xl border border-[#DDD5CB]">
                 <button
                   type="button"
-                  onClick={() => setAuthor('isteri')}
+                  onClick={() => handleAuthorChange('isteri')}
                   className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
                     author === 'isteri'
                       ? 'bg-[#7A223B] text-white shadow-xs'
                       : 'text-[#696159] hover:bg-[#F2ECE4]'
                   }`}
                 >
-                  {settings.wifeName || 'Isteri'}
+                  {settings.wifeName || 'Pasangan A'}
                 </button>
                 <button
                   type="button"
-                  onClick={() => setAuthor('suami')}
+                  onClick={() => handleAuthorChange('suami')}
                   className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
                     author === 'suami'
                       ? 'bg-[#7A223B] text-white shadow-xs'
                       : 'text-[#696159] hover:bg-[#F2ECE4]'
                   }`}
                 >
-                  {settings.husbandName || 'Suami'}
+                  {settings.husbandName || 'Pasangan B'}
                 </button>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Mood Selection */}
         <div className="tk-card p-4 space-y-3 bg-white">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-[#242120] flex items-center gap-1.5">
@@ -245,7 +245,6 @@ export const LogScreen: React.FC<LogScreenProps> = ({
           </div>
         </div>
 
-        {/* Energy Level Slider */}
         <div className="tk-card p-4 space-y-3 bg-white">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-[#242120] flex items-center gap-1.5">
@@ -275,7 +274,6 @@ export const LogScreen: React.FC<LogScreenProps> = ({
           </div>
         </div>
 
-        {/* Physical Symptoms Multi-select */}
         <div className="tk-card p-4 space-y-3 bg-white">
           <span className="text-xs font-semibold text-[#242120] flex items-center gap-1.5">
             <Activity className="w-4 h-4 text-[#7A223B]" />
@@ -302,7 +300,6 @@ export const LogScreen: React.FC<LogScreenProps> = ({
             })}
           </div>
 
-          {/* Severity if symptoms chosen */}
           {physicalSymptoms.length > 0 && !physicalSymptoms.includes('tiada') && (
             <div className="pt-2 border-t border-[#F0EAE2] space-y-1">
               <div className="flex items-center justify-between text-xs">
@@ -323,7 +320,6 @@ export const LogScreen: React.FC<LogScreenProps> = ({
           )}
         </div>
 
-        {/* Sleep Hours */}
         <div className="tk-card p-4 space-y-2 bg-white">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold text-[#242120] flex items-center gap-1.5">
@@ -353,7 +349,6 @@ export const LogScreen: React.FC<LogScreenProps> = ({
           </div>
         </div>
 
-        {/* Personal Notes */}
         <div className="tk-card p-4 space-y-2 bg-white">
           <label className="block text-xs font-semibold text-[#242120]">
             Catatan Peribadi Ringkas (Pilihan)
@@ -367,7 +362,6 @@ export const LogScreen: React.FC<LogScreenProps> = ({
           />
         </div>
 
-        {/* Action Buttons */}
         <div className="flex gap-2 pt-1">
           <button
             type="button"
@@ -387,7 +381,6 @@ export const LogScreen: React.FC<LogScreenProps> = ({
         </div>
       </form>
 
-      {/* Toast Feedback */}
       {showSavedToast && (
         <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-[#242120] text-white text-xs px-4 py-2 rounded-xl shadow-lg flex items-center gap-2 animate-in fade-in">
           <Check className="w-4 h-4 text-[#8CD1A6]" />

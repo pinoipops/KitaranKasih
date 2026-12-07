@@ -1,5 +1,5 @@
 import { DailyLog, PartnerNote, PeriodEntry, UserSettings } from '../types/cycle';
-import { addDays, getTodayISO } from './dateUtils';
+import { addDays, getTodayISO, isValidISODate } from './dateUtils';
 
 const STORAGE_KEYS = {
   SETTINGS: 'teman_kitaran_settings_v1',
@@ -10,17 +10,27 @@ const STORAGE_KEYS = {
 };
 
 export const DEFAULT_SETTINGS: UserSettings = {
-  wifeName: 'Isteri',
-  husbandName: 'Suami',
+  wifeName: 'Pasangan A',
+  husbandName: 'Pasangan B',
   defaultCycleLength: 28,
   defaultPeriodDuration: 5,
   estimatedLutealLength: 14,
   hasCompletedOnboarding: false,
   showSampleDataNotification: false,
   partnerSharingConsent: false, // Default is private!
+  remindersEnabled: true,
 };
 
-// Safe localStorage wrapper
+const VALID_MOODS: ReadonlyArray<NonNullable<DailyLog['mood']>> = [
+  'tenang',
+  'gembira',
+  'sensitif',
+  'letih',
+  'cemas',
+  'bersemangat',
+  'neutral',
+];
+
 export function getStoredSettings(): UserSettings {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
@@ -131,10 +141,6 @@ export function loadSampleEvaluationData(): {
 } {
   const today = getTodayISO();
 
-  // Create 3 cycles ending near today:
-  // Cycle 3 (current): started 18 days ago
-  // Cycle 2: started 46 days ago (length: 28)
-  // Cycle 1: started 75 days ago (length: 29)
   const c3Start = addDays(today, -18);
   const c2Start = addDays(today, -46);
   const c1Start = addDays(today, -75);
@@ -169,11 +175,9 @@ export function loadSampleEvaluationData(): {
     },
   ];
 
-  // Daily logs for mood, energy, physical symptoms across recent days
   const sampleLogs: DailyLog[] = [];
   for (let i = 25; i >= 0; i--) {
     const d = addDays(today, -i);
-    // Alternate realistic observations
     const cycleDay = (28 - i) % 28 || 28;
     let mood: DailyLog['mood'] = 'tenang';
     let energy = 4;
@@ -220,7 +224,7 @@ export function loadSampleEvaluationData(): {
       id: 'sample-note-1',
       date: addDays(today, -2),
       author: 'suami',
-      content: 'Terima kasih sayang uruskan sarapan pagi tadi. Petang nanti abang bungkus makanan kegemaran.',
+      content: 'Terima kasih kerana uruskan sarapan pagi tadi. Petang nanti makanan kegemaran akan disediakan.',
       isSharedWithPartner: true,
       category: 'penghargaan',
       createdAt: new Date().toISOString(),
@@ -230,8 +234,8 @@ export function loadSampleEvaluationData(): {
       id: 'sample-note-2',
       date: addDays(today, -1),
       author: 'isteri',
-      content: 'Pinggang rasa lenguh sikit hari ni, bersyukur suami tolong basuh pinggan dan sediakan air suam.',
-      isSharedWithPartner: true, // Only visible when sharing consent is granted
+      content: 'Pinggang rasa lenguh sikit hari ini, bersyukur kerana dibantu basuh pinggan dan sediakan air suam.',
+      isSharedWithPartner: true,
       category: 'refleksi_bersama',
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -239,14 +243,15 @@ export function loadSampleEvaluationData(): {
   ];
 
   const sampleSettings: UserSettings = {
-    wifeName: 'Siti',
-    husbandName: 'Azlan',
+    wifeName: 'Pasangan A',
+    husbandName: 'Pasangan B',
     defaultCycleLength: 28,
     defaultPeriodDuration: 5,
     estimatedLutealLength: 14,
     hasCompletedOnboarding: true,
     showSampleDataNotification: true,
-    partnerSharingConsent: true,
+    partnerSharingConsent: false,
+    remindersEnabled: true,
   };
 
   saveSettings(sampleSettings);
@@ -276,17 +281,171 @@ export function exportDataAsJSON(): string {
   return JSON.stringify(exportPayload, null, 2);
 }
 
+function isPlainObject(val: unknown): val is Record<string, unknown> {
+  return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
+}
+
+function clampInt(val: unknown, fallback: number, min: number, max: number): number {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(num)));
+}
+
 export function importDataFromJSON(jsonString: string): { success: boolean; error?: string } {
   try {
-    const data = JSON.parse(jsonString);
-    if (!data || typeof data !== 'object') {
+    const data: unknown = JSON.parse(jsonString);
+    if (!isPlainObject(data)) {
       return { success: false, error: 'Format fail JSON tidak sah.' };
     }
 
-    if (data.settings) saveSettings({ ...DEFAULT_SETTINGS, ...data.settings });
-    if (Array.isArray(data.periods)) savePeriods(data.periods);
-    if (Array.isArray(data.dailyLogs)) saveDailyLogs(data.dailyLogs);
-    if (Array.isArray(data.partnerNotes)) savePartnerNotes(data.partnerNotes);
+    let nextSettings: UserSettings | null = null;
+    if (data.settings !== undefined) {
+      if (!isPlainObject(data.settings)) {
+        return { success: false, error: 'Struktur tetapan (settings) dalam fail JSON tidak sah.' };
+      }
+      const s = data.settings;
+      nextSettings = {
+        ...DEFAULT_SETTINGS,
+        wifeName:
+          typeof s.wifeName === 'string' && s.wifeName.trim()
+            ? s.wifeName.trim().slice(0, 60)
+            : DEFAULT_SETTINGS.wifeName,
+        husbandName:
+          typeof s.husbandName === 'string' && s.husbandName.trim()
+            ? s.husbandName.trim().slice(0, 60)
+            : DEFAULT_SETTINGS.husbandName,
+        defaultCycleLength: clampInt(s.defaultCycleLength, DEFAULT_SETTINGS.defaultCycleLength, 18, 60),
+        defaultPeriodDuration: clampInt(s.defaultPeriodDuration, DEFAULT_SETTINGS.defaultPeriodDuration, 1, 15),
+        estimatedLutealLength: clampInt(s.estimatedLutealLength, DEFAULT_SETTINGS.estimatedLutealLength, 7, 21),
+        hasCompletedOnboarding:
+          typeof s.hasCompletedOnboarding === 'boolean'
+            ? s.hasCompletedOnboarding
+            : DEFAULT_SETTINGS.hasCompletedOnboarding,
+        showSampleDataNotification:
+          typeof s.showSampleDataNotification === 'boolean'
+            ? s.showSampleDataNotification
+            : DEFAULT_SETTINGS.showSampleDataNotification,
+        partnerSharingConsent:
+          typeof s.partnerSharingConsent === 'boolean'
+            ? s.partnerSharingConsent
+            : DEFAULT_SETTINGS.partnerSharingConsent,
+        remindersEnabled:
+          typeof s.remindersEnabled === 'boolean'
+            ? s.remindersEnabled
+            : DEFAULT_SETTINGS.remindersEnabled,
+        lastDataClearedAt: typeof s.lastDataClearedAt === 'string' ? s.lastDataClearedAt : undefined,
+      };
+    }
+
+    let nextPeriods: PeriodEntry[] | null = null;
+    if (data.periods !== undefined) {
+      if (!Array.isArray(data.periods)) {
+        return { success: false, error: 'Struktur rekod haid (periods) tidak sah.' };
+      }
+      nextPeriods = [];
+      for (const item of data.periods) {
+        if (
+          !isPlainObject(item) ||
+          typeof item.id !== 'string' ||
+          !item.id.trim() ||
+          typeof item.startDate !== 'string' ||
+          !isValidISODate(item.startDate)
+        ) {
+          return { success: false, error: 'Rekod haid mengandungi tarikh atau ID yang tidak sah.' };
+        }
+        if (item.endDate !== undefined && (typeof item.endDate !== 'string' || !isValidISODate(item.endDate))) {
+          return { success: false, error: 'Tarikh tamat haid dalam fail JSON tidak sah.' };
+        }
+        nextPeriods.push({
+          id: item.id.trim().slice(0, 100),
+          startDate: item.startDate,
+          endDate: typeof item.endDate === 'string' ? item.endDate : undefined,
+          durationDays: item.durationDays !== undefined ? clampInt(item.durationDays, 5, 1, 20) : undefined,
+          flowIntensity:
+            item.flowIntensity === 'ringan' || item.flowIntensity === 'sederhana' || item.flowIntensity === 'banyak'
+              ? item.flowIntensity
+              : undefined,
+          isEstimated: typeof item.isEstimated === 'boolean' ? item.isEstimated : undefined,
+          notes: typeof item.notes === 'string' ? item.notes.slice(0, 1000) : undefined,
+        });
+      }
+    }
+
+    let nextLogs: DailyLog[] | null = null;
+    if (data.dailyLogs !== undefined) {
+      if (!Array.isArray(data.dailyLogs)) {
+        return { success: false, error: 'Struktur log harian (dailyLogs) tidak sah.' };
+      }
+      nextLogs = [];
+      for (const item of data.dailyLogs) {
+        if (
+          !isPlainObject(item) ||
+          typeof item.date !== 'string' ||
+          !isValidISODate(item.date) ||
+          (item.author !== 'isteri' && item.author !== 'suami') ||
+          !Array.isArray(item.physicalSymptoms)
+        ) {
+          return { success: false, error: 'Log harian mengandungi tarikh, penulis, atau gejala yang tidak sah.' };
+        }
+        const validMood =
+          typeof item.mood === 'string' && VALID_MOODS.includes(item.mood as NonNullable<DailyLog['mood']>)
+            ? (item.mood as DailyLog['mood'])
+            : undefined;
+        nextLogs.push({
+          date: item.date,
+          author: item.author,
+          mood: validMood,
+          energyLevel: item.energyLevel !== undefined ? clampInt(item.energyLevel, 3, 1, 5) : undefined,
+          physicalSymptoms: item.physicalSymptoms.filter((sym): sym is string => typeof sym === 'string').slice(0, 25),
+          symptomSeverity: item.symptomSeverity !== undefined ? clampInt(item.symptomSeverity, 1, 1, 5) : undefined,
+          sleepHours: item.sleepHours !== undefined ? clampInt(item.sleepHours, 7, 0, 24) : undefined,
+          personalNotes: typeof item.personalNotes === 'string' ? item.personalNotes.slice(0, 1000) : undefined,
+          updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : new Date().toISOString(),
+        });
+      }
+    }
+
+    let nextNotes: PartnerNote[] | null = null;
+    if (data.partnerNotes !== undefined) {
+      if (!Array.isArray(data.partnerNotes)) {
+        return { success: false, error: 'Struktur nota pasangan (partnerNotes) tidak sah.' };
+      }
+      nextNotes = [];
+      for (const item of data.partnerNotes) {
+        if (
+          !isPlainObject(item) ||
+          typeof item.id !== 'string' ||
+          !item.id.trim() ||
+          typeof item.date !== 'string' ||
+          !isValidISODate(item.date) ||
+          (item.author !== 'isteri' && item.author !== 'suami') ||
+          typeof item.content !== 'string'
+        ) {
+          return { success: false, error: 'Nota pasangan mengandungi data tidak sah.' };
+        }
+        nextNotes.push({
+          id: item.id.trim().slice(0, 100),
+          date: item.date,
+          author: item.author,
+          content: item.content.slice(0, 2000),
+          isSharedWithPartner: Boolean(item.isSharedWithPartner),
+          category:
+            item.category === 'penghargaan' ||
+            item.category === 'keperluan_hari_ini' ||
+            item.category === 'refleksi_bersama' ||
+            item.category === 'peribadi'
+              ? item.category
+              : 'peribadi',
+          createdAt: typeof item.createdAt === 'string' ? item.createdAt : new Date().toISOString(),
+          updatedAt: typeof item.updatedAt === 'string' ? item.updatedAt : new Date().toISOString(),
+        });
+      }
+    }
+
+    if (nextSettings) saveSettings(nextSettings);
+    if (nextPeriods) savePeriods(nextPeriods);
+    if (nextLogs) saveDailyLogs(nextLogs);
+    if (nextNotes) savePartnerNotes(nextNotes);
 
     setSampleDataActive(false);
     return { success: true };

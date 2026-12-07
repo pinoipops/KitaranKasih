@@ -1,5 +1,5 @@
 import { CalculatedCycleStatus, CycleHistorySummary, CyclePhase, PeriodEntry, PhaseDetails, UserSettings } from '../types/cycle';
-import { addDays, diffDays, getTodayISO, parseISODate } from './dateUtils';
+import { addDays, diffDays, getTodayISO } from './dateUtils';
 
 export const PHASE_CONFIG: Record<CyclePhase, PhaseDetails> = {
   haid: {
@@ -28,7 +28,7 @@ export const PHASE_CONFIG: Record<CyclePhase, PhaseDetails> = {
     key: 'ovulasi_anggaran',
     label: 'Fasa Ovulasi (Anggaran)',
     shortLabel: 'Ovulasi (Anggaran)',
-    description: 'Zon pertengahan kitaran secara anggaran kalendar. Tahap keyakinan dan komunikasi biasanya berada pada tahap positif.',
+    description: 'Zon pertengahan kitaran secara anggaran kalendar statistik. Tahap keyakinan dan komunikasi biasanya berada pada tahap positif.',
     partnerTip: 'Puji usahanya, dengar dengan minat, dan nikmati perbualan mendalam tanpa gangguan gajet.',
     accentColor: '#6B5282',
     bgColor: '#F6F3F9',
@@ -40,7 +40,7 @@ export const PHASE_CONFIG: Record<CyclePhase, PhaseDetails> = {
     label: 'Fasa Luteal',
     shortLabel: 'Luteal',
     description: 'Fasa sebelum kitaran seterusnya. Badan mungkin lebih sensitif terhadap tekanan, perubahan emosi, atau rasa letih.',
-    partnerTip: 'Amalkan kesabaran ekstra, elakkan membesarkan perkara remeh, dan tanyakan: "Ada apa-apa yang abang boleh tolong mudahkan hari ini?"',
+    partnerTip: 'Amalkan kesabaran ekstra, elakkan membesarkan perkara remeh, dan tanyakan: "Ada apa-apa yang boleh dibantu ringankan hari ini?"',
     accentColor: '#965636',
     bgColor: '#FAF3EE',
     textColor: '#68361C',
@@ -93,7 +93,9 @@ export function calculateCycleHistory(
     const current = sorted[i];
     const next = sorted[i + 1];
     const length = diffDays(next.startDate, current.startDate);
-    const duration = current.durationDays || (current.endDate ? diffDays(current.endDate, current.startDate) + 1 : defaultPeriodDuration);
+    const duration =
+      current.durationDays ||
+      (current.endDate ? diffDays(current.endDate, current.startDate) + 1 : defaultPeriodDuration);
 
     if (length > 0) {
       lengths.push(length);
@@ -118,9 +120,10 @@ export function calculateCycleHistory(
   const shortestCycle = lengths.length > 0 ? Math.min(...lengths) : null;
   const longestCycle = lengths.length > 0 ? Math.max(...lengths) : null;
 
-  const averagePeriodDuration = durations.length > 0
-    ? Math.round((durations.reduce((a, b) => a + b, 0) / durations.length) * 10) / 10
-    : defaultPeriodDuration;
+  const averagePeriodDuration =
+    durations.length > 0
+      ? Math.round((durations.reduce((a, b) => a + b, 0) / durations.length) * 10) / 10
+      : defaultPeriodDuration;
 
   return {
     totalRecordedCycles: cycleCount,
@@ -131,6 +134,19 @@ export function calculateCycleHistory(
     averagePeriodDuration,
     cycles,
   };
+}
+
+function resolvePhaseForDay(
+  cycleDay: number,
+  periodDuration: number,
+  cycleLength: number,
+  lutealLength: number
+): CyclePhase {
+  const ovDay = Math.max(periodDuration + 2, cycleLength - lutealLength);
+  if (cycleDay <= periodDuration) return 'haid';
+  if (cycleDay < ovDay - 1) return 'folikular';
+  if (cycleDay <= ovDay + 1) return 'ovulasi_anggaran';
+  return 'luteal';
 }
 
 /**
@@ -157,61 +173,49 @@ export function calculateCycleStatus(
     };
   }
 
-  // Find the most recent period start on or before targetDate, or the latest recorded
-  const pastEntries = sorted.filter(e => e.startDate <= targetDate);
+  const pastEntries = sorted.filter((e) => e.startDate <= targetDate);
   const latestEntry = pastEntries.length > 0 ? pastEntries[pastEntries.length - 1] : sorted[0];
 
   const history = calculateCycleHistory(sorted, settings.defaultPeriodDuration);
-  // Use measured average if at least 2 completed cycles exist, otherwise fall back to user setting
-  const effectiveCycleLength = (history.cycles.length >= 2 && history.averageCycleLength)
-    ? history.averageCycleLength
-    : (history.cycles.length > 0
-        ? Math.round(history.cycles.reduce((acc, c) => acc + c.cycleLength, 0) / history.cycles.length)
-        : settings.defaultCycleLength);
+  const effectiveCycleLength =
+    history.canShowAverage && history.averageCycleLength
+      ? history.averageCycleLength
+      : settings.defaultCycleLength;
 
   const daysSinceStart = diffDays(targetDate, latestEntry.startDate);
   const currentDayInCycle = daysSinceStart >= 0 ? daysSinceStart + 1 : null;
 
-  // Next period projection
   const estimatedNextPeriodStart = addDays(latestEntry.startDate, effectiveCycleLength);
   const daysUntilNextPeriod = diffDays(estimatedNextPeriodStart, targetDate);
 
-  // Period duration for current cycle
   const currentPeriodDuration = latestEntry.durationDays || settings.defaultPeriodDuration;
+  const currentPhase: CyclePhase | null =
+    currentDayInCycle !== null
+      ? resolvePhaseForDay(
+          currentDayInCycle,
+          currentPeriodDuration,
+          effectiveCycleLength,
+          settings.estimatedLutealLength
+        )
+      : null;
 
-  // Ovulation estimate window (e.g. Day effectiveCycleLength - 14)
-  const estimatedOvulationDay = Math.max(currentPeriodDuration + 2, effectiveCycleLength - settings.estimatedLutealLength);
-
-  let currentPhase: CyclePhase = 'folikular';
-
-  if (currentDayInCycle !== null) {
-    if (currentDayInCycle <= currentPeriodDuration) {
-      currentPhase = 'haid';
-    } else if (currentDayInCycle < estimatedOvulationDay - 1) {
-      currentPhase = 'folikular';
-    } else if (currentDayInCycle <= estimatedOvulationDay + 1) {
-      currentPhase = 'ovulasi_anggaran';
-    } else {
-      currentPhase = 'luteal';
-    }
-  }
-
-  // Uncertainty checks
   let isEstimateUncertain = false;
   let uncertaintyReason: string | undefined;
 
-  if (sorted.length < 2) {
+  if (!history.canShowAverage) {
     isEstimateUncertain = true;
-    uncertaintyReason = 'Unjuran menggunakan tetapan anggaran kerana hanya 1 kitaran direkodkan.';
+    uncertaintyReason =
+      'Purata 3-kitaran belum mencukupi (< 3 kitaran lengkap). Unjuran menggunakan tetapan rujukan.';
   } else if (daysSinceStart > effectiveCycleLength + 14) {
     isEstimateUncertain = true;
-    uncertaintyReason = 'Tempoh sejak haid terakhir melebihi panjang kitaran lazim. Kemaskini tarikh haid baharu untuk ketepatan.';
+    uncertaintyReason =
+      'Tempoh sejak haid terakhir melebihi panjang kitaran lazim. Kemaskini tarikh haid baharu untuk ketepatan.';
   }
 
   return {
     currentDayInCycle,
-    currentPhase: currentDayInCycle !== null ? currentPhase : null,
-    phaseDetails: currentDayInCycle !== null ? PHASE_CONFIG[currentPhase] : null,
+    currentPhase,
+    phaseDetails: currentPhase ? PHASE_CONFIG[currentPhase] : null,
     daysUntilNextPeriod,
     estimatedNextPeriodStart,
     lastPeriodStart: latestEntry.startDate,
@@ -236,9 +240,10 @@ export function getDayClassification(
 } {
   const sorted = sortPeriodEntries(entries);
 
-  // 1. Check if directly covered by a recorded period
   for (const entry of sorted) {
-    const duration = entry.durationDays || (entry.endDate ? diffDays(entry.endDate, entry.startDate) + 1 : settings.defaultPeriodDuration);
+    const duration =
+      entry.durationDays ||
+      (entry.endDate ? diffDays(entry.endDate, entry.startDate) + 1 : settings.defaultPeriodDuration);
     const dayOffset = diffDays(dateStr, entry.startDate);
     if (dayOffset >= 0 && dayOffset < duration) {
       return {
@@ -258,11 +263,11 @@ export function getDayClassification(
     };
   }
 
-  // 2. Check future estimated periods (projected up to 3 upcoming cycles)
   const history = calculateCycleHistory(sorted, settings.defaultPeriodDuration);
-  const cycleLen = (history.cycles.length > 0)
-    ? Math.round(history.cycles.reduce((acc, c) => acc + c.cycleLength, 0) / history.cycles.length)
-    : settings.defaultCycleLength;
+  const cycleLen =
+    history.canShowAverage && history.averageCycleLength
+      ? history.averageCycleLength
+      : settings.defaultCycleLength;
 
   const latest = sorted[sorted.length - 1];
 
@@ -278,25 +283,19 @@ export function getDayClassification(
     }
   }
 
-  // 3. Fallback estimated phase based on nearest preceding cycle
-  const pastStarts = sorted.filter(e => e.startDate <= dateStr);
+  const pastStarts = sorted.filter((e) => e.startDate <= dateStr);
   if (pastStarts.length > 0) {
     const baseEntry = pastStarts[pastStarts.length - 1];
     const cycleDay = diffDays(dateStr, baseEntry.startDate) + 1;
-    if (cycleDay > 0 && cycleDay <= cycleLen) {
+    if (cycleDay > 0) {
       const duration = baseEntry.durationDays || settings.defaultPeriodDuration;
-      const ovDay = Math.max(duration + 2, cycleLen - settings.estimatedLutealLength);
-
-      let phase: CyclePhase = 'folikular';
-      if (cycleDay <= duration) {
-        phase = 'haid';
-      } else if (cycleDay < ovDay - 1) {
-        phase = 'folikular';
-      } else if (cycleDay <= ovDay + 1) {
-        phase = 'ovulasi_anggaran';
-      } else {
-        phase = 'luteal';
-      }
+      const wrappedDay = ((cycleDay - 1) % cycleLen) + 1;
+      const phase = resolvePhaseForDay(
+        wrappedDay,
+        duration,
+        cycleLen,
+        settings.estimatedLutealLength
+      );
 
       return {
         isRecordedPeriod: false,

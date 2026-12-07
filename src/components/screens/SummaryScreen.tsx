@@ -1,10 +1,6 @@
 import React from 'react';
 import {
-  AlertCircle,
   Calendar,
-  CheckCircle2,
-  Clock,
-  HelpCircle,
   History,
   Info,
   TrendingUp,

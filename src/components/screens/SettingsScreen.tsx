@@ -1,17 +1,12 @@
 import React, { useRef, useState } from 'react';
 import {
-  AlertTriangle,
-  Bell,
   Check,
   ChevronLeft,
   Download,
   HardDrive,
   Heart,
-  Lock,
-  RefreshCw,
   Save,
   Shield,
-  Sparkles,
   Trash2,
   Upload,
 } from 'lucide-react';
@@ -38,13 +33,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   onClearAllData,
   onBack,
 }) => {
-  const [wifeName, setWifeName] = useState(settings.wifeName || 'Isteri');
-  const [husbandName, setHusbandName] = useState(settings.husbandName || 'Suami');
+  const [wifeName, setWifeName] = useState(settings.wifeName || 'Pasangan A');
+  const [husbandName, setHusbandName] = useState(settings.husbandName || 'Pasangan B');
   const [cycleLength, setCycleLength] = useState(settings.defaultCycleLength || 28);
   const [periodDuration, setPeriodDuration] = useState(settings.defaultPeriodDuration || 5);
   const [lutealLength, setLutealLength] = useState(settings.estimatedLutealLength || 14);
   const [partnerConsent, setPartnerConsent] = useState(settings.partnerSharingConsent || false);
-  const [remindersEnabled, setRemindersEnabled] = useState(true);
+  const [remindersEnabled, setRemindersEnabled] = useState(settings.remindersEnabled ?? true);
 
   const [savedSuccess, setSavedSuccess] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -52,12 +47,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
     onUpdateSettings({
-      wifeName: wifeName.trim() || 'Isteri',
-      husbandName: husbandName.trim() || 'Suami',
+      wifeName: wifeName.trim() || 'Pasangan A',
+      husbandName: husbandName.trim() || 'Pasangan B',
       defaultCycleLength: Number(cycleLength),
       defaultPeriodDuration: Number(periodDuration),
       estimatedLutealLength: Number(lutealLength),
       partnerSharingConsent: partnerConsent,
+      remindersEnabled,
     });
     setSavedSuccess(true);
     setTimeout(() => setSavedSuccess(false), 2000);
@@ -69,7 +65,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `teman-kitaran-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `kitarankasih-backup-${new Date().toISOString().slice(0, 10)}.json`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
@@ -113,7 +109,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
   return (
     <div className="space-y-4 pb-28 px-4 pt-3">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <button
           onClick={onBack}
@@ -131,7 +126,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       </div>
 
       <form onSubmit={handleSaveSettings} className="space-y-4">
-        {/* Partner Profile Names */}
         <div className="tk-card p-4 space-y-3 bg-white">
           <h3 className="font-serif text-sm font-semibold text-[#242120] flex items-center gap-2">
             <Heart className="w-4 h-4 text-[#7A223B]" />
@@ -160,7 +154,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </div>
         </div>
 
-        {/* Cycle Length Assumptions */}
         <div className="tk-card p-4 space-y-3 bg-white">
           <div className="flex items-center justify-between">
             <h3 className="font-serif text-sm font-semibold text-[#242120]">
@@ -220,7 +213,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </div>
         </div>
 
-        {/* Privacy & Consent Controls */}
         <div className="tk-card p-4 space-y-3 bg-white">
           <div className="flex items-center gap-2">
             <Shield className="w-4 h-4 text-[#7A223B]" />
@@ -252,7 +244,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 Peringatan Lembut Harian (Simulasi)
               </span>
               <span className="text-[10px] text-[#7A726A]">
-                Peringatan empati & tip suami di skrin utama
+                Peringatan empati & tip pasangan di skrin utama
               </span>
             </div>
             <input
@@ -264,7 +256,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </div>
         </div>
 
-        {/* Save button */}
         <button
           type="submit"
           className="w-full py-2.5 px-4 rounded-xl bg-[#7A223B] text-white text-xs font-medium hover:bg-[#631B30] transition-colors flex items-center justify-center gap-1.5 shadow-xs"
@@ -283,7 +274,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         </button>
       </form>
 
-      {/* Local Storage Disclosure */}
       <div className="tk-card p-4 space-y-2 bg-[#FFFDFB]">
         <div className="flex items-start gap-2">
           <HardDrive className="w-4 h-4 text-[#80776F] shrink-0 mt-0.5" />
@@ -298,7 +288,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         </div>
       </div>
 
-      {/* Data Management: Export, Import, Sample Data, Reset */}
       <div className="tk-card p-4 space-y-3 bg-white">
         <h3 className="font-serif text-sm font-semibold text-[#242120]">
           Pengurusan Data Peribadi
@@ -331,7 +320,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           />
         </div>
 
-        {/* Sample Data evaluation toggle */}
         <div className="pt-2 border-t border-[#F0EAE2] space-y-2">
           <div className="flex items-center justify-between">
             <div>
@@ -362,7 +350,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </div>
         </div>
 
-        {/* Clear All / Reset Data */}
         <div className="pt-2 border-t border-[#F0EAE2]">
           <button
             type="button"

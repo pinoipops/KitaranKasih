@@ -6,16 +6,14 @@ import {
   CheckCircle2,
   Circle,
   Clock,
-  Heart,
   HelpCircle,
   Lightbulb,
   Sparkles,
-  UserCheck,
 } from 'lucide-react';
 import { CalculatedCycleStatus, DailyLog, PeriodEntry, PhaseDetails, UserSettings } from '../../types/cycle';
 import { PhaseBadge } from '../common/PhaseBadge';
 import { DisclaimerBox } from '../common/DisclaimerBox';
-import { formatMalayDate, getTodayISO } from '../../utils/dateUtils';
+import { formatMalayDate } from '../../utils/dateUtils';
 
 interface DashboardScreenProps {
   status: CalculatedCycleStatus;
@@ -33,7 +31,7 @@ const getPhasePartnerTip = (phase: PhaseDetails | null): string => {
     return 'Tanyakan khabar dengan lemah-lembut, dengarkan tanpa terburu-buru memberi penyelesaian, dan tunjukkan kehadiran anda.';
   }
   if (phase.key === 'luteal') {
-    return 'Dengar dengan tenang tanpa defensif, elakkan membuat andaian tentang perasaannya, dan tanyakan: "Sayang rasa macam mana hari ini? Ada apa-apa yang abang boleh bantu ringankan?"';
+    return 'Dengar dengan tenang tanpa defensif, elakkan membuat andaian tentang perasaannya, dan tanyakan: "Apa khabar hari ini? Ada apa-apa yang boleh dibantu ringankan?"';
   }
   return phase.partnerTip;
 };
@@ -42,27 +40,23 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   status,
   settings,
   todayLog,
-  periods,
+  periods: _periods,
   onOpenQuickLog,
   onNavigateToCalendar,
   onNavigateToGuide,
   onNavigateToSummary,
 }) => {
-  // Local daily husband action checklist state
   const [completedActions, setCompletedActions] = useState<Record<string, boolean>>({});
 
   const toggleAction = (id: string) => {
     setCompletedActions((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
-  const todayStr = formatMalayDate(getTodayISO(), true);
-
-  // Daily action items tailored by phase
   const getPhaseChecklist = () => {
     switch (status.currentPhase) {
       case 'haid':
         return [
-          { id: 'h1', text: 'Sediakan air suam atau minuman hangat kegemaran isteri.' },
+          { id: 'h1', text: 'Sediakan air suam atau minuman hangat yang menenangkan.' },
           { id: 'h2', text: 'Ambil alih kerja rumah (basuh pinggan / urus kain) tanpa disuruh.' },
           { id: 'h3', text: 'Beri ruang rehat fizikal tanpa sebarang rasa bersalah.' },
         ];
@@ -70,20 +64,20 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         return [
           { id: 'f1', text: 'Tanya khabar hari ini dengan senyuman dan fokus sepenuhnya.' },
           { id: 'f2', text: 'Rancang aktiviti santai bersama atau makan di luar.' },
-          { id: 'f3', text: 'Beri kata semangat terhadap apa yang sedang beliau usahakan.' },
+          { id: 'f3', text: 'Beri kata semangat terhadap apa yang sedang diusahakan.' },
         ];
       case 'ovulasi_anggaran':
         return [
-          { id: 'o1', text: 'Ucapkan kata penghargaan ikhlas atas peranan beliau dalam keluarga.' },
+          { id: 'o1', text: 'Ucapkan kata penghargaan ikhlas atas peranan dalam keluarga.' },
           { id: 'o2', text: 'Luangkan masa berbual santai tanpa gajet di tangan.' },
-          { id: 'o3', text: 'Dengar ceritanya dengan minat dan sokongan padu.' },
+          { id: 'o3', text: 'Dengar cerita dengan minat dan sokongan padu.' },
         ];
       case 'luteal':
       default:
         return [
-          { id: 'l1', text: 'Tanya dengan lembut: "Sayang rasa macam mana hari ini? Ada apa-apa yang abang boleh bantu ringankan?"' },
+          { id: 'l1', text: 'Tanya dengan lembut: "Apa khabar hari ini? Ada apa-apa yang boleh dibantu ringankan?"' },
           { id: 'l2', text: 'Jika perbualan mula tegang, berhenti seketika dan sambung apabila kedua-duanya bersedia.' },
-          { id: 'l3', text: 'Sediakan snek kesukaan atau bantu uruskan makan malam.' },
+          { id: 'l3', text: 'Sediakan snek kegemaran atau bantu uruskan makan malam.' },
         ];
     }
   };
@@ -93,7 +87,6 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
   return (
     <div className="space-y-4 pb-24 px-4 pt-3">
-      {/* Top Banner / Cycle Status Card */}
       <div className="tk-card p-5 bg-gradient-to-br from-[#FFFDFB] to-[#FAF5F0] border-[#EAE1D5] relative overflow-hidden">
         <div className="flex items-start justify-between">
           <div>
@@ -121,7 +114,6 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
           </button>
         </div>
 
-        {/* Next Period Prediction or Uncertainty Notice */}
         <div className="mt-4 pt-3 border-t border-[#EFE7DC] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           {status.daysUntilNextPeriod !== null ? (
             <div className="flex items-center gap-2 text-xs">
@@ -156,7 +148,6 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
           </button>
         </div>
 
-        {/* Uncertainty Alert if applicable */}
         {status.isEstimateUncertain && status.uncertaintyReason && (
           <div className="mt-3 p-2.5 rounded-xl bg-[#FBF4EC] border border-[#ECD9C5] text-xs text-[#7A5A38] flex items-start gap-2">
             <HelpCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#B87A3E]" />
@@ -170,7 +161,6 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         )}
       </div>
 
-      {/* Possible Symptoms Card — Strictly general guidance */}
       <div className="tk-card p-4 space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
@@ -191,14 +181,13 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         <p className="text-xs text-[#524D48] leading-relaxed">
           {status.phaseDetails
             ? status.phaseDetails.description
-            : 'Setiap wanita mempunyai ritma dan reaksi badan yang berbeza sepanjang kitaran. Rekod pemerhatian sebenar untuk memahami corak individu.'}
+            : 'Setiap individu mempunyai ritma dan reaksi badan yang berbeza sepanjang kitaran. Rekod pemerhatian sebenar untuk memahami corak individu.'}
         </p>
 
         <p className="text-[11px] text-[#7A726A] bg-[#FAF8F5] p-2.5 rounded-xl border border-[#EBE3D8] leading-relaxed">
-          Fasa dalam kalendar ini ialah anggaran. Pengalaman setiap individu berbeza; tanyakan bagaimana keadaan beliau hari ini.
+          Fasa dalam kalendar ini ialah anggaran. Pengalaman setiap individu berbeza; tanyakan bagaimana keadaan hari ini.
         </p>
 
-        {/* Actual today log status if recorded */}
         <div className="pt-2 border-t border-[#F0EAE2] flex items-center justify-between">
           {todayLog ? (
             <div className="flex items-center gap-2 text-xs text-[#3E6B52]">
@@ -224,7 +213,6 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         </div>
       </div>
 
-      {/* Practical Action for Husband Card */}
       <div className="tk-card p-4 space-y-3 bg-[#FFFDFB]">
         <div className="flex items-center gap-2">
           <div className="p-1.5 rounded-lg bg-[#FAF3EE] text-[#965636]">
@@ -246,7 +234,6 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
           </p>
         </div>
 
-        {/* Daily Action Checklist */}
         <div className="space-y-2 pt-1">
           <div className="flex items-center justify-between text-xs">
             <span className="font-medium text-[#4A443E]">
@@ -290,7 +277,6 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         </div>
       </div>
 
-      {/* General Disclaimer */}
       <DisclaimerBox />
     </div>
   );

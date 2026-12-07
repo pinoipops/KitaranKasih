@@ -54,6 +54,7 @@ export interface UserSettings {
   hasCompletedOnboarding: boolean;
   showSampleDataNotification: boolean;
   partnerSharingConsent: boolean; // Consent to share notes
+  remindersEnabled?: boolean;
   lastDataClearedAt?: string;
 }
 

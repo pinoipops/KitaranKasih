@@ -1,5 +1,5 @@
 import React from 'react';
-import { Calendar as CalendarIcon, Heart, Settings, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { Heart, Settings, Sparkles } from 'lucide-react';
 import { formatMalayDate, getTodayISO } from '../../utils/dateUtils';
 import { UserSettings } from '../../types/cycle';
 
@@ -11,7 +11,7 @@ interface HeaderProps {
 }
 
 export const Header: React.FC<HeaderProps> = ({
-  settings,
+  settings: _settings,
   onOpenSettings,
   onOpenQuickLog,
   isSampleData,

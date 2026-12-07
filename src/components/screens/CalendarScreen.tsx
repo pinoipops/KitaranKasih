@@ -4,8 +4,6 @@ import {
   ChevronRight,
   Plus,
   Trash2,
-  Calendar as CalendarIcon,
-  Info,
   Edit2,
   Check,
 } from 'lucide-react';
@@ -13,11 +11,9 @@ import { DailyLog, PeriodEntry, UserSettings } from '../../types/cycle';
 import {
   addDays,
   diffDays,
-  formatISODate,
   formatMalayDate,
   getDaysInMonth,
   getTodayISO,
-  parseISODate,
 } from '../../utils/dateUtils';
 import { getDayClassification, PHASE_CONFIG } from '../../utils/cycleCalculator';
 import { Modal } from '../common/Modal';
@@ -40,12 +36,10 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
   onDeletePeriod,
   onSelectDateToLog,
 }) => {
-  const today = new Date();
-  const [currentYear, setCurrentYear] = useState(today.getFullYear());
-  const [currentMonthIndex, setCurrentMonthIndex] = useState(today.getMonth()); // 0-11
+  const [currentYear, setCurrentYear] = useState(() => new Date().getFullYear());
+  const [currentMonthIndex, setCurrentMonthIndex] = useState(() => new Date().getMonth());
   const [selectedDate, setSelectedDate] = useState<string>(getTodayISO());
 
-  // Modal state for adding/editing a period entry
   const [isPeriodModalOpen, setIsPeriodModalOpen] = useState(false);
   const [editingPeriodId, setEditingPeriodId] = useState<string | null>(null);
   const [periodStartDate, setPeriodStartDate] = useState(getTodayISO());
@@ -53,7 +47,6 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
   const [periodIntensity, setPeriodIntensity] = useState<'ringan' | 'sederhana' | 'banyak'>('sederhana');
   const [periodNotes, setPeriodNotes] = useState('');
 
-  // Navigation handlers
   const handlePrevMonth = () => {
     if (currentMonthIndex === 0) {
       setCurrentMonthIndex(11);
@@ -73,16 +66,15 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
   };
 
   const handleJumpToToday = () => {
-    setCurrentYear(today.getFullYear());
-    setCurrentMonthIndex(today.getMonth());
+    const now = new Date();
+    setCurrentYear(now.getFullYear());
+    setCurrentMonthIndex(now.getMonth());
     setSelectedDate(getTodayISO());
   };
 
-  // Open modal for a date
   const handleOpenAddPeriod = (dateStr: string) => {
-    // Check if an existing period starts on or encompasses this date
     const existing = periods.find((p) => {
-      const dur = p.durationDays || (p.endDate ? diffDays(p.endDate, p.startDate) + 1 : 5);
+      const dur = p.durationDays || (p.endDate ? diffDays(p.endDate, p.startDate) + 1 : settings.defaultPeriodDuration || 5);
       const diff = diffDays(dateStr, p.startDate);
       return diff >= 0 && diff < dur;
     });
@@ -90,7 +82,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
     if (existing) {
       setEditingPeriodId(existing.id);
       setPeriodStartDate(existing.startDate);
-      setPeriodDuration(existing.durationDays || 5);
+      setPeriodDuration(existing.durationDays || settings.defaultPeriodDuration || 5);
       setPeriodIntensity(existing.flowIntensity || 'sederhana');
       setPeriodNotes(existing.notes || '');
     } else {
@@ -105,11 +97,12 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
 
   const handleSavePeriodForm = (e: React.FormEvent) => {
     e.preventDefault();
+    const durationNum = Number(periodDuration);
     const entry: PeriodEntry = {
       id: editingPeriodId || 'p-' + Date.now(),
       startDate: periodStartDate,
-      endDate: addDays(periodStartDate, Number(periodDuration) - 1),
-      durationDays: Number(periodDuration),
+      endDate: addDays(periodStartDate, durationNum - 1),
+      durationDays: durationNum,
       flowIntensity: periodIntensity,
       isEstimated: false,
       notes: periodNotes.trim() || undefined,
@@ -125,9 +118,8 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
     }
   };
 
-  // Build calendar matrix
   const daysInMonth = getDaysInMonth(currentYear, currentMonthIndex);
-  const firstDayOfWeek = new Date(currentYear, currentMonthIndex, 1).getDay(); // 0 is Sunday
+  const firstDayOfWeek = new Date(currentYear, currentMonthIndex, 1).getDay();
 
   const monthNamesMalay = [
     'Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun',
@@ -136,14 +128,14 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
 
   const weekdayNames = ['Ahd', 'Isn', 'Sel', 'Rab', 'Kha', 'Jum', 'Sab'];
 
-  // Selected date classification & details
   const selectedClassification = getDayClassification(selectedDate, periods, settings);
-  const selectedLog = dailyLogs.find((l) => l.date === selectedDate);
+  const selectedLog =
+    dailyLogs.find((l) => l.date === selectedDate && l.author === 'isteri') ||
+    dailyLogs.find((l) => l.date === selectedDate);
   const todayStr = getTodayISO();
 
   return (
     <div className="space-y-4 pb-24 px-4 pt-3">
-      {/* Month Navigation Header */}
       <div className="tk-card p-4 bg-white space-y-3">
         <div className="flex items-center justify-between">
           <div>
@@ -179,7 +171,6 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
           </div>
         </div>
 
-        {/* Weekday Labels */}
         <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[#8C847D] py-1 border-b border-[#F0EAE2]">
           {weekdayNames.map((w, idx) => (
             <div key={idx} className={idx === 0 || idx === 6 ? 'text-[#A37B75]' : ''}>
@@ -188,14 +179,11 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
           ))}
         </div>
 
-        {/* Days Grid */}
         <div className="grid grid-cols-7 gap-1">
-          {/* Empty cells before 1st day of month */}
           {Array.from({ length: firstDayOfWeek }).map((_, i) => (
             <div key={`empty-${i}`} className="h-10 sm:h-12 rounded-lg" />
           ))}
 
-          {/* Actual days */}
           {Array.from({ length: daysInMonth }).map((_, i) => {
             const dayNum = i + 1;
             const dateStr = `${currentYear}-${String(currentMonthIndex + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
@@ -209,12 +197,10 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
             let borderStyle = 'border border-transparent';
 
             if (classInfo.isRecordedPeriod) {
-              // Solid Plum/Rose for actual recorded period
               dayBg = 'bg-[#7A223B]';
               dayText = 'text-white font-semibold';
               borderStyle = 'border border-[#5E182C]';
             } else if (classInfo.isEstimatedPeriod) {
-              // Dashed / Soft striped for estimated next period
               dayBg = 'bg-[#FCF2F4]';
               dayText = 'text-[#7A223B] font-medium';
               borderStyle = 'border border-dashed border-[#D97D91]';
@@ -268,7 +254,6 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
           })}
         </div>
 
-        {/* Legend */}
         <div className="pt-3 border-t border-[#F0EAE2] space-y-1.5 text-[11px] text-[#696159]">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             <div className="flex items-center gap-1.5">
@@ -294,7 +279,6 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
         </div>
       </div>
 
-      {/* Selected Date Detail Drawer Card */}
       <div className="tk-card p-4 space-y-3 bg-[#FFFDFB]">
         <div className="flex items-start justify-between">
           <div>
@@ -326,7 +310,6 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
           </div>
         </div>
 
-        {/* Selected date status info */}
         <div className="p-3 rounded-xl bg-[#FAF5F0] border border-[#EAE0D3] space-y-1.5 text-xs">
           <div className="flex items-center justify-between">
             <span className="text-[#696159]">Klasifikasi Hari:</span>
@@ -361,7 +344,6 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
             </div>
           )}
 
-          {/* Daily symptom log for this day */}
           <div className="pt-1.5 border-t border-[#E8DDD0] flex items-center justify-between">
             <span className="text-[#696159]">Pemerhatian & Gejala:</span>
             {selectedLog ? (
@@ -384,7 +366,6 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
         </div>
       </div>
 
-      {/* Period Add / Edit Modal */}
       <Modal
         isOpen={isPeriodModalOpen}
         onClose={() => setIsPeriodModalOpen(false)}
@@ -421,7 +402,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
               <label className="block text-xs font-medium text-[#4D4742]">Kadar Aliran</label>
               <select
                 value={periodIntensity}
-                onChange={(e) => setPeriodIntensity(e.target.value as any)}
+                onChange={(e) => setPeriodIntensity(e.target.value as 'ringan' | 'sederhana' | 'banyak')}
                 className="w-full mt-1.5 px-3 py-2 bg-[#FAF8F5] rounded-xl border border-[#DDD5CB] text-sm text-[#242120] focus:outline-hidden focus:border-[#7A223B]"
               >
                 <option value="ringan">Ringan (Light)</option>
@@ -475,3 +456,5 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
     </div>
   );
 };
+
+

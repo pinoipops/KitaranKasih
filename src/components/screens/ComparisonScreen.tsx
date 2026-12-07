@@ -1,11 +1,8 @@
 import React from 'react';
 import {
-  AlertCircle,
   GitCompare,
-  HelpCircle,
   History,
   Info,
-  Sparkles,
   TrendingUp,
 } from 'lucide-react';
 import { DailyLog, PeriodEntry, UserSettings } from '../../types/cycle';

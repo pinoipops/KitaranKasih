@@ -24,7 +24,7 @@ interface GuideScreenProps {
 
 export const GuideScreen: React.FC<GuideScreenProps> = ({
   currentPhase,
-  settings,
+  settings: _settings,
 }) => {
   const [selectedPhase, setSelectedPhase] = useState<CyclePhase>(currentPhase || 'haid');
 
@@ -44,7 +44,7 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
       biologicalContext:
         'Lapisan rahim diluruhkan bersama aliran darah haid. Tahap hormon estrogen dan progesteron berada pada paras terendah. Keletihan fizikal, kekejangan rahim (senggugut), dan rasa lenguh adalah tindak balas fisiologi sebenar.',
       husbandMindset:
-        'Fokus kepada keselesaan fizikal, mempermudahkan urusan rumah tangga, dan membiarkan isteri berehat tanpa rasa terbeban dengan tugasan.',
+        'Fokus kepada keselesaan fizikal, mempermudahkan urusan rumah tangga, dan membiarkan pasangan berehat tanpa rasa terbeban dengan tugasan.',
       supportActions: [
         {
           title: 'Sediakan Kehangatan & Minuman',
@@ -53,7 +53,7 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
         },
         {
           title: 'Ringankan Beban Rumah Tangga',
-          desc: 'Ambil alih tugas membasuh pinggan, mengangkat pakaian, atau menjaga anak-anak agar isteri dapat berehat sepenuhnya.',
+          desc: 'Ambil alih tugas membasuh pinggan, mengangkat pakaian, atau menjaga anak-anak agar pasangan dapat berehat sepenuhnya.',
           icon: Home,
         },
         {
@@ -64,12 +64,12 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
       ],
       phrases: [
         {
-          prompt: 'Sayang nampak letih hari ni. Baringlah rehat, urusan makan malam dan dapur abang selesaikan.',
-          why: 'Mengurangkan beban mental dan memberi kelegaan serta-merta tanpa perlu isteri meminta.',
+          prompt: 'Kelihatan letih hari ini. Baringlah rehat dulu, urusan makan malam dan dapur biar diselesaikan.',
+          why: 'Mengurangkan beban mental dan memberi kelegaan serta-merta tanpa perlu diminta.',
         },
         {
-          prompt: 'Sayang nak abang sediakan tuam suam atau temankan sekejap?',
-          why: 'Tawarkan bantuan terlebih dahulu dan sentiasa hormati jawapan atau pilihan isteri untuk tidak disentuh.',
+          prompt: 'Nak disediakan tuam suam atau ditemankan berehat sekejap?',
+          why: 'Tawarkan bantuan terlebih dahulu dan sentiasa hormati pilihan untuk berehat atau bersendirian.',
         },
       ],
       thingsToAvoid: [
@@ -82,7 +82,7 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
       biologicalContext:
         'Kitaran haid telah selesai, dan hormon estrogen mula meningkat semula secara beransur-ansur. Tahap tenaga fizikal, ketajaman fokus, dan mood lazimnya berada pada graf menaik.',
       husbandMindset:
-        'Sertai momentum positif isteri, luangkan masa berkualiti bersama, dan beri dorongan terhadap minat atau projek yang beliau rancang.',
+        'Sertai momentum positif pasangan, luangkan masa berkualiti bersama, dan beri dorongan terhadap minat atau projek yang dirancang.',
       supportActions: [
         {
           title: 'Masa Berkualiti Bersama',
@@ -96,23 +96,23 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
         },
         {
           title: 'Sokong Minat Peribadi',
-          desc: 'Beri galakan apabila isteri bersemangat mencuba hobi baru atau mencapai sasaran kerjayanya.',
+          desc: 'Beri galakan apabila bersemangat mencuba hobi baharu atau mencapai sasaran kerjaya.',
           icon: Sparkles,
         },
       ],
       phrases: [
         {
-          prompt: 'Seronok tengok sayang bersemangat hari ini. Hujung minggu ni nak pergi jalan-jalan santai berdua?',
-          why: 'Meraikan tenaga positif dan mengeratkan hubungan kasih sayang secara proaktif.',
+          prompt: 'Seronok melihat tenaga yang positif hari ini. Hujung minggu ini nak pergi jalan-jalan santai berdua?',
+          why: 'Meraikan tenaga positif dan mengeratkan hubungan secara proaktif.',
         },
         {
-          prompt: 'Abang bangga tengok apa yang sayang usahakan minggu ni. Ada apa-apa projek yang sayang nak kongsikan?',
-          why: 'Menunjukkan sokongan tulen terhadap pencapaian dan idea beliau.',
+          prompt: 'Sangat dihargai usaha minggu ini. Ada apa-apa rancangan atau idea yang ingin dikongsikan?',
+          why: 'Menunjukkan sokongan tulen terhadap pencapaian dan idea pasangan.',
         },
       ],
       thingsToAvoid: [
-        'Jangan abaikan masa berkualiti hanya kerana isteri kelihatan mampu berdikari.',
-        'Elakkan mengambil mudah kerja-kerja rumah tangga walaupun tenaga isteri sedang pulih.',
+        'Jangan abaikan masa berkualiti hanya kerana pasangan kelihatan mampu berdikari.',
+        'Elakkan mengambil mudah kerja-kerja rumah tangga walaupun tenaga sedang pulih.',
       ],
     },
     ovulasi_anggaran: {
@@ -120,27 +120,27 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
       biologicalContext:
         'Puncak paras estrogen mencetuskan lonjakan LH. Tahap keyakinan diri, keterbukaan komunikasi, dan daya tarikan biasanya berada pada tahap kemuncak kitaran.',
       husbandMindset:
-        'Sambut kehangatan komunikasi, puji kebaikan dan keanggunan isteri, serta nikmati saat harmoni bersama.',
+        'Sambut kehangatan komunikasi, puji kebaikan dan keanggunan pasangan, serta nikmati saat harmoni bersama.',
       supportActions: [
         {
           title: 'Pujian Ikhlas & Kasih Sayang',
-          desc: 'Zahirkan penghargaan terhadap kecantikan, kebijaksanaan, dan budi pekerti isteri dengan kata-kata manis.',
+          desc: 'Zahirkan penghargaan terhadap budi pekerti, perhatian, dan usaha harian dengan kata-kata yang tulus.',
           icon: Smile,
         },
         {
           title: 'Dengar dengan Tumpuan Penuh',
-          desc: 'Letakkan telefon pintar ke tepi semasa berbual; tatap matanya dan dengar ceritanya dengan minat mendalam.',
+          desc: 'Letakkan telefon pintar ke tepi semasa berbual; dengar cerita dengan minat mendalam.',
           icon: Volume2,
         },
       ],
       phrases: [
         {
-          prompt: 'Sayang nampak sangat berseri-seri hari ini. Terima kasih sentiasa menjadi penenang hati abang.',
+          prompt: 'Nampak sangat ceria dan bertenaga hari ini. Terima kasih kerana sentiasa membawa ketenangan.',
           why: 'Pujian ikhlas membina rasa dihargai dan keyakinan emosi yang kukuh.',
         },
       ],
       thingsToAvoid: [
-        'Jangan terburu-buru mengalihkan perhatian ketika beliau sedang meluahkan perasaan atau pandangannya.',
+        'Jangan terburu-buru mengalihkan perhatian ketika perasaan atau pandangan sedang dikongsikan.',
       ],
     },
     luteal: {
@@ -152,7 +152,7 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
       supportActions: [
         {
           title: 'Sabar & Beri Ruang Emosi',
-          desc: 'Jika isteri kelihatan senyap atau sensitif, jangan paksa beliau ceria. Kehadiran anda yang tenang sudah cukup menenangkan.',
+          desc: 'Jika kelihatan senyap atau sensitif, jangan paksa untuk ceria. Kehadiran yang tenang sudah cukup menenangkan.',
           icon: Shield,
         },
         {
@@ -162,23 +162,23 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
         },
         {
           title: 'Tanya Keperluan Tanpa Menghakimi',
-          desc: 'Tanyakan apa yang boleh dibantu secara spesifik berbanding bertanya "Kenapa sayang moody sangat?".',
+          desc: 'Tanyakan apa yang boleh dibantu secara spesifik berbanding memberi label emosi.',
           icon: HelpCircle,
         },
       ],
       phrases: [
         {
-          prompt: 'Ada apa-apa yang buat sayang rasa tak selesa hari ini? Abang ada di sini kalau sayang nak luahkan atau nak rehat.',
-          why: 'Membuka ruang tanpa memberi label negatif atau menuduh emosinya tidak rasional.',
+          prompt: 'Ada apa-apa yang membuatkan rasa kurang selesa hari ini? Ruang sedia ada jika ingin meluahkan atau berehat.',
+          why: 'Membuka ruang tanpa memberi label negatif atau menuduh emosi tidak rasional.',
         },
         {
-          prompt: 'Kalau ada apa-apa yang abang boleh tolong mudahkan petang ni, bagi tahu abang ya.',
+          prompt: 'Kalau ada apa-apa yang boleh dibantu mudahkan petang ini, maklumkan sahaja ya.',
           why: 'Menawarkan bantuan dengan sikap rendah diri dan penuh rasa tanggungjawab.',
         },
       ],
       thingsToAvoid: [
-        'Jangan gunakan PMS sebagai sindiran atau alasan untuk menolak perasaan yang dikongsikan.',
-        'Jangan cuba "membaiki" atau mendiagnosis perasaan isteri. Beliau hanya perlukan sokongan dan empati.',
+        'Jangan gunakan perubahan fasa sebagai sindiran atau alasan untuk menolak perasaan yang dikongsikan.',
+        'Jangan cuba "membaiki" atau mendiagnosis perasaan secara sepihak. Sokongan dan empati lebih utama.',
       ],
     },
   };
@@ -187,23 +187,21 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
 
   return (
     <div className="space-y-4 pb-24 px-4 pt-3">
-      {/* Intro Header */}
       <div className="tk-card p-5 bg-gradient-to-br from-[#FFFDFB] to-[#FAF5F0] border-[#EAE2D6]">
         <div className="flex items-center gap-2 text-[#7A223B] mb-1">
           <BookOpen className="w-5 h-5" />
           <span className="text-xs font-semibold uppercase tracking-wider">
-            Panduan Empati Suami
+            Panduan Empati Pasangan
           </span>
         </div>
         <h2 className="text-xl font-serif font-bold text-[#242120]">
           Memahami Ritma & Sokongan Berbudi
         </h2>
         <p className="text-xs text-[#6B645D] mt-1 leading-relaxed">
-          Panduan praktikal dan contoh frasa berbudi bahasa untuk mendampingi isteri tercinta di setiap fasa kitaran.
+          Panduan praktikal dan contoh frasa berbudi bahasa untuk mendampingi pasangan di setiap fasa kitaran.
         </p>
       </div>
 
-      {/* Phase Selector Tabs */}
       <div className="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border border-[#EAE3DA]">
         {(['haid', 'folikular', 'ovulasi_anggaran', 'luteal'] as CyclePhase[]).map((phase) => {
           const cfg = PHASE_CONFIG[phase];
@@ -237,7 +235,6 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
         })}
       </div>
 
-      {/* Selected Phase Guide Details */}
       <div className="tk-card p-5 space-y-4 bg-white">
         <div className="flex items-center justify-between border-b border-[#F0EAE2] pb-3">
           <div>
@@ -245,13 +242,12 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
               {activeGuide.title}
             </h3>
             <p className="text-xs text-[#80776F] mt-0.5">
-              Konteks biologi dan pendekatan suami yang penyayang
+              Konteks biologi dan pendekatan sokongan pasangan
             </p>
           </div>
           <PhaseBadge phase={selectedPhase} size="md" />
         </div>
 
-        {/* Biological Context */}
         <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EBE3D8] space-y-1">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-[#7A223B] block">
             Konteks Fisiologi
@@ -261,17 +257,15 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
           </p>
         </div>
 
-        {/* Husband Mindset */}
         <div className="p-3.5 rounded-xl bg-[#FAF3EE] border border-[#ECD9C5] space-y-1">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-[#965636] block">
-            Fokus & Mindset Suami
+            Fokus & Sikap Sokongan
           </span>
           <p className="text-xs text-[#634832] font-medium leading-relaxed">
             {activeGuide.husbandMindset}
           </p>
         </div>
 
-        {/* Practical Actions */}
         <div className="space-y-2 pt-1">
           <h4 className="text-xs font-bold uppercase tracking-wider text-[#4A443E]">
             Tindakan Praktikal yang Bermanfaat
@@ -299,7 +293,6 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
           </div>
         </div>
 
-        {/* Example Phrases with explanation */}
         <div className="space-y-2 pt-2 border-t border-[#F0EAE2]">
           <h4 className="text-xs font-bold uppercase tracking-wider text-[#7A223B] flex items-center gap-1.5">
             <Quote className="w-3.5 h-3.5" />
@@ -323,7 +316,6 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
           </div>
         </div>
 
-        {/* Things to Avoid */}
         <div className="p-3 rounded-xl bg-[#FFF5F5] border border-[#F3D5D5] space-y-1 text-xs text-[#8A2B2B]">
           <span className="font-semibold block text-[11px] uppercase tracking-wider text-[#A8324E]">
             Perkara yang Wajar Dielakkan

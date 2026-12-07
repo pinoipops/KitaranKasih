@@ -1,21 +1,12 @@
-import React, { useEffect, useId, useState } from 'react';
+import React, { useId, useState } from 'react';
 import {
-  Activity,
-  AlertCircle,
-  BarChart3,
-  Calendar,
-  CheckCircle2,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Info,
-  Moon,
-  Smile,
   Sparkles,
-  Zap,
 } from 'lucide-react';
 import { DailyLog, PeriodEntry, UserSettings } from '../../types/cycle';
-import { addDays, diffDays, formatISODate, formatShortMalayDate, getTodayISO } from '../../utils/dateUtils';
+import { addDays, diffDays, formatShortMalayDate, getTodayISO } from '../../utils/dateUtils';
 import { sortPeriodEntries } from '../../utils/cycleCalculator';
 import { DisclaimerBox } from '../common/DisclaimerBox';
 
@@ -130,10 +121,10 @@ export function getChartPhaseBands(period: PeriodEntry | null | undefined): Char
 export const ChartsScreen: React.FC<ChartsScreenProps> = ({
   dailyLogs,
   periods,
-  settings,
+  settings: _settings,
   isSampleData,
   onOpenQuickLog,
-  onLoadSampleData,
+  onLoadSampleData: _onLoadSampleData,
   onClearSampleData,
 }) => {
   const gradientId = useId();
@@ -141,21 +132,14 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
   const [selectedCycleIndex, setSelectedCycleIndex] = useState<number>(0);
 
   const sortedPeriods = sortPeriodEntries(periods);
-
-  // Clamp selectedCycleIndex when periods prop shrinks (e.g. user deletes a period on another screen)
-  // Prevents label showing 'Kitaran 0 daripada N' when index is out-of-bounds
-  useEffect(() => {
-    if (sortedPeriods.length === 0) {
-      setSelectedCycleIndex(0);
-    } else {
-      setSelectedCycleIndex(i => Math.min(i, sortedPeriods.length - 1));
-    }
-  }, [sortedPeriods.length]);
+  const safeCycleIndex = sortedPeriods.length > 0
+    ? Math.min(selectedCycleIndex, sortedPeriods.length - 1)
+    : 0;
 
   // Renamed from latestPeriod → selectedPeriod: reflects the cycle the user has selected,
   // not necessarily the most recent period (BUG-07 fix introduced selectedCycleIndex)
   const selectedPeriod = sortedPeriods.length > 0
-    ? sortedPeriods[sortedPeriods.length - 1 - selectedCycleIndex] ?? sortedPeriods[sortedPeriods.length - 1]
+    ? sortedPeriods[sortedPeriods.length - 1 - safeCycleIndex] ?? sortedPeriods[sortedPeriods.length - 1]
     : null;
 
   const today = getTodayISO();
@@ -437,8 +421,8 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
       {sortedPeriods.length > 1 && (
         <div className="flex items-center justify-between bg-white rounded-2xl border border-[#EAE3DA] px-4 py-2.5 shadow-xs">
           <button
-            onClick={() => setSelectedCycleIndex(Math.min(selectedCycleIndex + 1, sortedPeriods.length - 1))}
-            disabled={selectedCycleIndex >= sortedPeriods.length - 1}
+            onClick={() => setSelectedCycleIndex(Math.min(safeCycleIndex + 1, sortedPeriods.length - 1))}
+            disabled={safeCycleIndex >= sortedPeriods.length - 1}
             className="p-1 rounded-lg text-[#7A223B] hover:bg-[#FAF0F3] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             aria-label="Kitaran sebelum"
           >
@@ -447,7 +431,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
 
           <div className="text-center">
             <span className="text-xs font-semibold text-[#242120]">
-              {selectedCycleIndex === 0 ? 'Kitaran Terkini' : `Kitaran ${sortedPeriods.length - selectedCycleIndex} daripada ${sortedPeriods.length}`}
+              {safeCycleIndex === 0 ? 'Kitaran Terkini' : `Kitaran ${sortedPeriods.length - safeCycleIndex} daripada ${sortedPeriods.length}`}
             </span>
             {selectedPeriod && (
               <span className="text-[10px] text-[#7A726A] block">
@@ -457,8 +441,8 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
           </div>
 
           <button
-            onClick={() => setSelectedCycleIndex(Math.max(selectedCycleIndex - 1, 0))}
-            disabled={selectedCycleIndex <= 0}
+            onClick={() => setSelectedCycleIndex(Math.max(safeCycleIndex - 1, 0))}
+            disabled={safeCycleIndex <= 0}
             className="p-1 rounded-lg text-[#7A223B] hover:bg-[#FAF0F3] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             aria-label="Kitaran selepas"
           >

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   CalculatedCycleStatus,
   DailyLog,
@@ -19,7 +19,6 @@ import {
   savePartnerNotes,
   savePeriods,
   saveSettings,
-  setSampleDataActive,
 } from './utils/storage';
 import { calculateCycleStatus } from './utils/cycleCalculator';
 import { getTodayISO } from './utils/dateUtils';
@@ -53,15 +52,12 @@ export function App() {
 
   const [selectedDateForLog, setSelectedDateForLog] = useState<string>(getTodayISO());
 
-  // Sub-navigation selector for views that share sections
-  // E.g., when in Graf, allow switching between Graf, Ringkasan, and Perbandingan
-  const [analyticsSubTab, setAnalyticsSubTab] = useState<'graf' | 'ringkasan' | 'perbandingan'>('graf');
-
   const today = getTodayISO();
   const status: CalculatedCycleStatus = calculateCycleStatus(periods, settings, today);
-  const todayLog = dailyLogs.find((l) => l.date === today);
+  const todayLog =
+    dailyLogs.find((l) => l.date === today && l.author === 'isteri') ||
+    dailyLogs.find((l) => l.date === today);
 
-  // Period management
   const handleSavePeriod = (entry: PeriodEntry) => {
     setPeriods((prev) => {
       const existingIdx = prev.findIndex((p) => p.id === entry.id);
@@ -85,25 +81,25 @@ export function App() {
     });
   };
 
-  // Daily log management
   const handleSaveDailyLog = (log: DailyLog) => {
     setDailyLogs((prev) => {
-      const filtered = prev.filter((l) => l.date !== log.date);
+      const filtered = prev.filter((l) => !(l.date === log.date && l.author === log.author));
       const updated = [...filtered, log];
       saveDailyLogs(updated);
       return updated;
     });
   };
 
-  const handleDeleteDailyLog = (dateStr: string) => {
+  const handleDeleteDailyLog = (dateStr: string, author?: 'isteri' | 'suami') => {
     setDailyLogs((prev) => {
-      const updated = prev.filter((l) => l.date !== dateStr);
+      const updated = author
+        ? prev.filter((l) => !(l.date === dateStr && l.author === author))
+        : prev.filter((l) => l.date !== dateStr);
       saveDailyLogs(updated);
       return updated;
     });
   };
 
-  // Partner note management
   const handleSavePartnerNote = (note: PartnerNote) => {
     setPartnerNotes((prev) => {
       const existingIdx = prev.findIndex((n) => n.id === note.id);
@@ -127,7 +123,6 @@ export function App() {
     });
   };
 
-  // Settings update
   const handleUpdateSettings = (newSettings: Partial<UserSettings>) => {
     const merged = { ...settings, ...newSettings };
     setSettings(merged);
@@ -138,7 +133,6 @@ export function App() {
     handleUpdateSettings({ partnerSharingConsent: consent });
   };
 
-  // Sample data loader
   const handleLoadSampleData = () => {
     const sample = loadSampleEvaluationData();
     setSettings(sample.settings);
@@ -167,7 +161,6 @@ export function App() {
     setIsSampleData(false);
   };
 
-  // Onboarding completion
   const handleCompleteOnboarding = (
     newSettings: Partial<UserSettings>,
     initialPeriod?: PeriodEntry
@@ -184,13 +177,11 @@ export function App() {
     setIsOnboardingOpen(false);
   };
 
-  // Quick navigation helpers
   const openQuickLogForDate = (dateStr: string = today) => {
     setSelectedDateForLog(dateStr);
     setActiveTab('catat');
   };
 
-  // First-time users see the dedicated welcome landing screen
   if (isOnboardingOpen) {
     return (
       <ViewportFrame>
@@ -205,7 +196,6 @@ export function App() {
 
   return (
     <ViewportFrame>
-      {/* Top Header */}
       <Header
         settings={settings}
         isSampleData={isSampleData}
@@ -213,15 +203,11 @@ export function App() {
         onOpenSettings={() => setActiveTab('tetapan')}
       />
 
-      {/* Secondary Sub-Tabs for Analytics when in 'graf' or 'ringkasan' or 'perbandingan' */}
       {(activeTab === 'graf' || activeTab === 'ringkasan' || activeTab === 'perbandingan') && (
         <div className="bg-[#FAF8F5] border-b border-[#EAE3DA] px-4 py-2 sticky top-[57px] z-20">
           <div className="flex bg-[#F2ECE4] p-1 rounded-xl text-xs font-medium">
             <button
-              onClick={() => {
-                setAnalyticsSubTab('graf');
-                setActiveTab('graf');
-              }}
+              onClick={() => setActiveTab('graf')}
               className={`flex-1 py-1.5 rounded-lg text-center transition-all ${
                 activeTab === 'graf'
                   ? 'bg-white text-[#7A223B] shadow-xs font-semibold'
@@ -231,10 +217,7 @@ export function App() {
               Graf Gejala
             </button>
             <button
-              onClick={() => {
-                setAnalyticsSubTab('ringkasan');
-                setActiveTab('ringkasan');
-              }}
+              onClick={() => setActiveTab('ringkasan')}
               className={`flex-1 py-1.5 rounded-lg text-center transition-all ${
                 activeTab === 'ringkasan'
                   ? 'bg-white text-[#7A223B] shadow-xs font-semibold'
@@ -244,10 +227,7 @@ export function App() {
               Ringkasan
             </button>
             <button
-              onClick={() => {
-                setAnalyticsSubTab('perbandingan');
-                setActiveTab('perbandingan');
-              }}
+              onClick={() => setActiveTab('perbandingan')}
               className={`flex-1 py-1.5 rounded-lg text-center transition-all ${
                 activeTab === 'perbandingan'
                   ? 'bg-white text-[#7A223B] shadow-xs font-semibold'
@@ -260,7 +240,6 @@ export function App() {
         </div>
       )}
 
-      {/* Screen Views */}
       <main className="flex-1 overflow-x-hidden">
         {activeTab === 'hari-ini' && (
           <DashboardScreen
@@ -356,17 +335,9 @@ export function App() {
         )}
       </main>
 
-      {/* Bottom Navigation */}
       <BottomNav
         activeTab={activeTab}
         onSelectTab={(tab) => setActiveTab(tab)}
-      />
-
-      {/* Onboarding Flow Modal */}
-      <OnboardingModal
-        isOpen={isOnboardingOpen}
-        onComplete={handleCompleteOnboarding}
-        onLoadSampleData={handleLoadSampleData}
       />
     </ViewportFrame>
   );

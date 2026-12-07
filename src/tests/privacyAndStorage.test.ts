@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-// Simple in-memory localStorage mock for node test runner
 class LocalStorageMock {
   private store: Record<string, string> = {};
   getItem(key: string) { return this.store[key] || null; }
@@ -34,10 +33,20 @@ describe('Teman Kitaran — Privacy & Storage Persistence', () => {
     clearAllLocalData();
   });
 
-  it('defaults to privacy-first settings (no consent granted by default)', () => {
+  it('defaults to privacy-first neutral settings (no consent granted by default)', () => {
     const settings = getStoredSettings();
     expect(settings.partnerSharingConsent).toBe(false);
     expect(settings.defaultCycleLength).toBe(28);
+    expect(settings.wifeName).toBe('Pasangan A');
+    expect(settings.husbandName).toBe('Pasangan B');
+  });
+
+  it('keeps partnerSharingConsent private by default even when loading sample evaluation data', () => {
+    const sample = loadSampleEvaluationData();
+    expect(sample.settings.partnerSharingConsent).toBe(false);
+    expect(sample.settings.wifeName).toBe('Pasangan A');
+    expect(sample.settings.husbandName).toBe('Pasangan B');
+    expect(sample.periods).toHaveLength(3);
   });
 
   it('persists period entries, daily logs, and partner notes correctly in localStorage', () => {
@@ -77,7 +86,7 @@ describe('Teman Kitaran — Privacy & Storage Persistence', () => {
         date: '2026-10-20',
         author: 'isteri',
         content: 'Catatan peribadi yang belum sedia dikongsi',
-        isSharedWithPartner: false, // Wife has NOT shared this
+        isSharedWithPartner: false,
         category: 'peribadi',
         createdAt: '2026-10-20T10:00:00Z',
         updatedAt: '2026-10-20T10:00:00Z',
@@ -86,8 +95,8 @@ describe('Teman Kitaran — Privacy & Storage Persistence', () => {
         id: 'n2',
         date: '2026-10-21',
         author: 'isteri',
-        content: 'Catatan yang diizinkan untuk dibaca suami',
-        isSharedWithPartner: true, // Wife consented to share this note
+        content: 'Catatan yang diizinkan untuk dibaca pasangan',
+        isSharedWithPartner: true,
         category: 'refleksi_bersama',
         createdAt: '2026-10-21T10:00:00Z',
         updatedAt: '2026-10-21T10:00:00Z',
@@ -96,17 +105,15 @@ describe('Teman Kitaran — Privacy & Storage Persistence', () => {
 
     savePartnerNotes(notes);
 
-    // Case 1: Partner sharing consent disabled in app settings
     const currentSettingsWithoutConsent = { ...DEFAULT_SETTINGS, partnerSharingConsent: false };
-    const visibleToHusbandCase1 = notes.filter(n => {
+    const visibleToHusbandCase1 = notes.filter((n) => {
       if (n.author === 'suami') return true;
       return currentSettingsWithoutConsent.partnerSharingConsent && n.isSharedWithPartner;
     });
-    expect(visibleToHusbandCase1).toHaveLength(0); // Zero wife notes visible without master consent
+    expect(visibleToHusbandCase1).toHaveLength(0);
 
-    // Case 2: Partner sharing consent enabled in settings, but respect note-level consent
     const currentSettingsWithConsent = { ...DEFAULT_SETTINGS, partnerSharingConsent: true };
-    const visibleToHusbandCase2 = notes.filter(n => {
+    const visibleToHusbandCase2 = notes.filter((n) => {
       if (n.author === 'suami') return true;
       return currentSettingsWithConsent.partnerSharingConsent && n.isSharedWithPartner;
     });
@@ -126,17 +133,41 @@ describe('Teman Kitaran — Privacy & Storage Persistence', () => {
     expect(getStoredSettings().hasCompletedOnboarding).toBe(false);
   });
 
-  it('validates JSON import and rejects invalid payloads safely', () => {
+  it('validates JSON import, sanitizes invalid moods/lengths, and rejects invalid payloads safely', () => {
     const resultInvalid = importDataFromJSON('not a json');
     expect(resultInvalid.success).toBe(false);
 
+    const badDatePayload = JSON.stringify({
+      periods: [{ id: 'bad-1', startDate: '2026-02-31' }],
+    });
+    expect(importDataFromJSON(badDatePayload).success).toBe(false);
+    expect(getStoredPeriods()).toHaveLength(0);
+
+    const badLogPayload = JSON.stringify({
+      dailyLogs: [{ date: '2026-10-01', author: 'unknown', physicalSymptoms: [] }],
+    });
+    expect(importDataFromJSON(badLogPayload).success).toBe(false);
+
     const validPayload = JSON.stringify({
-      settings: { wifeName: 'Aisyah', husbandName: 'Farid' },
+      settings: { wifeName: 'Aisyah', husbandName: 'Farid', defaultCycleLength: 999 },
       periods: [{ id: 'test-1', startDate: '2026-10-01', durationDays: 5 }],
+      dailyLogs: [
+        {
+          date: '2026-10-01',
+          author: 'isteri',
+          mood: 'nilai_tidak_sah',
+          physicalSymptoms: ['tiada'],
+          personalNotes: 'x'.repeat(1500),
+        },
+      ],
     });
     const resultValid = importDataFromJSON(validPayload);
     expect(resultValid.success).toBe(true);
     expect(getStoredSettings().wifeName).toBe('Aisyah');
+    expect(getStoredSettings().defaultCycleLength).toBe(60);
     expect(getStoredPeriods()).toHaveLength(1);
+    expect(getStoredDailyLogs()).toHaveLength(1);
+    expect(getStoredDailyLogs()[0].mood).toBeUndefined();
+    expect(getStoredDailyLogs()[0].personalNotes?.length).toBe(1000);
   });
 });

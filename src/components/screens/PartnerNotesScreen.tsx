@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Check,
   Eye,
   EyeOff,
   Heart,
@@ -8,10 +7,8 @@ import {
   Lock,
   Plus,
   Send,
-  Shield,
   Trash2,
   Unlock,
-  UserCheck,
 } from 'lucide-react';
 import { PartnerNote, UserSettings } from '../../types/cycle';
 import { formatMalayDate, getTodayISO } from '../../utils/dateUtils';
@@ -36,10 +33,9 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
   const [activeAuthorView, setActiveAuthorView] = useState<'suami' | 'isteri'>('suami');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
-  // Form states
   const [noteContent, setNoteContent] = useState('');
   const [noteCategory, setNoteCategory] = useState<PartnerNote['category']>('penghargaan');
-  const [isShared, setIsShared] = useState(false); // Default is private!
+  const [isShared, setIsShared] = useState(false);
 
   const handleAddNote = (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,19 +58,14 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
     setIsAddModalOpen(false);
   };
 
-  const wifeName = settings.wifeName || 'Isteri';
-  const husbandName = settings.husbandName || 'Suami';
+  const wifeName = settings.wifeName || 'Pasangan A';
+  const husbandName = settings.husbandName || 'Pasangan B';
 
-  // Filter notes strictly based on author and privacy consent rules
-  // Suami sees:
-  // 1. All notes authored by himself
-  // 2. Wife notes ONLY IF isSharedWithPartner is true AND settings.partnerSharingConsent is enabled
   const visibleNotes = notes.filter((n) => {
     if (activeAuthorView === 'suami') {
       if (n.author === 'suami') return true;
       return settings.partnerSharingConsent && n.isSharedWithPartner;
     } else {
-      // Viewing as Wife:
       if (n.author === 'isteri') return true;
       return settings.partnerSharingConsent && n.isSharedWithPartner;
     }
@@ -82,7 +73,6 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
 
   return (
     <div className="space-y-4 pb-24 px-4 pt-3">
-      {/* Header */}
       <div className="tk-card p-5 bg-gradient-to-br from-[#FFFDFB] to-[#FAF5F0] border-[#EAE2D6]">
         <div className="flex items-center gap-2 text-[#7A223B] mb-1">
           <HeartHandshake className="w-5 h-5" />
@@ -97,7 +87,6 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
           Ruang untuk menulis penghargaan, keperluan harian atau catatan peribadi. Catatan disimpan secara setempat pada peranti ini. Sesiapa yang boleh membuka profil pelayar yang sama pada peranti ini mungkin dapat melihat catatan yang disimpan.
         </p>
 
-        {/* Author Perspective Switcher */}
         <div className="mt-4 flex items-center justify-between pt-3 border-t border-[#EFE7DC]">
           <span className="text-xs text-[#7A726A]">Sedang menulis sebagai:</span>
           <div className="flex items-center gap-1 bg-white p-0.5 rounded-xl border border-[#DDD5CB]">
@@ -109,7 +98,7 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
                   : 'text-[#696159] hover:bg-[#F2ECE4]'
               }`}
             >
-              {husbandName} (Suami)
+              {husbandName}
             </button>
             <button
               onClick={() => setActiveAuthorView('isteri')}
@@ -119,13 +108,12 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
                   : 'text-[#696159] hover:bg-[#F2ECE4]'
               }`}
             >
-              {wifeName} (Isteri)
+              {wifeName}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Global Sharing Consent Control Card */}
       <div className="tk-card p-4 space-y-3 bg-white">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-2">
@@ -158,7 +146,6 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
         </p>
       </div>
 
-      {/* Notes List */}
       <div className="tk-card p-4 space-y-3 bg-white">
         <div className="flex items-center justify-between">
           <h3 className="font-serif text-sm font-semibold text-[#242120]">
@@ -229,13 +216,12 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
             <Heart className="w-6 h-6 mx-auto text-[#B8ADA2]" />
             <p className="font-medium text-[#59524C]">Belum ada catatan yang ditulis atau dikongsi</p>
             <p className="text-[11px] text-[#8A837E] max-w-xs mx-auto">
-              Tulis penghargaan ringkas untuk menceriakan hari pasangan anda.
+              Tulis penghargaan ringkas untuk menceriakan hari pasangan.
             </p>
           </div>
         )}
       </div>
 
-      {/* Modal Add Note */}
       <Modal
         isOpen={isAddModalOpen}
         onClose={() => setIsAddModalOpen(false)}
@@ -247,7 +233,7 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
             <label className="block text-xs font-medium text-[#4D4742]">Kategori</label>
             <select
               value={noteCategory}
-              onChange={(e) => setNoteCategory(e.target.value as any)}
+              onChange={(e) => setNoteCategory(e.target.value as PartnerNote['category'])}
               className="w-full mt-1.5 px-3 py-2 bg-[#FAF8F5] rounded-xl border border-[#DDD5CB] text-xs text-[#242120] focus:outline-hidden focus:border-[#7A223B]"
             >
               <option value="penghargaan">Penghargaan & Terima Kasih</option>
@@ -278,7 +264,7 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
                 className="mt-0.5 rounded text-[#7A223B] focus:ring-[#7A223B]"
               />
               <span className="text-xs text-[#4A3C32] leading-snug">
-                <strong>Kongsi dengan pasangan:</strong> Izinkan pasangan membaca catatan ini apabila kebenaran perkongsian diaktifkan. (Jika tidak ditanda, catatan kekal peribadi untuk anda sahaja).
+                <strong>Kongsi dengan pasangan:</strong> Izinkan pasangan membaca catatan ini apabila kebenaran perkongsian diaktifkan. (Jika tidak ditanda, catatan kekal peribadi untuk penulis sahaja).
               </span>
             </label>
           </div>
