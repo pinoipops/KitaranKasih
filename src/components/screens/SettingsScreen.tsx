@@ -13,6 +13,7 @@ import {
 import { UserSettings } from '../../types/cycle';
 import { exportDataAsJSON, importDataFromJSON } from '../../utils/storage';
 import { DisclaimerBox } from '../common/DisclaimerBox';
+import { Modal } from '../common/Modal';
 
 interface SettingsScreenProps {
   settings: UserSettings;
@@ -42,6 +43,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   const [remindersEnabled, setRemindersEnabled] = useState(settings.remindersEnabled ?? true);
 
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleSaveSettings = (e: React.FormEvent) => {
@@ -87,24 +90,21 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       const content = event.target?.result as string;
       const res = importDataFromJSON(content);
       if (res.success) {
-        alert('Data berjaya diimport! Halaman akan dimuatkan semula.');
         window.location.reload();
       } else {
-        alert('Ralat semasa import fail: ' + res.error);
+        setImportError('Ralat semasa import fail: ' + res.error);
       }
     };
     reader.readAsText(file);
   };
 
   const handleResetConfirm = () => {
-    if (
-      window.confirm(
-        'AMARAN: Adakah anda pasti mahu memadam SEMUA rekod dan tetapan KitaranKasih pada peranti ini? Tindakan ini tidak boleh diundur.'
-      )
-    ) {
-      onClearAllData();
-      window.location.reload();
-    }
+    setIsResetConfirmOpen(true);
+  };
+
+  const handleConfirmReset = () => {
+    onClearAllData();
+    window.location.reload();
   };
 
   return (
@@ -318,6 +318,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             onChange={handleFileChange}
             className="hidden"
           />
+          {importError && (
+            <p className="text-xs text-red-600 mt-1 col-span-2">{importError}</p>
+          )}
         </div>
 
         <div className="pt-2 border-t border-[#F0EAE2] space-y-2">
@@ -363,6 +366,34 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       </div>
 
       <DisclaimerBox />
+
+      <Modal
+        isOpen={isResetConfirmOpen}
+        onClose={() => setIsResetConfirmOpen(false)}
+        title="Padam Semua Data"
+        subtitle="Tindakan ini tidak boleh diundur."
+      >
+        <p className="text-xs text-[#5C5650] leading-relaxed mb-4">
+          AMARAN: Semua rekod kitaran, catatan harian, dan tetapan KitaranKasih pada peranti ini akan dipadamkan sepenuhnya.
+        </p>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => setIsResetConfirmOpen(false)}
+            className="flex-1 py-2.5 px-4 rounded-xl border border-[#D5C7B8] text-xs text-[#5C5650] hover:bg-[#F2ECE4] transition-colors"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onClick={handleConfirmReset}
+            className="flex-1 py-2.5 px-4 rounded-xl bg-[#A8324E] text-white text-xs font-medium hover:bg-[#8C1F3A] transition-colors flex items-center justify-center gap-1.5"
+          >
+            <Trash2 className="w-4 h-4" />
+            <span>Padam Semua Data</span>
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 };
