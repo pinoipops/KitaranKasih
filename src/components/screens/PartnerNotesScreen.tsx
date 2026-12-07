@@ -7,6 +7,7 @@ import {
   Lock,
   Plus,
   Send,
+  Smartphone,
   Trash2,
   Unlock,
 } from 'lucide-react';
@@ -120,10 +121,10 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
               {settings.partnerSharingConsent ? <Unlock className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
             </div>
             <div>
-              <h3 className="font-serif text-sm font-semibold text-[#262422]">
+              <h3 className="font-serif text-lg leading-tight text-[#262422]">
                 Kebenaran Perkongsian Pasangan
               </h3>
-              <p className="text-[11px] text-[#7A726A]">
+              <p className="text-xs text-[#5C564F]">
                 {settings.partnerSharingConsent ? 'Perkongsian aktif (nota bertanda kongsi boleh dilihat)' : 'Perkongsian dimatikan (semua catatan sulit)'}
               </p>
             </div>
@@ -134,15 +135,27 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
               type="checkbox"
               checked={settings.partnerSharingConsent}
               onChange={(e) => onToggleConsent(e.target.checked)}
+              aria-label="Kebenaran perkongsian pasangan"
               className="sr-only peer"
             />
             <div className="w-9 h-5 bg-[#DDD5CB] peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#DDD5CB] after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#8C4A5E]"></div>
           </label>
         </div>
 
-        <p className="text-[11px] text-[#80776F] leading-relaxed border-t border-[#F0EAE2] pt-2">
-          🔒 Nota peribadi tidak akan dipaparkan kepada pasangan melainkan kedua-dua syarat dipenuhi: penulis menandakan "Kongsi Bersama Pasangan" dan kebenaran perkongsian di atas diaktifkan.
-        </p>
+        <div className="border-t border-[#F0EAE2] pt-3 space-y-2 text-[13px] text-[#4A443F] leading-snug">
+          <p className="flex items-start gap-2">
+            <Lock className="w-4 h-4 mt-0.5 shrink-0 text-[#8C4A5E]" aria-hidden="true" />
+            <span>
+              Nota hanya dipaparkan kepada pasangan jika penulis menanda &ldquo;Kongsi Bersama Pasangan&rdquo; dan kebenaran di atas dihidupkan.
+            </span>
+          </p>
+          <p className="flex items-start gap-2">
+            <Smartphone className="w-4 h-4 mt-0.5 shrink-0 text-[#8C4A5E]" aria-hidden="true" />
+            <span>
+              Perkongsian berlaku di peranti ini sahaja. Untuk berkongsi, kedua-duanya perlu guna peranti dan pelayar yang sama.
+            </span>
+          </p>
+        </div>
       </div>
 
       <div className="tk-card p-4 space-y-3 bg-white">
