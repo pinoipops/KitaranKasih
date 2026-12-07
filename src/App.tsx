@@ -25,6 +25,7 @@ import { getTodayISO } from './utils/dateUtils';
 import { Header } from './components/layout/Header';
 import { ActiveTab, BottomNav } from './components/layout/BottomNav';
 import { DesktopShell } from './components/layout/DesktopShell';
+import { AppFooter } from './components/layout/AppFooter';
 import { ViewportFrame } from './components/layout/ViewportFrame';
 import { useBreakpoint } from './hooks/useBreakpoint';
 import { OnboardingModal } from './components/screens/OnboardingModal';
@@ -360,6 +361,7 @@ export function App() {
 
       <main className="flex-1 overflow-x-hidden">
         {renderActiveScreen()}
+        <AppFooter />
       </main>
 
       <BottomNav

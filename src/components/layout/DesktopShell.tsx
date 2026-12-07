@@ -10,6 +10,7 @@ import { ActiveTab } from './BottomNav';
 import { Sidebar } from './Sidebar';
 import { TopBar } from './TopBar';
 import { RightPanel } from './RightPanel';
+import { AppFooter } from './AppFooter';
 
 interface DesktopShellProps {
   activeTab: ActiveTab;
@@ -67,7 +68,10 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
     />
 
     <main className="overflow-y-auto bg-[#F8F7F4]" style={{ gridRow: '2', gridColumn: '2' }}>
-      <div className="max-w-3xl mx-auto w-full px-6 py-4">{children}</div>
+      <div className="max-w-3xl mx-auto w-full px-6 py-4">
+        {children}
+        <AppFooter />
+      </div>
     </main>
 
     <RightPanel

@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import {
   GitCompare,
   History,
@@ -8,7 +8,6 @@ import {
 import { DailyLog, PeriodEntry, UserSettings } from '../../types/cycle';
 import { calculateCycleHistory } from '../../utils/cycleCalculator';
 import { diffDays, formatShortMalayDate } from '../../utils/dateUtils';
-import { DisclaimerBox } from '../common/DisclaimerBox';
 
 interface ComparisonScreenProps {
   periods: PeriodEntry[];
@@ -91,7 +90,7 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
   };
 
   return (
-    <div className="space-y-4 pb-24 px-4 pt-3">
+    <div className="space-y-4 pb-4 px-4 pt-3">
       {/* Header */}
       <div className="tk-card-elevated p-5 bg-gradient-to-br from-[#FFFDFB] to-[#EEF1EC] border-[#EAE2D6]">
         <div className="flex items-center gap-2 text-[#8C4A5E] mb-1">
@@ -238,8 +237,6 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
           </div>
         )}
       </div>
-
-      <DisclaimerBox />
     </div>
   );
 };

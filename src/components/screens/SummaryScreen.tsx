@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import {
   Calendar,
   History,
@@ -8,7 +8,6 @@ import {
 import { PeriodEntry, UserSettings } from '../../types/cycle';
 import { calculateCycleHistory, calculateCycleStatus } from '../../utils/cycleCalculator';
 import { formatMalayDate, formatShortMalayDate, getTodayISO } from '../../utils/dateUtils';
-import { DisclaimerBox } from '../common/DisclaimerBox';
 
 interface SummaryScreenProps {
   periods: PeriodEntry[];
@@ -25,7 +24,7 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
   const status = calculateCycleStatus(periods, settings, getTodayISO());
 
   return (
-    <div className="space-y-4 pb-24 px-4 pt-3">
+    <div className="space-y-4 pb-4 px-4 pt-3">
       {/* Header Info */}
       <div className="tk-card-elevated p-5 bg-gradient-to-br from-[#FFFDFB] to-[#FAF6F2] border-[#EAE2D6]">
         <div className="flex items-center gap-2 text-[#8C4A5E] mb-1">
@@ -211,8 +210,6 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
           </p>
         )}
       </div>
-
-      <DisclaimerBox />
     </div>
   );
 };

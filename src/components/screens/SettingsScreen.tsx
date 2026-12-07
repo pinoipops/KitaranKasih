@@ -1,4 +1,4 @@
-﻿import React, { useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import {
   Check,
   ChevronLeft,
@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { UserSettings } from '../../types/cycle';
 import { exportDataAsJSON, importDataFromJSON } from '../../utils/storage';
-import { DisclaimerBox } from '../common/DisclaimerBox';
 import { Modal } from '../common/Modal';
 
 interface SettingsScreenProps {
@@ -108,7 +107,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   };
 
   return (
-    <div className="space-y-4 pb-28 px-4 pt-3">
+    <div className="space-y-4 pb-4 px-4 pt-3">
       <div className="flex items-center justify-between">
         <button
           onClick={onBack}
@@ -364,8 +363,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </button>
         </div>
       </div>
-
-      <DisclaimerBox />
 
       <Modal
         isOpen={isResetConfirmOpen}

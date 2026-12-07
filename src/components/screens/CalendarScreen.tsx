@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -17,7 +17,6 @@ import {
 } from '../../utils/dateUtils';
 import { getDayClassification, PHASE_CONFIG } from '../../utils/cycleCalculator';
 import { Modal } from '../common/Modal';
-import { DisclaimerBox } from '../common/DisclaimerBox';
 
 interface CalendarScreenProps {
   periods: PeriodEntry[];
@@ -135,7 +134,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
   const todayStr = getTodayISO();
 
   return (
-    <div className="space-y-4 pb-24 px-4 pt-3">
+    <div className="space-y-4 pb-4 px-4 pt-3">
       <div className="tk-card-elevated p-4 bg-white space-y-3">
         <div className="flex items-center justify-between">
           <div>
@@ -451,8 +450,6 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
           </div>
         </form>
       </Modal>
-
-      <DisclaimerBox compact />
     </div>
   );
 };
