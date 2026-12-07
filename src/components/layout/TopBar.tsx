@@ -55,7 +55,8 @@ export const TopBar: React.FC<TopBarProps> = ({
       <div style={{ flex: 1 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <div style={{ fontSize: '11px', color: '#7A726A', fontWeight: 500 }}>
-            Hari ini {todayStr}
+            {/* The "Hari Ini" title already says it on that tab, so don't repeat it. */}
+            {activeTab === 'hari-ini' ? todayStr : `Hari ini ${todayStr}`}
           </div>
           {isSampleData && (
             <span
