@@ -174,6 +174,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             padding: '8px 10px',
             borderRadius: '8px',
             background: 'rgba(255,255,255,.04)',
+            border: '1px solid rgba(255,255,255,0.08)',
           }}
         >
           <div
@@ -272,7 +273,7 @@ function SidebarNavItem({
         padding: '8px 10px',
         borderRadius: '7px',
         background: isActive ? 'rgba(122,34,59,.30)' : 'transparent',
-        color: isActive ? '#F5EDE8' : 'rgba(255,255,255,.45)',
+        color: isActive ? '#F5EDE8' : 'rgba(255,255,255,.5)',
         fontSize: '12.5px',
         fontWeight: isActive ? 600 : 500,
         border: 'none',
@@ -281,18 +282,7 @@ function SidebarNavItem({
         position: 'relative',
         transition: 'all .12s',
       }}
-      onMouseEnter={(e) => {
-        if (!isActive) {
-          (e.currentTarget as HTMLButtonElement).style.background = 'rgba(255,255,255,.07)';
-          (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,.8)';
-        }
-      }}
-      onMouseLeave={(e) => {
-        if (!isActive) {
-          (e.currentTarget as HTMLButtonElement).style.background = 'transparent';
-          (e.currentTarget as HTMLButtonElement).style.color = 'rgba(255,255,255,.45)';
-        }
-      }}
+      className={`group transition-all duration-150 ${!isActive ? 'hover:!bg-white/[0.07] hover:!text-white/80' : ''}`}
     >
       {/* Active left border */}
       {isActive && (
@@ -304,7 +294,7 @@ function SidebarNavItem({
             transform: 'translateY(-50%)',
             width: '3px',
             height: '18px',
-            background: '#9E324E',
+            background: '#E8A0B4',
             borderRadius: '0 2px 2px 0',
           }}
         />
