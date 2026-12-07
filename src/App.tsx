@@ -167,7 +167,8 @@ export function App() {
 
   const handleCompleteOnboarding = (
     newSettings: Partial<UserSettings>,
-    initialPeriod?: PeriodEntry
+    initialPeriod?: PeriodEntry,
+    destination?: ActiveTab
   ) => {
     const merged = { ...settings, ...newSettings, hasCompletedOnboarding: true };
     setSettings(merged);
@@ -179,6 +180,7 @@ export function App() {
       savePeriods(updatedPeriods);
     }
     setIsOnboardingOpen(false);
+    if (destination) setActiveTab(destination);
   };
 
   const openQuickLogForDate = (dateStr: string = today) => {

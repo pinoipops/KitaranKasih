@@ -1,3 +1,4 @@
+import { ActiveTab } from '../layout/BottomNav';
 import React, { useState } from 'react';
 import {
   Calendar,
@@ -16,7 +17,7 @@ import coupleWelcomeImg from '../../assets/couple-welcome.jpg';
 
 interface OnboardingModalProps {
   isOpen: boolean;
-  onComplete: (settings: Partial<UserSettings>, initialPeriod?: PeriodEntry) => void;
+  onComplete: (settings: Partial<UserSettings>, initialPeriod?: PeriodEntry, destination?: ActiveTab) => void;
 }
 
 export const OnboardingModal: React.FC<OnboardingModalProps> = ({
@@ -37,6 +38,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const [cycleLength, setCycleLength] = useState(28);
   const [periodDuration, setPeriodDuration] = useState(5);
   const [consentAcknowledged, setConsentAcknowledged] = useState(false);
+  const [destination, setDestination] = useState<ActiveTab | undefined>(undefined);
 
   if (!isOpen) return null;
 
@@ -62,7 +64,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         defaultPeriodDuration: Number(periodDuration) || 5,
         hasCompletedOnboarding: true,
       },
-      initialPeriod
+      initialPeriod,
+      destination
     );
   };
 
@@ -108,31 +111,47 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               {
                 icon: Calendar,
                 title: 'Kalendar Kitaran',
+                tab: 'kalender' as ActiveTab,
                 text: 'Lihat bagaimana fasa semasa dan jangkaan tarikh haid seterusnya.',
               },
               {
                 icon: TrendingUp,
                 title: 'Jurnal Mood & Emosi',
+                tab: 'catat' as ActiveTab,
                 text: 'Pantau perubahan emosi, tenaga dan keadaan fizikal setiap hari.',
               },
               {
                 icon: BookOpen,
                 title: 'KitaranKasih Sang Suami',
+                tab: 'panduan' as ActiveTab,
                 text: 'Tips terbaik menyokong sang isteri mengikut fasanya.',
               },
-            ].map(({ icon: Icon, title, text }) => (
-              <li key={title} className="py-3 lg:py-4 flex items-center gap-3.5">
-                <span className="w-10 h-10 rounded-full bg-[#F7EDF0] text-[#8C4A5E] flex items-center justify-center shrink-0">
-                  <Icon className="w-[18px] h-[18px]" aria-hidden="true" />
-                </span>
-                <div className="min-w-0">
-                  <h2 className="text-[17px] lg:text-xl text-[#262422] leading-tight">
-                    {title}
-                  </h2>
-                  <p className="text-[13px] lg:text-sm text-[#5C5854] mt-0.5 leading-snug">
-                    {text}
-                  </p>
-                </div>
+            ].map(({ icon: Icon, title, text, tab }) => (
+              <li key={title}>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDestination(tab);
+                    setStep(1);
+                  }}
+                  className="group w-full py-3 lg:py-4 flex items-center gap-3.5 text-left rounded-lg transition-colors hover:bg-[#F7EDF0]/60 focus-visible:bg-[#F7EDF0]/60"
+                >
+                  <span className="w-10 h-10 rounded-full bg-[#F7EDF0] text-[#8C4A5E] flex items-center justify-center shrink-0">
+                    <Icon className="w-[18px] h-[18px]" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="text-[17px] lg:text-xl text-[#262422] leading-tight group-hover:text-[#8C4A5E] transition-colors">
+                      {title}
+                    </h2>
+                    <p className="text-[13px] lg:text-sm text-[#5C5854] mt-0.5 leading-snug">
+                      {text}
+                    </p>
+                  </div>
+                  <ChevronRight
+                    className="w-4 h-4 shrink-0 text-[#8C4A5E] opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:opacity-100"
+                    aria-hidden="true"
+                  />
+                </button>
               </li>
             ))}
           </ul>
