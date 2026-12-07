@@ -363,7 +363,7 @@ export function App() {
 
       <main className="flex-1 overflow-x-hidden">
         {renderActiveScreen()}
-        <AppFooter />
+        <AppFooter showDisclaimer={activeTab === 'tetapan'} />
       </main>
 
       <BottomNav
