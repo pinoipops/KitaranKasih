@@ -88,7 +88,7 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
   return (
     <div className="space-y-5 pb-4 px-4 pt-3">
       <section className="tk-card-elevated p-5 bg-white" aria-labelledby="compare-title">
-        <h2 id="compare-title" className="text-2xl font-serif text-[#262422] leading-tight">
+        <h2 id="compare-title" className="text-2xl font-serif text-[#262422] leading-tight lg:sr-only">
           Perbandingan Kitaran
         </h2>
         <p className="text-[13px] text-[#5C564F] mt-1.5 leading-relaxed">

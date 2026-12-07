@@ -149,7 +149,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       <button
         type="button"
         onClick={onBack}
-        className="inline-flex items-center gap-1 min-h-10 text-[13px] text-[#5C564F] hover:text-[#262422] pr-3 -ml-1 pl-1 rounded-lg hover:bg-[#EEF1EC] transition-colors"
+        className="lg:hidden inline-flex items-center gap-1 min-h-10 text-[13px] text-[#5C564F] hover:text-[#262422] pr-3 -ml-1 pl-1 rounded-lg hover:bg-[#EEF1EC] transition-colors"
       >
         <ChevronLeft className="w-4 h-4" aria-hidden="true" />
         <span>Kembali</span>
@@ -157,7 +157,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
       <form onSubmit={handleSaveSettings} className="space-y-5">
         <section className="tk-card-elevated p-5 bg-white" aria-labelledby="st-title">
-          <h2 id="st-title" className="text-2xl font-serif text-[#262422] leading-tight">
+          <h2 id="st-title" className="text-2xl font-serif text-[#262422] leading-tight lg:sr-only">
             Tetapan &amp; Privasi
           </h2>
           <p className="text-[13px] text-[#5C564F] mt-1.5 leading-relaxed">

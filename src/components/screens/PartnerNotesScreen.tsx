@@ -68,7 +68,7 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
   return (
     <div className="space-y-5 pb-4 px-4 pt-3">
       <section className="tk-card-elevated p-5 bg-white" aria-labelledby="pn-title">
-        <h2 id="pn-title" className="text-2xl font-serif text-[#262422] leading-tight">
+        <h2 id="pn-title" className="text-2xl font-serif text-[#262422] leading-tight lg:sr-only">
           Catatan Kasih Pasangan
         </h2>
         <p className="text-[13px] text-[#5C564F] mt-1.5 leading-relaxed">
