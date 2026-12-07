@@ -8,7 +8,6 @@ import {
 import { DailyLog, PeriodEntry, UserSettings } from '../../types/cycle';
 import { addDays, diffDays, formatShortMalayDate, getTodayISO } from '../../utils/dateUtils';
 import { sortPeriodEntries } from '../../utils/cycleCalculator';
-import { DisclaimerBox } from '../common/DisclaimerBox';
 import { symptomChartValue } from '../../utils/symptomSeverity';
 
 interface ChartsScreenProps {
@@ -327,7 +326,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
   };
 
   return (
-    <div className="space-y-4 pb-24 px-4 pt-3">
+    <div className="space-y-4 pb-4 px-4 pt-3">
       {/* Sample Data Disclaimer Banner */}
       {isSampleData && (
         <div className="p-3 rounded-2xl bg-[#FFF6EB] border border-[#F0DCB8] text-xs text-[#8A561E] flex items-center justify-between shadow-xs">
@@ -661,8 +660,6 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
           <span>Titik menandakan nilai yang direkodkan. Hari tanpa catatan ditandakan &apos;Tiada rekod&apos;. Jalur fasa di bawah menunjukkan fasa anggaran berdasarkan kalendar.</span>
         </div>
       </div>
-
-      <DisclaimerBox compact />
     </div>
   );
 };

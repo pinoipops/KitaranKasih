@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import {
   BookOpen,
   Coffee,
@@ -15,7 +15,6 @@ import {
 import { CyclePhase, UserSettings } from '../../types/cycle';
 import { PHASE_CONFIG } from '../../utils/cycleCalculator';
 import { PhaseBadge } from '../common/PhaseBadge';
-import { DisclaimerBox } from '../common/DisclaimerBox';
 
 interface GuideScreenProps {
   currentPhase: CyclePhase | null;
@@ -186,7 +185,7 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
   const activeGuide = phaseGuides[selectedPhase];
 
   return (
-    <div className="space-y-4 pb-24 px-4 pt-3">
+    <div className="space-y-4 pb-4 px-4 pt-3">
       <div className="tk-card-elevated p-5 bg-gradient-to-br from-[#FFFDFB] to-[#EEF1EC] border-[#EAE2D6]">
         <div className="flex items-center gap-2 text-[#8C4A5E] mb-1">
           <BookOpen className="w-5 h-5" />
@@ -327,8 +326,6 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
           </ul>
         </div>
       </div>
-
-      <DisclaimerBox />
     </div>
   );
 };

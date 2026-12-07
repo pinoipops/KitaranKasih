@@ -72,9 +72,9 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
         <div
           style={{
-            fontFamily: 'var(--font-brand)',
+            fontFamily: 'var(--font-heading)',
             fontSize: '22px',
-            fontWeight: 700,
+            fontWeight: 400,
             color: '#262422',
             letterSpacing: 0,
             lineHeight: 1.15,

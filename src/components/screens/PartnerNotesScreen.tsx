@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import {
   Eye,
   EyeOff,
@@ -13,7 +13,6 @@ import {
 import { PartnerNote, UserSettings } from '../../types/cycle';
 import { formatMalayDate, getTodayISO } from '../../utils/dateUtils';
 import { Modal } from '../common/Modal';
-import { DisclaimerBox } from '../common/DisclaimerBox';
 
 interface PartnerNotesScreenProps {
   notes: PartnerNote[];
@@ -72,7 +71,7 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
   });
 
   return (
-    <div className="space-y-4 pb-24 px-4 pt-3">
+    <div className="space-y-4 pb-4 px-4 pt-3">
       <div className="tk-card-elevated p-5 bg-gradient-to-br from-[#FFFDFB] to-[#EEF1EC] border-[#EAE2D6]">
         <div className="flex items-center gap-2 text-[#8C4A5E] mb-1">
           <HeartHandshake className="w-5 h-5" />
@@ -287,8 +286,6 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
           </div>
         </form>
       </Modal>
-
-      <DisclaimerBox compact />
     </div>
   );
 };

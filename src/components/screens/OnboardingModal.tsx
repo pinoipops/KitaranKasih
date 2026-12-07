@@ -126,7 +126,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   <Icon className="w-[18px] h-[18px]" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <h2 className="font-ui text-[15px] lg:text-base font-semibold text-[#262422] leading-tight tracking-normal">
+                  <h2 className="text-[17px] lg:text-xl text-[#262422] leading-tight">
                     {title}
                   </h2>
                   <p className="text-[13px] lg:text-sm text-[#5C5854] mt-0.5 leading-snug">

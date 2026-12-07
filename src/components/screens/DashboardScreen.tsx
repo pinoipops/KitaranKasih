@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -12,7 +12,6 @@ import {
 } from 'lucide-react';
 import { CalculatedCycleStatus, DailyLog, PeriodEntry, PhaseDetails, UserSettings } from '../../types/cycle';
 import { PhaseBadge } from '../common/PhaseBadge';
-import { DisclaimerBox } from '../common/DisclaimerBox';
 import { formatMalayDate } from '../../utils/dateUtils';
 
 interface DashboardScreenProps {
@@ -86,7 +85,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   const completedCount = checklistItems.filter((i) => completedActions[i.id]).length;
 
   return (
-    <div className="space-y-4 pb-24 px-4 pt-3">
+    <div className="space-y-4 pb-4 px-4 pt-3">
       <div className="tk-card-elevated p-6 bg-gradient-to-br from-[#FFFDFB] to-[#EEF1EC] border-[#EAE1D5] relative overflow-hidden">
         <div className="flex items-start justify-between">
           <div>
@@ -276,8 +275,6 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
           </div>
         </div>
       </div>
-
-      <DisclaimerBox />
     </div>
   );
 };

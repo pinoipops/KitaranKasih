@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import {
   Activity,
   Check,
@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import { DailyLog, UserSettings } from '../../types/cycle';
 import { formatMalayDate, getTodayISO } from '../../utils/dateUtils';
-import { DisclaimerBox } from '../common/DisclaimerBox';
 import { Modal } from '../common/Modal';
 import { effectiveSeverity } from '../../utils/symptomSeverity';
 
@@ -148,7 +147,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
   ];
 
   return (
-    <div className="space-y-4 pb-28 px-4 pt-3">
+    <div className="space-y-4 pb-4 px-4 pt-3">
       <div className="flex items-center justify-between">
         <button
           onClick={onBack}
@@ -393,8 +392,6 @@ export const LogScreen: React.FC<LogScreenProps> = ({
           <span>Catatan berjaya disimpan!</span>
         </div>
       )}
-
-      <DisclaimerBox compact />
 
       <Modal
         isOpen={isDeleteConfirmOpen}
