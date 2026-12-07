@@ -11,6 +11,7 @@ import {
 import { DailyLog, UserSettings } from '../../types/cycle';
 import { formatMalayDate, getTodayISO } from '../../utils/dateUtils';
 import { DisclaimerBox } from '../common/DisclaimerBox';
+import { Modal } from '../common/Modal';
 
 interface LogScreenProps {
   initialDate?: string;
@@ -47,6 +48,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
   );
 
   const [showSavedToast, setShowSavedToast] = useState(false);
+  const [isDeleteConfirmOpen, setIsDeleteConfirmOpen] = useState(false);
 
   const applyLogFields = (found?: DailyLog) => {
     if (found) {
@@ -114,10 +116,13 @@ export const LogScreen: React.FC<LogScreenProps> = ({
   };
 
   const handleDelete = () => {
-    if (window.confirm(`Padam catatan pemerhatian bagi tarikh ${formatMalayDate(selectedDate)}?`)) {
-      onDeleteLog(selectedDate, author);
-      onBack();
-    }
+    setIsDeleteConfirmOpen(true);
+  };
+
+  const handleConfirmDelete = () => {
+    onDeleteLog(selectedDate, author);
+    setIsDeleteConfirmOpen(false);
+    onBack();
   };
 
   const moodOptions: Array<{ id: DailyLog['mood']; label: string; emoji: string }> = [
@@ -389,6 +394,31 @@ export const LogScreen: React.FC<LogScreenProps> = ({
       )}
 
       <DisclaimerBox compact />
+
+      <Modal
+        isOpen={isDeleteConfirmOpen}
+        onClose={() => setIsDeleteConfirmOpen(false)}
+        title="Padam Catatan Pemerhatian"
+        subtitle={`Catatan bagi ${formatMalayDate(selectedDate)} akan dipadamkan.`}
+      >
+        <div className="flex gap-2 pt-2">
+          <button
+            type="button"
+            onClick={() => setIsDeleteConfirmOpen(false)}
+            className="flex-1 py-2.5 px-4 rounded-xl border border-[#D5C7B8] text-xs text-[#5C5650] hover:bg-[#F2ECE4] transition-colors"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onClick={handleConfirmDelete}
+            className="flex-1 py-2.5 px-4 rounded-xl bg-[#A8324E] text-white text-xs font-medium hover:bg-[#8C1F3A] transition-colors flex items-center justify-center gap-1.5"
+          >
+            <Trash2 className="w-4 h-4" />
+            <span>Padam</span>
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 };
