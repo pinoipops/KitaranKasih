@@ -93,7 +93,7 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
   return (
     <div className="space-y-4 pb-24 px-4 pt-3">
       {/* Header */}
-      <div className="tk-card p-5 bg-gradient-to-br from-[#FFFDFB] to-[#FAF5F0] border-[#EAE2D6]">
+      <div className="tk-card-elevated p-5 bg-gradient-to-br from-[#FFFDFB] to-[#FAF5F0] border-[#EAE2D6]">
         <div className="flex items-center gap-2 text-[#7A223B] mb-1">
           <GitCompare className="w-5 h-5" />
           <span className="text-xs font-semibold uppercase tracking-wider">
@@ -130,7 +130,7 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
                 {recurringAcrossCycles.map((sym) => (
                   <span
                     key={sym}
-                    className="px-2.5 py-1 rounded-full text-xs bg-[#FAF0F3] text-[#7A223B] border border-[#EACCD6] font-medium"
+                    className="px-2.5 py-1 rounded-full text-xs bg-[#FAF0F3] text-[#7A223B] border border-[#EACCD6] font-medium shadow-sm"
                   >
                     ✦ {symptomMalayLabels[sym] || sym}
                   </span>
@@ -171,7 +171,7 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
             {cyclesWithData.map((c) => (
               <div
                 key={c.cycleNumber}
-                className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EAE2D6] space-y-2 text-xs"
+                className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EAE2D6] space-y-2 text-xs hover:shadow-sm transition-all"
               >
                 <div className="flex items-center justify-between border-b border-[#EBE3D8] pb-2">
                   <div>
@@ -226,7 +226,7 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
             ))}
           </div>
         ) : (
-          <div className="py-6 text-center text-xs text-[#8A837E] bg-[#FAF8F5] rounded-xl border border-dashed border-[#DDD5CB] space-y-1">
+          <div className="py-6 text-center text-xs text-[#8A837E] bg-[#FEFCFA] rounded-xl border border-[#E5DDD2] space-y-1">
             <History className="w-6 h-6 mx-auto text-[#B8ADA2] mb-1" />
             <p className="font-medium text-[#59524C]">Belum ada kitaran lengkap untuk diperbandingkan</p>
             <button
