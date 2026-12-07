@@ -8,8 +8,10 @@ import {
 } from 'lucide-react';
 import { CalculatedCycleStatus, DailyLog, PeriodEntry, UserSettings } from '../../types/cycle';
 import { PhaseBadge } from '../common/PhaseBadge';
+import { BackupNudge } from '../common/BackupNudge';
+import { describeConfidence } from '../../utils/confidence';
 import { CycleTimelineChart } from '../common/CycleTimelineChart';
-import { buildCycleTimeline, PHASE_CONFIG } from '../../utils/cycleCalculator';
+import { buildCycleTimeline, calculateCycleHistory, PHASE_CONFIG } from '../../utils/cycleCalculator';
 import { formatMalayDate, formatShortMalayDate, getTodayISO } from '../../utils/dateUtils';
 
 interface DashboardScreenProps {
@@ -20,6 +22,10 @@ interface DashboardScreenProps {
   onSaveLog: (log: DailyLog) => void;
   onNavigateToGuide: () => void;
   onNavigateToSummary: () => void;
+  onNavigateToCalendar: () => void;
+  today: string;
+  isSampleData: boolean;
+  recordCount: number;
 }
 
 /** "Fasa Ovulasi (Anggaran)" → "Fasa Ovulasi*": the footnote carries the caveat. */
@@ -105,12 +111,19 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   onSaveLog,
   onNavigateToGuide,
   onNavigateToSummary,
+  onNavigateToCalendar,
+  today,
+  isSampleData,
+  recordCount,
 }) => {
   const latestPeriod = status.lastPeriodStart
     ? periods.find((p) => p.startDate === status.lastPeriodStart)
     : undefined;
   const periodDuration = latestPeriod?.durationDays || settings.defaultPeriodDuration;
   const timeline = buildCycleTimeline(status, periodDuration, settings.estimatedLutealLength);
+
+  const completedCycles = calculateCycleHistory(periods, settings.defaultPeriodDuration).cycles.length;
+  const confidence = describeConfidence(completedCycles);
 
   const nextPhase =
     timeline?.nextPhase && timeline.nextPhase.phase !== 'haid' ? timeline.nextPhase : null;
@@ -179,11 +192,43 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                 </p>
               </div>
             </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#5C564F]">
+              <span
+                className={`px-2.5 py-1 rounded-full border font-medium ${
+                  confidence.tone === 'good'
+                    ? 'bg-[#F2F7F4] text-[#2E4C3E] border-[#C8DBD1]'
+                    : 'bg-[#FAF3EE] text-[#7A4B2A] border-[#ECD4C4]'
+                }`}
+              >
+                Keyakinan jangkaan: {confidence.label}
+              </span>
+              <span>{confidence.detail}</span>
+              {confidence.tone !== 'good' && (
+                <button
+                  type="button"
+                  onClick={onNavigateToCalendar}
+                  className="text-[#8C4A5E] font-medium hover:underline py-1"
+                >
+                  Rekod haid di Kalendar
+                </button>
+              )}
+            </div>
           </>
         ) : (
-          <div className="mt-5 flex items-start gap-2.5 text-sm text-[#5C564F]">
-            <AlertCircle className="w-[18px] h-[18px] shrink-0 mt-0.5 text-[#B58B57]" aria-hidden="true" />
-            <span>Belum cukup data untuk menunjukkan kitaran. Catat tarikh mula haid terkini di Kalendar.</span>
+          <div className="mt-5 space-y-3">
+            <div className="flex items-start gap-2.5 text-sm text-[#5C564F]">
+              <AlertCircle className="w-[18px] h-[18px] shrink-0 mt-0.5 text-[#B58B57]" aria-hidden="true" />
+              <span>Belum cukup data untuk menunjukkan kitaran. Catat tarikh mula haid terkini untuk bermula.</span>
+            </div>
+            <button
+              type="button"
+              onClick={onNavigateToCalendar}
+              className="min-h-11 px-4 rounded-xl bg-[#8C4A5E] text-white text-sm font-semibold hover:bg-[#753B4D] transition-colors inline-flex items-center gap-2"
+            >
+              <span>Catat tarikh haid di Kalendar</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
           </div>
         )}
 
@@ -210,6 +255,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
       </section>
 
       <QuickNote key={todayLog?.personalNotes ?? 'none'} todayLog={todayLog} onSaveLog={onSaveLog} />
+
+      <BackupNudge recordCount={recordCount} isSampleData={isSampleData} today={today} />
 
       <button
         type="button"

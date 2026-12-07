@@ -1,7 +1,10 @@
 import React, { useRef, useState } from 'react';
-import { Check, ChevronLeft, Download, HardDrive, Save, Trash2, Upload } from 'lucide-react';
+import { CalendarPlus, Check, ChevronLeft, Download, HardDrive, Save, Trash2, Upload } from 'lucide-react';
 import { UserSettings } from '../../types/cycle';
-import { exportDataAsJSON, importDataFromJSON } from '../../utils/storage';
+import { importDataFromJSON } from '../../utils/storage';
+import { downloadBackup } from '../../utils/backup';
+import { downloadDailyReminder } from '../../utils/reminderIcs';
+import { getTodayISO } from '../../utils/dateUtils';
 import { Modal } from '../common/Modal';
 
 interface SettingsScreenProps {
@@ -74,6 +77,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
   const [savedSuccess, setSavedSuccess] = useState(false);
   const [isResetConfirmOpen, setIsResetConfirmOpen] = useState(false);
+  const [isSampleConfirmOpen, setIsSampleConfirmOpen] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -93,16 +97,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   };
 
   const handleExportJSON = () => {
-    const jsonStr = exportDataAsJSON();
-    const blob = new Blob([jsonStr], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `kitarankasih-backup-${new Date().toISOString().slice(0, 10)}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    downloadBackup(getTodayISO());
   };
 
   const handleImportClick = () => {
@@ -172,6 +167,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               <input
                 id="st-wife"
                 type="text"
+                maxLength={60}
                 value={wifeName}
                 onChange={(e) => setWifeName(e.target.value)}
                 className={fieldClass}
@@ -184,6 +180,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               <input
                 id="st-husband"
                 type="text"
+                maxLength={60}
                 value={husbandName}
                 onChange={(e) => setHusbandName(e.target.value)}
                 className={fieldClass}
@@ -230,18 +227,29 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             <ToggleRow
               id="st-consent"
               label="Kebenaran perkongsian catatan"
-              hint="Hanya nota bertanda “Kongsi” boleh dibaca pasangan."
+              hint="Hanya nota bertanda “Dikongsi” boleh dibaca pasangan."
               checked={partnerConsent}
               onChange={setPartnerConsent}
             />
             <ToggleRow
               id="st-reminder"
               label="Peringatan lembut harian"
-              hint="Tip empati untuk pasangan di skrin utama. Contoh sahaja buat masa ini."
+              hint="Tip empati untuk pasangan di skrin utama."
               checked={remindersEnabled}
               onChange={setRemindersEnabled}
             />
           </div>
+          <button
+            type="button"
+            onClick={() => downloadDailyReminder(getTodayISO())}
+            className={`${outlineBtn} w-full mt-4`}
+          >
+            <CalendarPlus className="w-4 h-4 text-[#8C4A5E]" aria-hidden="true" />
+            <span>Tambah peringatan harian ke kalendar telefon</span>
+          </button>
+          <p className="text-xs text-[#5C564F] mt-2 leading-snug">
+            Memuat turun fail .ics (8 pagi setiap hari). Buka fail itu untuk menambahkannya ke kalendar telefon anda.
+          </p>
         </section>
 
         <button
@@ -320,7 +328,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           ) : (
             <button
               type="button"
-              onClick={onLoadSampleData}
+              onClick={() => setIsSampleConfirmOpen(true)}
               className="shrink-0 min-h-10 px-3.5 rounded-xl bg-[#F7EDF0] text-[13px] font-medium text-[#8C4A5E] border border-[#E3C7D0] hover:bg-[#F5E1E8] transition-colors"
             >
               Muat Contoh
@@ -342,6 +350,36 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </p>
         </div>
       </section>
+
+      <Modal
+        isOpen={isSampleConfirmOpen}
+        onClose={() => setIsSampleConfirmOpen(false)}
+        title="Muat data contoh?"
+        subtitle="Data sedia ada akan diganti."
+      >
+        <p className="text-sm text-[#4A443F] leading-relaxed mb-4">
+          Rekod, catatan dan tetapan anda sekarang akan diganti dengan data contoh. Eksport dahulu jika anda mahu menyimpannya.
+        </p>
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={() => setIsSampleConfirmOpen(false)}
+            className="flex-1 py-3 px-4 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5650] hover:bg-[#EEF1EC] transition-colors"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setIsSampleConfirmOpen(false);
+              onLoadSampleData();
+            }}
+            className="flex-1 py-3 px-4 rounded-xl bg-[#8C4A5E] text-white text-sm font-semibold hover:bg-[#753B4D] transition-colors"
+          >
+            Muat Contoh
+          </button>
+        </div>
+      </Modal>
 
       <Modal
         isOpen={isResetConfirmOpen}

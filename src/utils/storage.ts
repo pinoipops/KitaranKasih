@@ -1,5 +1,5 @@
 import { DailyLog, PartnerNote, PeriodEntry, UserSettings } from '../types/cycle';
-import { addDays, getTodayISO, isValidISODate } from './dateUtils';
+import { addDays, diffDays, getTodayISO, isValidISODate } from './dateUtils';
 
 const STORAGE_KEYS = {
   SETTINGS: 'teman_kitaran_settings_v1',
@@ -7,7 +7,34 @@ const STORAGE_KEYS = {
   DAILY_LOGS: 'teman_kitaran_daily_logs_v1',
   PARTNER_NOTES: 'teman_kitaran_partner_notes_v1',
   IS_SAMPLE_DATA: 'teman_kitaran_is_sample_data_v1',
+  LAST_BACKUP: 'teman_kitaran_last_backup_v1',
+  BACKUP_SNOOZE: 'teman_kitaran_backup_snooze_v1',
 };
+
+function readISODate(key: string): string | null {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw && isValidISODate(raw) ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeISODate(key: string, value: string): void {
+  try {
+    localStorage.setItem(key, value);
+  } catch (e) {
+    console.error('Failed to save date', e);
+  }
+}
+
+/** Date (ISO) of the last JSON export, or null if never exported. */
+export const getLastBackupDate = (): string | null => readISODate(STORAGE_KEYS.LAST_BACKUP);
+export const markBackupDone = (isoDate: string): void => writeISODate(STORAGE_KEYS.LAST_BACKUP, isoDate);
+
+/** The backup reminder stays hidden until this date (ISO). */
+export const getBackupSnoozeUntil = (): string | null => readISODate(STORAGE_KEYS.BACKUP_SNOOZE);
+export const snoozeBackupNudge = (untilIsoDate: string): void => writeISODate(STORAGE_KEYS.BACKUP_SNOOZE, untilIsoDate);
 
 export const DEFAULT_SETTINGS: UserSettings = {
   wifeName: 'Pasangan A',
@@ -127,6 +154,8 @@ export function clearAllLocalData(): void {
   localStorage.removeItem(STORAGE_KEYS.DAILY_LOGS);
   localStorage.removeItem(STORAGE_KEYS.PARTNER_NOTES);
   localStorage.removeItem(STORAGE_KEYS.IS_SAMPLE_DATA);
+  localStorage.removeItem(STORAGE_KEYS.LAST_BACKUP);
+  localStorage.removeItem(STORAGE_KEYS.BACKUP_SNOOZE);
 }
 
 /**
@@ -141,9 +170,12 @@ export function loadSampleEvaluationData(): {
 } {
   const today = getTodayISO();
 
-  const c3Start = addDays(today, -18);
-  const c2Start = addDays(today, -46);
-  const c1Start = addDays(today, -75);
+  // Four recorded periods give three complete cycles (28, 29, 28 days), enough for the 3-cycle average.
+  const c4Start = addDays(today, -18);
+  const c3Start = addDays(today, -46);
+  const c2Start = addDays(today, -75);
+  const c1Start = addDays(today, -103);
+  const starts = [c1Start, c2Start, c3Start, c4Start];
 
   const samplePeriods: PeriodEntry[] = [
     {
@@ -171,6 +203,15 @@ export function loadSampleEvaluationData(): {
       durationDays: 5,
       flowIntensity: 'sederhana',
       isEstimated: false,
+      notes: 'Kitaran ketiga (Data Contoh)',
+    },
+    {
+      id: 'sample-p4',
+      startDate: c4Start,
+      endDate: addDays(c4Start, 4),
+      durationDays: 5,
+      flowIntensity: 'sederhana',
+      isEstimated: false,
       notes: 'Kitaran terkini (Data Contoh)',
     },
   ];
@@ -178,7 +219,9 @@ export function loadSampleEvaluationData(): {
   const sampleLogs: DailyLog[] = [];
   for (let i = 25; i >= 0; i--) {
     const d = addDays(today, -i);
-    const cycleDay = (28 - i) % 28 || 28;
+    // Day of the cycle this date really falls on, so logged moods match the phases shown elsewhere.
+    const lastStart = [...starts].reverse().find((st) => st <= d) ?? c1Start;
+    const cycleDay = diffDays(d, lastStart) + 1;
     let mood: DailyLog['mood'] = 'tenang';
     let energy = 4;
     let symptoms: string[] = ['tiada'];

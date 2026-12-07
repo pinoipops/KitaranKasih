@@ -28,6 +28,7 @@ import { DesktopShell } from './components/layout/DesktopShell';
 import { AppFooter } from './components/layout/AppFooter';
 import { ViewportFrame } from './components/layout/ViewportFrame';
 import { useBreakpoint } from './hooks/useBreakpoint';
+import { useToday } from './hooks/useToday';
 import { OnboardingModal } from './components/screens/OnboardingModal';
 import { DashboardScreen } from './components/screens/DashboardScreen';
 import { CalendarScreen } from './components/screens/CalendarScreen';
@@ -56,75 +57,53 @@ export function App() {
   const [selectedDateForLog, setSelectedDateForLog] = useState<string>(getTodayISO());
   const { isDesktop } = useBreakpoint();
 
-  const today = getTodayISO();
+  const today = useToday();
   const status: CalculatedCycleStatus = calculateCycleStatus(periods, settings, today);
   const todayLog =
     dailyLogs.find((l) => l.date === today && l.author === 'isteri') ||
     dailyLogs.find((l) => l.date === today);
 
+  // State updaters stay pure; each handler computes the next list once, then sets and persists it.
   const handleSavePeriod = (entry: PeriodEntry) => {
-    setPeriods((prev) => {
-      const existingIdx = prev.findIndex((p) => p.id === entry.id);
-      let updated: PeriodEntry[];
-      if (existingIdx >= 0) {
-        updated = [...prev];
-        updated[existingIdx] = entry;
-      } else {
-        updated = [...prev, entry];
-      }
-      savePeriods(updated);
-      return updated;
-    });
+    const existingIdx = periods.findIndex((p) => p.id === entry.id);
+    const updated =
+      existingIdx >= 0 ? periods.map((p, i) => (i === existingIdx ? entry : p)) : [...periods, entry];
+    setPeriods(updated);
+    savePeriods(updated);
   };
 
   const handleDeletePeriod = (id: string) => {
-    setPeriods((prev) => {
-      const updated = prev.filter((p) => p.id !== id);
-      savePeriods(updated);
-      return updated;
-    });
+    const updated = periods.filter((p) => p.id !== id);
+    setPeriods(updated);
+    savePeriods(updated);
   };
 
   const handleSaveDailyLog = (log: DailyLog) => {
-    setDailyLogs((prev) => {
-      const filtered = prev.filter((l) => !(l.date === log.date && l.author === log.author));
-      const updated = [...filtered, log];
-      saveDailyLogs(updated);
-      return updated;
-    });
+    const updated = [...dailyLogs.filter((l) => !(l.date === log.date && l.author === log.author)), log];
+    setDailyLogs(updated);
+    saveDailyLogs(updated);
   };
 
   const handleDeleteDailyLog = (dateStr: string, author?: 'isteri' | 'suami') => {
-    setDailyLogs((prev) => {
-      const updated = author
-        ? prev.filter((l) => !(l.date === dateStr && l.author === author))
-        : prev.filter((l) => l.date !== dateStr);
-      saveDailyLogs(updated);
-      return updated;
-    });
+    const updated = author
+      ? dailyLogs.filter((l) => !(l.date === dateStr && l.author === author))
+      : dailyLogs.filter((l) => l.date !== dateStr);
+    setDailyLogs(updated);
+    saveDailyLogs(updated);
   };
 
   const handleSavePartnerNote = (note: PartnerNote) => {
-    setPartnerNotes((prev) => {
-      const existingIdx = prev.findIndex((n) => n.id === note.id);
-      let updated: PartnerNote[];
-      if (existingIdx >= 0) {
-        updated = [...prev];
-        updated[existingIdx] = note;
-      } else {
-        updated = [note, ...prev];
-      }
-      savePartnerNotes(updated);
-      return updated;
-    });
+    const existingIdx = partnerNotes.findIndex((n) => n.id === note.id);
+    const updated =
+      existingIdx >= 0 ? partnerNotes.map((n, i) => (i === existingIdx ? note : n)) : [note, ...partnerNotes];
+    setPartnerNotes(updated);
+    savePartnerNotes(updated);
   };
 
   const handleDeletePartnerNote = (id: string) => {
-    setPartnerNotes((prev) => {
-      const updated = prev.filter((n) => n.id !== id);
-      savePartnerNotes(updated);
-      return updated;
-    });
+    const updated = partnerNotes.filter((n) => n.id !== id);
+    setPartnerNotes(updated);
+    savePartnerNotes(updated);
   };
 
   const handleUpdateSettings = (newSettings: Partial<UserSettings>) => {
@@ -199,6 +178,10 @@ export function App() {
           onSaveLog={handleSaveDailyLog}
           onNavigateToGuide={() => setActiveTab('panduan')}
           onNavigateToSummary={() => setActiveTab('ringkasan')}
+          onNavigateToCalendar={() => setActiveTab('kalender')}
+          today={today}
+          isSampleData={isSampleData}
+          recordCount={periods.length + dailyLogs.length}
         />
       )}
 
@@ -325,38 +308,30 @@ export function App() {
       />
 
       {(activeTab === 'graf' || activeTab === 'ringkasan' || activeTab === 'perbandingan') && (
-        <div className="bg-[#F8F7F4] border-b border-[#E2E5DE] px-4 py-2 sticky top-[61px] z-20">
-          <div className="flex bg-[#EEF1EC] p-1 rounded-xl text-xs font-medium">
-            <button
-              onClick={() => setActiveTab('graf')}
-              className={`flex-1 py-1.5 rounded-lg text-center transition-all ${
-                activeTab === 'graf'
-                  ? 'bg-white text-[#8C4A5E] shadow-xs font-semibold'
-                  : 'text-[#696159] hover:text-[#262422]'
-              }`}
-            >
-              Graf Gejala
-            </button>
-            <button
-              onClick={() => setActiveTab('ringkasan')}
-              className={`flex-1 py-1.5 rounded-lg text-center transition-all ${
-                activeTab === 'ringkasan'
-                  ? 'bg-white text-[#8C4A5E] shadow-xs font-semibold'
-                  : 'text-[#696159] hover:text-[#262422]'
-              }`}
-            >
-              Ringkasan
-            </button>
-            <button
-              onClick={() => setActiveTab('perbandingan')}
-              className={`flex-1 py-1.5 rounded-lg text-center transition-all ${
-                activeTab === 'perbandingan'
-                  ? 'bg-white text-[#8C4A5E] shadow-xs font-semibold'
-                  : 'text-[#696159] hover:text-[#262422]'
-              }`}
-            >
-              Perbandingan
-            </button>
+        <div className="bg-[#F8F7F4] border-b border-[#E2E5DE] px-4 py-2 sticky top-[66px] z-20">
+          <div role="tablist" aria-label="Analitik" className="flex bg-[#EEF1EC] p-1 rounded-xl text-[13px] font-medium">
+            {(
+              [
+                ['graf', 'Graf Gejala'],
+                ['ringkasan', 'Ringkasan'],
+                ['perbandingan', 'Perbandingan'],
+              ] as Array<[ActiveTab, string]>
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === id}
+                onClick={() => setActiveTab(id)}
+                className={`flex-1 min-h-10 rounded-lg text-center transition-all ${
+                  activeTab === id
+                    ? 'bg-white text-[#8C4A5E] shadow-xs font-semibold'
+                    : 'text-[#5C564F] hover:text-[#262422]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
           </div>
         </div>
       )}
