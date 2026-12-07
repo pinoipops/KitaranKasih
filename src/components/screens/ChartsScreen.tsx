@@ -349,7 +349,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
       )}
 
       {/* Main Header & Tab Navigation */}
-      <div className="tk-card p-4 bg-white space-y-3">
+      <div className="tk-card-elevated p-4 bg-white space-y-3">
         <div className="flex items-start justify-between">
           <div>
             <h2 className="text-xl font-serif font-bold text-[#242120]">
@@ -483,7 +483,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
         )}
 
         {/* SVG Curve Chart Area */}
-        <div className="w-full relative overflow-hidden pt-2">
+        <div className="w-full relative overflow-hidden pt-2 bg-white rounded-2xl p-2">
           <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto overflow-visible">
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">

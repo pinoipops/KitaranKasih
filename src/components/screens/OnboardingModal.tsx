@@ -103,7 +103,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
           {/* Three Feature Highlight Cards (Matched to Mockup Screen 1) */}
           <div className="space-y-2.5 my-6">
-            <div className="p-3.5 rounded-2xl bg-white border border-[#EAE3DA] flex items-center gap-3.5 shadow-xs">
+            <div className="p-3.5 rounded-2xl bg-white border border-[#EAE3DA] flex items-center gap-3.5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
               <div className="w-10 h-10 rounded-xl bg-[#FCF3F5] text-[#9E324E] border border-[#E8CCD6] flex items-center justify-center shrink-0">
                 <Calendar className="w-5 h-5" />
               </div>
@@ -117,7 +117,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-white border border-[#EAE3DA] flex items-center gap-3.5 shadow-xs">
+            <div className="p-3.5 rounded-2xl bg-white border border-[#EAE3DA] flex items-center gap-3.5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
               <div className="w-10 h-10 rounded-xl bg-[#FAF3EE] text-[#965636] border border-[#ECD4C4] flex items-center justify-center shrink-0">
                 <TrendingUp className="w-5 h-5" />
               </div>
@@ -131,7 +131,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </div>
             </div>
 
-            <div className="p-3.5 rounded-2xl bg-white border border-[#EAE3DA] flex items-center gap-3.5 shadow-xs">
+            <div className="p-3.5 rounded-2xl bg-white border border-[#EAE3DA] flex items-center gap-3.5 shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all duration-200">
               <div className="w-10 h-10 rounded-xl bg-[#F6F3F9] text-[#6B5282] border border-[#D7CCE3] flex items-center justify-center shrink-0">
                 <BookOpen className="w-5 h-5" />
               </div>
@@ -172,7 +172,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           <div className="space-y-2.5 pb-4">
             <button
               onClick={() => setStep(1)}
-              className="w-full py-3.5 px-6 rounded-full bg-[#7A223B] text-white text-sm font-semibold hover:bg-[#631B30] transition-all flex items-center justify-center gap-2 shadow-sm"
+              className="w-full py-3.5 px-6 rounded-full bg-[#7A223B] text-white text-sm font-semibold hover:bg-[#631B30] transition-all flex items-center justify-center gap-2 shadow-md hover:shadow-lg transition-shadow duration-200"
             >
               <span>Mula Sekarang</span>
               <ChevronRight className="w-4 h-4" />
@@ -192,7 +192,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
       {/* STEP 1-3: Setup Steps Modal Flow */}
       {step > 0 && (
-        <div className="w-full max-w-md bg-[#FAF8F5] rounded-3xl border border-[#EAE3DA] shadow-2xl overflow-hidden flex flex-col max-h-[92vh] m-4">
+        <div className="w-full max-w-md bg-[#FAF8F5] rounded-3xl border border-[#EAE3DA] shadow-[0_8px_40px_-8px_rgba(122,34,59,0.15),0_4px_16px_-4px_rgba(45,40,36,0.10)] overflow-hidden flex flex-col max-h-[92vh] m-4">
           {/* Header Banner */}
           <div className="bg-[#7A223B] text-white p-5 text-center relative">
             <div className="w-10 h-10 rounded-2xl bg-white/10 mx-auto flex items-center justify-center mb-2">

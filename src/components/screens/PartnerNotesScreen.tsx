@@ -73,7 +73,7 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
 
   return (
     <div className="space-y-4 pb-24 px-4 pt-3">
-      <div className="tk-card p-5 bg-gradient-to-br from-[#FFFDFB] to-[#FAF5F0] border-[#EAE2D6]">
+      <div className="tk-card-elevated p-5 bg-gradient-to-br from-[#FFFDFB] to-[#FAF5F0] border-[#EAE2D6]">
         <div className="flex items-center gap-2 text-[#7A223B] mb-1">
           <HeartHandshake className="w-5 h-5" />
           <span className="text-xs font-semibold uppercase tracking-wider">
@@ -169,7 +169,7 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
               return (
                 <div
                   key={note.id}
-                  className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EAE2D6] space-y-2 text-xs"
+                  className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EAE2D6] space-y-2 text-xs hover:shadow-sm transition-all duration-150"
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5">
@@ -212,7 +212,7 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
             })}
           </div>
         ) : (
-          <div className="py-8 text-center text-xs text-[#8A837E] bg-[#FAF8F5] rounded-xl border border-dashed border-[#DDD5CB] space-y-2">
+          <div className="py-8 text-center text-xs text-[#8A837E] bg-[#FEFCFA] rounded-xl border border-[#E5DDD2] space-y-2">
             <Heart className="w-6 h-6 mx-auto text-[#B8ADA2]" />
             <p className="font-medium text-[#59524C]">Belum ada catatan yang ditulis atau dikongsi</p>
             <p className="text-[11px] text-[#8A837E] max-w-xs mx-auto">

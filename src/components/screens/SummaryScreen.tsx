@@ -27,7 +27,7 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
   return (
     <div className="space-y-4 pb-24 px-4 pt-3">
       {/* Header Info */}
-      <div className="tk-card p-5 bg-gradient-to-br from-[#FFFDFB] to-[#FAF6F2] border-[#EAE2D6]">
+      <div className="tk-card-elevated p-5 bg-gradient-to-br from-[#FFFDFB] to-[#FAF6F2] border-[#EAE2D6]">
         <div className="flex items-center gap-2 text-[#7A223B] mb-1">
           <History className="w-5 h-5" />
           <span className="text-xs font-semibold uppercase tracking-wider">
@@ -79,7 +79,7 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
         {history.canShowAverage ? (
           <div className="space-y-3">
             <div className="grid grid-cols-3 gap-2 text-center pt-1">
-              <div className="p-3 rounded-xl bg-[#FAF6F2] border border-[#EAE2D6]">
+              <div className="p-3 rounded-xl bg-[#FAF6F2] border border-[#EAE2D6] hover:shadow-sm transition-all">
                 <span className="text-[10px] text-[#80776F] block">Purata Kitaran</span>
                 <span className="text-xl font-serif font-bold text-[#7A223B]">
                   {history.averageCycleLength}
@@ -143,7 +143,7 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
             {history.cycles.map((c) => (
               <div
                 key={c.cycleNumber}
-                className="p-3 rounded-xl bg-[#FAF8F5] border border-[#EAE3DA] flex items-center justify-between text-xs"
+                className="p-3 rounded-xl bg-[#FAF8F5] border border-[#EAE3DA] flex items-center justify-between text-xs hover:shadow-sm transition-all duration-150"
               >
                 <div>
                   <span className="font-medium text-[#242120] block">

@@ -136,7 +136,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
 
   return (
     <div className="space-y-4 pb-24 px-4 pt-3">
-      <div className="tk-card p-4 bg-white space-y-3">
+      <div className="tk-card-elevated p-4 bg-white space-y-3">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-xl font-serif font-bold text-[#242120]">
@@ -217,7 +217,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
             }
 
             if (isSelected) {
-              borderStyle = 'border-2 border-[#242120] ring-1 ring-[#242120]';
+              borderStyle = 'border-2 border-[#7A223B] ring-2 ring-[#7A223B]/20 ring-offset-1';
             }
 
             return (
@@ -279,7 +279,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
         </div>
       </div>
 
-      <div className="tk-card p-4 space-y-3 bg-[#FFFDFB]">
+      <div className="tk-card p-4 space-y-3 bg-[#FFFDFB] shadow-sm">
         <div className="flex items-start justify-between">
           <div>
             <span className="text-[11px] font-medium uppercase tracking-wider text-[#8C847D]">

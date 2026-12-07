@@ -28,9 +28,9 @@ export const PhaseBadge: React.FC<PhaseBadgeProps> = ({
   const config = PHASE_CONFIG[phase];
 
   const sizeClasses = {
-    sm: 'px-2 py-0.5 text-[11px]',
-    md: 'px-2.5 py-0.5 text-xs',
-    lg: 'px-3.5 py-1 text-sm font-medium',
+    sm: 'px-2 py-0.5 text-[11px] font-semibold',
+    md: 'px-2.5 py-0.5 text-xs font-semibold',
+    lg: 'px-3.5 py-1 text-sm font-semibold',
   };
 
   return (
@@ -44,7 +44,7 @@ export const PhaseBadge: React.FC<PhaseBadgeProps> = ({
     >
       {showDot && (
         <span
-          className="w-1.5 h-1.5 rounded-full shrink-0"
+          className={`rounded-full shrink-0 ${size === 'sm' ? 'w-1.5 h-1.5' : 'w-2 h-2'}`}
           style={{ backgroundColor: config.accentColor }}
         />
       )}

@@ -37,7 +37,7 @@ export const Modal: React.FC<ModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#242120]/40 backdrop-blur-xs transition-opacity animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#1A0D08]/50 backdrop-blur-xs transition-opacity animate-in fade-in duration-200">
       <div
         className="fixed inset-0"
         onClick={onClose}
@@ -46,7 +46,7 @@ export const Modal: React.FC<ModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        className={`relative w-full ${maxWidth} bg-[#FFFFFF] rounded-t-2xl sm:rounded-2xl border border-[#EAE3DA] shadow-xl overflow-hidden max-h-[90vh] flex flex-col z-10`}
+        className={`relative w-full ${maxWidth} bg-[#FFFFFF] rounded-t-2xl sm:rounded-2xl border border-[#EAE3DA] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col z-10 animate-in slide-in-from-bottom-2 duration-200`}
       >
         {/* Header */}
         <div className="flex items-start justify-between p-4 sm:p-5 border-b border-[#F0EAE2] bg-[#FFFDFB]">
@@ -56,7 +56,7 @@ export const Modal: React.FC<ModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-full text-[#8C847D] hover:text-[#242120] hover:bg-[#F5EFE6] transition-colors focus:outline-hidden"
+            className="p-1.5 rounded-xl text-[#8C847D] hover:text-[#242120] hover:bg-[#F5EFE6] transition-colors focus:outline-hidden"
             aria-label="Tutup"
           >
             <X className="w-5 h-5" />

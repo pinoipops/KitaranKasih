@@ -45,6 +45,7 @@ export const TopBar: React.FC<TopBarProps> = ({
         padding: '0 24px',
         gap: '16px',
         borderBottom: '1px solid #EAE3DA',
+        boxShadow: '0 1px 3px rgba(45,40,36,0.06)',
         flexShrink: 0,
       }}
     >
@@ -129,6 +130,7 @@ export const TopBar: React.FC<TopBarProps> = ({
             border: 'none',
             cursor: 'pointer',
             transition: 'background .12s',
+            boxShadow: '0 1px 3px rgba(122,34,59,0.15)',
           }}
           onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = '#5E182C'; }}
           onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = '#7A223B'; }}
