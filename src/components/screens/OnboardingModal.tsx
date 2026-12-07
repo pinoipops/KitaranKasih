@@ -76,7 +76,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         <div className="font-ui w-full max-w-md h-[100dvh] sm:h-auto sm:max-h-[92vh] lg:max-w-5xl lg:max-h-none sm:rounded-3xl sm:border sm:border-[#E2E5DE] sm:shadow-[0_16px_48px_-16px_rgba(38,36,34,0.14)] overflow-hidden bg-[#F8F7F4] flex flex-col justify-between px-5 pt-0 pb-[max(1.25rem,env(safe-area-inset-bottom))] gap-4 sm:p-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:grid-rows-[auto_auto_auto] lg:content-center lg:items-center lg:gap-x-12 lg:gap-y-7 lg:p-10">
           {/* Wordmark */}
           <header
-            className="tk-rise order-2 lg:order-none text-center lg:text-left shrink-0 lg:col-start-1 lg:row-start-1"
+            className="tk-rise order-2 lg:order-none relative z-10 -mt-16 sm:-mt-20 lg:mt-0 text-center lg:text-left shrink-0 lg:col-start-1 lg:row-start-1"
             style={{ '--i': 0 } as React.CSSProperties}
           >
             <h1 className="font-brand text-[44px] sm:text-5xl lg:text-7xl leading-[1.05] text-[#8C4A5E] text-balance">
@@ -89,7 +89,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
           {/* Couple welcome photo */}
           <div
-            className="tk-rise order-1 lg:order-none -mx-5 sm:mx-0 w-auto sm:w-full flex-1 min-h-[150px] max-h-[min(46dvh,400px)] sm:max-h-[300px] lg:max-h-none lg:h-[540px] lg:flex-none lg:col-start-2 lg:row-start-1 lg:row-span-3 relative rounded-b-[2rem] sm:rounded-2xl lg:rounded-3xl overflow-hidden bg-[#EEF1EC]"
+            className="tk-rise order-1 lg:order-none -mx-5 sm:mx-0 w-auto sm:w-full flex-1 min-h-[170px] max-h-[min(50dvh,440px)] sm:max-h-[340px] lg:max-h-none lg:h-[540px] lg:flex-none lg:col-start-2 lg:row-start-1 lg:row-span-3 relative sm:rounded-2xl lg:rounded-3xl overflow-hidden bg-[#EEF1EC]"
             style={{ '--i': 1 } as React.CSSProperties}
           >
             <img
@@ -97,9 +97,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               alt="Pasangan suami isteri saling menyokong"
               width={800}
               height={600}
-              className="w-full h-full object-cover object-[center_30%]"
+              className="w-full h-full object-cover object-[center_25%]"
             />
-            <div className="absolute inset-0 ring-1 ring-inset ring-black/10 rounded-b-[2rem] sm:rounded-2xl lg:rounded-3xl pointer-events-none" />
+            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#F8F7F4] via-[#F8F7F4]/70 to-transparent lg:hidden pointer-events-none" />
+            <div className="absolute inset-0 ring-1 ring-inset ring-black/10 sm:rounded-2xl lg:rounded-3xl pointer-events-none hidden lg:block" />
           </div>
 
           {/* Three highlights: one icon style, one hierarchy */}
