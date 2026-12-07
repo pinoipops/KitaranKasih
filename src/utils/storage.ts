@@ -356,6 +356,9 @@ export function importDataFromJSON(jsonString: string): { success: boolean; erro
         if (item.endDate !== undefined && (typeof item.endDate !== 'string' || !isValidISODate(item.endDate))) {
           return { success: false, error: 'Tarikh tamat haid dalam fail JSON tidak sah.' };
         }
+        if (typeof item.endDate === 'string' && item.endDate < item.startDate) {
+          return { success: false, error: 'Tarikh tamat haid tidak boleh lebih awal daripada tarikh mula.' };
+        }
         nextPeriods.push({
           id: item.id.trim().slice(0, 100),
           startDate: item.startDate,

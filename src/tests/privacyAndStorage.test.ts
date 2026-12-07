@@ -24,7 +24,6 @@ import {
   saveDailyLogs,
   savePartnerNotes,
   savePeriods,
-  saveSettings,
 } from '../utils/storage';
 import { PartnerNote } from '../types/cycle';
 

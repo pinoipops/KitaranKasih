@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import {
   BookOpen,
   Coffee,
@@ -42,13 +42,13 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
     haid: {
       title: 'Fasa Haid (Menstruasi)',
       biologicalContext:
-        'Lapisan rahim diluruhkan bersama aliran darah haid. Tahap hormon estrogen dan progesteron berada pada paras terendah. Keletihan fizikal, kekejangan rahim (senggugut), dan rasa lenguh adalah tindak balas fisiologi sebenar.',
+        'Lapisan rahim diluruhkan bersama aliran darah haid. Paras tenaga dan keselesaan fizikal lazimnya berada pada tahap paling rendah. Keletihan, kekejangan rahim (senggugut), dan rasa lenguh adalah tindak balas fisiologi sebenar.',
       husbandMindset:
         'Fokus kepada keselesaan fizikal, mempermudahkan urusan rumah tangga, dan membiarkan pasangan berehat tanpa rasa terbeban dengan tugasan.',
       supportActions: [
         {
           title: 'Sediakan Kehangatan & Minuman',
-          desc: 'Sediakan air suam, pad pemanas (hot water bottle), atau minuman kegemaran tanpa perlu diminta berkali-kali.',
+          desc: 'Sediakan air suam, tuam suam atau botol air panas, atau minuman kegemaran tanpa perlu diminta berkali-kali.',
           icon: Coffee,
         },
         {
@@ -80,7 +80,7 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
     folikular: {
       title: 'Fasa Folikular (Pemulihan & Tenaga)',
       biologicalContext:
-        'Kitaran haid telah selesai, dan hormon estrogen mula meningkat semula secara beransur-ansur. Tahap tenaga fizikal, ketajaman fokus, dan mood lazimnya berada pada graf menaik.',
+        'Kitaran haid telah selesai, dan tubuh memasuki fasa pemulihan semula jadi secara beransur-ansur. Tahap tenaga fizikal, ketajaman fokus, dan mood lazimnya berada pada graf menaik.',
       husbandMindset:
         'Sertai momentum positif pasangan, luangkan masa berkualiti bersama, dan beri dorongan terhadap minat atau projek yang dirancang.',
       supportActions: [
@@ -187,14 +187,14 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
 
   return (
     <div className="space-y-4 pb-24 px-4 pt-3">
-      <div className="tk-card-elevated p-5 bg-gradient-to-br from-[#FFFDFB] to-[#FAF5F0] border-[#EAE2D6]">
-        <div className="flex items-center gap-2 text-[#7A223B] mb-1">
+      <div className="tk-card-elevated p-5 bg-gradient-to-br from-[#FFFDFB] to-[#EEF1EC] border-[#EAE2D6]">
+        <div className="flex items-center gap-2 text-[#8C4A5E] mb-1">
           <BookOpen className="w-5 h-5" />
           <span className="text-xs font-semibold uppercase tracking-wider">
             Panduan Empati Pasangan
           </span>
         </div>
-        <h2 className="text-xl font-serif font-bold text-[#242120]">
+        <h2 className="text-xl font-serif font-bold text-[#262422]">
           Memahami Ritma & Sokongan Berbudi
         </h2>
         <p className="text-xs text-[#6B645D] mt-1 leading-relaxed">
@@ -202,7 +202,7 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
         </p>
       </div>
 
-      <div className="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border border-[#EAE3DA]">
+      <div className="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl border border-[#E2E5DE]">
         {(['haid', 'folikular', 'ovulasi_anggaran', 'luteal'] as CyclePhase[]).map((phase) => {
           const cfg = PHASE_CONFIG[phase];
           const isSelected = selectedPhase === phase;
@@ -214,8 +214,8 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
               onClick={() => setSelectedPhase(phase)}
               className={`py-2 px-1 rounded-xl text-center flex flex-col items-center justify-center transition-all ${
                 isSelected
-                  ? 'bg-[#7A223B] text-white shadow-xs font-medium'
-                  : 'text-[#5C5650] hover:bg-[#FAF8F5]'
+                  ? 'bg-[#8C4A5E] text-white shadow-xs font-medium'
+                  : 'text-[#5C5650] hover:bg-[#F8F7F4]'
               }`}
             >
               <span className="text-xs font-serif capitalize">
@@ -224,7 +224,7 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
               {isCurrent && (
                 <span
                   className={`text-[9px] mt-0.5 px-1 rounded ${
-                    isSelected ? 'bg-white/20 text-white' : 'bg-[#FAF0F3] text-[#7A223B]'
+                    isSelected ? 'bg-white/20 text-white' : 'bg-[#F7EDF0] text-[#8C4A5E]'
                   }`}
                 >
                   Hari Ini
@@ -238,7 +238,7 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
       <div className="tk-card p-5 space-y-4 bg-white">
         <div className="flex items-center justify-between border-b border-[#F0EAE2] pb-3">
           <div>
-            <h3 className="text-lg font-serif font-bold text-[#242120]">
+            <h3 className="text-lg font-serif font-bold text-[#262422]">
               {activeGuide.title}
             </h3>
             <p className="text-xs text-[#80776F] mt-0.5">
@@ -248,8 +248,8 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
           <PhaseBadge phase={selectedPhase} size="md" />
         </div>
 
-        <div className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EBE3D8] space-y-1">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#7A223B] block">
+        <div className="p-3.5 rounded-xl bg-[#F8F7F4] border border-[#EBE3D8] space-y-1">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8C4A5E] block">
             Konteks Fisiologi
           </span>
           <p className="text-xs text-[#524C46] leading-relaxed">
@@ -276,13 +276,13 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
               return (
                 <div
                   key={i}
-                  className="p-3 rounded-xl bg-[#FFFDFB] border border-[#EAE3DA] flex items-start gap-3 hover:shadow-sm transition-all duration-150"
+                  className="p-3 rounded-xl bg-[#FFFDFB] border border-[#E2E5DE] flex items-start gap-3 hover:shadow-sm transition-all duration-150"
                 >
-                  <div className="p-1.5 rounded-lg bg-[#FAF0F3] text-[#7A223B] shrink-0 mt-0.5">
+                  <div className="p-1.5 rounded-lg bg-[#F7EDF0] text-[#8C4A5E] shrink-0 mt-0.5">
                     <Icon className="w-4 h-4" />
                   </div>
                   <div>
-                    <h5 className="text-xs font-semibold text-[#242120]">{act.title}</h5>
+                    <h5 className="text-xs font-semibold text-[#262422]">{act.title}</h5>
                     <p className="text-[11px] text-[#6E665F] mt-0.5 leading-relaxed">
                       {act.desc}
                     </p>
@@ -294,7 +294,7 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
         </div>
 
         <div className="space-y-2 pt-2 border-t border-[#F0EAE2]">
-          <h4 className="text-xs font-bold uppercase tracking-wider text-[#7A223B] flex items-center gap-1.5">
+          <h4 className="text-xs font-bold uppercase tracking-wider text-[#8C4A5E] flex items-center gap-1.5">
             <Quote className="w-3.5 h-3.5" />
             <span>Frasa Sokongan Berbudi</span>
           </h4>

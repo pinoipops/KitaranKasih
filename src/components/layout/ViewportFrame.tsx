@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import { Monitor, Smartphone, Tablet } from 'lucide-react';
 
 interface ViewportFrameProps {
@@ -19,11 +19,11 @@ export const ViewportFrame: React.FC<ViewportFrameProps> = ({ children }) => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F5EFE6] text-[#242120] flex flex-col items-center">
+    <div className="min-h-screen bg-[#EEF1EC] text-[#262422] flex flex-col items-center">
       {/* Top Reviewer Width Bar (visible on md+ screens to easily test 360, 390, 430, tablet) */}
       <div className="w-full bg-[#F5EDE6] border-b border-[#E0D5C7] px-4 py-1.5 hidden md:flex items-center justify-between text-xs text-[#6B645D] z-50 shadow-sm">
         <div className="flex items-center gap-2">
-          <span className="font-serif font-medium text-[#7A223B]">KitaranKasih</span>
+          <span className="font-serif font-medium text-[#8C4A5E]">KitaranKasih</span>
           <span className="text-[#A3998F]">•</span>
           <span>Pratonton Dimensi:</span>
         </div>
@@ -31,7 +31,7 @@ export const ViewportFrame: React.FC<ViewportFrameProps> = ({ children }) => {
           <button
             onClick={() => setMode('mobile-360')}
             className={`px-2 py-1 rounded text-xs flex items-center gap-1 transition-all ${
-              mode === 'mobile-360' ? 'bg-[#7A223B] text-white shadow-xs' : 'text-[#6B645D] hover:bg-[#F2ECE4]'
+              mode === 'mobile-360' ? 'bg-[#8C4A5E] text-white shadow-xs' : 'text-[#6B645D] hover:bg-[#EEF1EC]'
             }`}
           >
             <Smartphone className="w-3 h-3" />
@@ -40,7 +40,7 @@ export const ViewportFrame: React.FC<ViewportFrameProps> = ({ children }) => {
           <button
             onClick={() => setMode('mobile-390')}
             className={`px-2 py-1 rounded text-xs flex items-center gap-1 transition-all ${
-              mode === 'mobile-390' ? 'bg-[#7A223B] text-white shadow-xs' : 'text-[#6B645D] hover:bg-[#F2ECE4]'
+              mode === 'mobile-390' ? 'bg-[#8C4A5E] text-white shadow-xs' : 'text-[#6B645D] hover:bg-[#EEF1EC]'
             }`}
           >
             <Smartphone className="w-3 h-3" />
@@ -49,7 +49,7 @@ export const ViewportFrame: React.FC<ViewportFrameProps> = ({ children }) => {
           <button
             onClick={() => setMode('mobile-430')}
             className={`px-2 py-1 rounded text-xs flex items-center gap-1 transition-all ${
-              mode === 'mobile-430' ? 'bg-[#7A223B] text-white shadow-xs' : 'text-[#6B645D] hover:bg-[#F2ECE4]'
+              mode === 'mobile-430' ? 'bg-[#8C4A5E] text-white shadow-xs' : 'text-[#6B645D] hover:bg-[#EEF1EC]'
             }`}
           >
             <Smartphone className="w-3 h-3" />
@@ -58,7 +58,7 @@ export const ViewportFrame: React.FC<ViewportFrameProps> = ({ children }) => {
           <button
             onClick={() => setMode('tablet')}
             className={`px-2 py-1 rounded text-xs flex items-center gap-1 transition-all ${
-              mode === 'tablet' ? 'bg-[#7A223B] text-white shadow-xs' : 'text-[#6B645D] hover:bg-[#F2ECE4]'
+              mode === 'tablet' ? 'bg-[#8C4A5E] text-white shadow-xs' : 'text-[#6B645D] hover:bg-[#EEF1EC]'
             }`}
           >
             <Tablet className="w-3 h-3" />
@@ -67,7 +67,7 @@ export const ViewportFrame: React.FC<ViewportFrameProps> = ({ children }) => {
           <button
             onClick={() => setMode('fluid')}
             className={`px-2 py-1 rounded text-xs flex items-center gap-1 transition-all ${
-              mode === 'fluid' ? 'bg-[#7A223B] text-white shadow-xs' : 'text-[#6B645D] hover:bg-[#F2ECE4]'
+              mode === 'fluid' ? 'bg-[#8C4A5E] text-white shadow-xs' : 'text-[#6B645D] hover:bg-[#EEF1EC]'
             }`}
           >
             <Monitor className="w-3 h-3" />
@@ -77,7 +77,7 @@ export const ViewportFrame: React.FC<ViewportFrameProps> = ({ children }) => {
       </div>
 
       {/* Main Container */}
-      <div className={`w-full bg-[#FAF8F5] relative transition-all duration-200 overflow-hidden flex flex-col ${widthClasses[mode]}`}>
+      <div className={`w-full bg-[#F8F7F4] relative transition-all duration-200 overflow-hidden flex flex-col ${widthClasses[mode]}`}>
         {children}
       </div>
     </div>

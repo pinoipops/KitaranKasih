@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
@@ -87,14 +87,14 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
   return (
     <div className="space-y-4 pb-24 px-4 pt-3">
-      <div className="tk-card-elevated p-6 bg-gradient-to-br from-[#FFFDFB] to-[#FAF5F0] border-[#EAE1D5] relative overflow-hidden">
+      <div className="tk-card-elevated p-6 bg-gradient-to-br from-[#FFFDFB] to-[#EEF1EC] border-[#EAE1D5] relative overflow-hidden">
         <div className="flex items-start justify-between">
           <div>
             <span className="text-[11px] font-medium uppercase tracking-wider text-[#8A7968]">
               {settings.wifeName ? `Kitaran ${settings.wifeName}` : 'Status Kitaran'}
             </span>
             <div className="flex items-center gap-2 mt-1">
-              <h2 className="text-2xl font-serif font-bold text-[#242120]">
+              <h2 className="text-2xl font-serif font-bold text-[#262422]">
                 {status.currentDayInCycle !== null
                   ? `Hari ke-${status.currentDayInCycle}`
                   : 'Belum Direkod'}
@@ -107,20 +107,20 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
           <button
             onClick={onNavigateToCalendar}
-            className="p-2 rounded-xl bg-white border border-[#E3D9CC] text-[#6E6459] hover:text-[#7A223B] hover:border-[#D9B5C0] transition-colors"
-            title="Lihat Kalender"
+            className="p-2 rounded-xl bg-white border border-[#E3D9CC] text-[#6E6459] hover:text-[#8C4A5E] hover:border-[#D9B5C0] transition-colors"
+            title="Lihat Kalendar"
           >
             <Calendar className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="mt-4 pt-3 border-t border-[#EFE7DC] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="mt-4 pt-3 border-t border-[#E2E5DE] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           {status.daysUntilNextPeriod !== null ? (
             <div className="flex items-center gap-2 text-xs">
-              <Clock className="w-4 h-4 text-[#7A223B]" />
+              <Clock className="w-4 h-4 text-[#8C4A5E]" />
               <span className="text-[#59524C]">
                 Anggaran haid seterusnya:{' '}
-                <strong className="text-[#242120]">
+                <strong className="text-[#262422]">
                   {status.daysUntilNextPeriod > 0
                     ? `${status.daysUntilNextPeriod} hari lagi`
                     : status.daysUntilNextPeriod === 0
@@ -141,7 +141,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
           <button
             onClick={onNavigateToSummary}
-            className="text-xs text-[#7A223B] font-medium hover:underline flex items-center gap-1 self-start sm:self-auto"
+            className="text-xs text-[#8C4A5E] font-medium hover:underline flex items-center gap-1 self-start sm:self-auto"
           >
             <span>Ringkasan kitaran</span>
             <ArrowRight className="w-3 h-3" />
@@ -164,11 +164,11 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
       <div className="tk-card p-4 space-y-3 shadow-sm">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-[#FAF0F3] text-[#7A223B]">
+            <div className="p-1.5 rounded-lg bg-[#F7EDF0] text-[#8C4A5E]">
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-serif text-sm font-semibold text-[#242120]">
+              <h3 className="font-serif text-sm font-semibold text-[#262422]">
                 Kemungkinan Gejala & Tenaga
               </h3>
               <p className="text-[11px] text-[#827A73]">
@@ -184,7 +184,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
             : 'Setiap individu mempunyai ritma dan reaksi badan yang berbeza sepanjang kitaran. Rekod pemerhatian sebenar untuk memahami corak individu.'}
         </p>
 
-        <p className="text-[11px] text-[#7A726A] bg-[#FAF8F5] p-2.5 rounded-xl border border-[#EBE3D8] leading-relaxed">
+        <p className="text-[11px] text-[#7A726A] bg-[#F8F7F4] p-2.5 rounded-xl border border-[#EBE3D8] leading-relaxed">
           Fasa dalam kalendar ini ialah anggaran. Pengalaman setiap individu berbeza; tanyakan bagaimana keadaan hari ini.
         </p>
 
@@ -206,7 +206,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
           <button
             onClick={onOpenQuickLog}
-            className="text-xs font-medium text-[#7A223B] bg-[#FAF0F3] hover:bg-[#F5E1E8] px-2.5 py-1 rounded-lg border border-[#EACCD6] transition-colors"
+            className="text-xs font-medium text-[#8C4A5E] bg-[#F7EDF0] hover:bg-[#F5E1E8] px-2.5 py-1 rounded-lg border border-[#E3C7D0] transition-colors"
           >
             {todayLog ? 'Kemaskini' : '+ Catat Hari Ini'}
           </button>
@@ -219,7 +219,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
             <Lightbulb className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-serif text-sm font-semibold text-[#242120]">
+            <h3 className="font-serif text-sm font-semibold text-[#262422]">
               Tindakan Prihatin Suami Hari Ini
             </h3>
             <p className="text-[11px] text-[#80776F]">
@@ -241,7 +241,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
             </span>
             <button
               onClick={onNavigateToGuide}
-              className="text-[#7A223B] text-[11px] hover:underline"
+              className="text-[#8C4A5E] text-[11px] hover:underline"
             >
               Lihat panduan frasa sokongan →
             </button>
@@ -257,7 +257,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   className={`w-full text-left p-2.5 rounded-xl border transition-all flex items-start gap-2.5 ${
                     isChecked
                       ? 'bg-[#F2F7F4] border-[#CADDCF] text-[#2E4C3E] shadow-sm'
-                      : 'bg-white border-[#EAE3DA] text-[#4A443F] hover:border-[#DDD4C7] hover:shadow-sm'
+                      : 'bg-white border-[#E2E5DE] text-[#4A443F] hover:border-[#DDD4C7] hover:shadow-sm'
                   }`}
                 >
                   <div className="mt-0.5 shrink-0">

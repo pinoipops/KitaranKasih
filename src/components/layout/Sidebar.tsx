@@ -55,12 +55,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
     <aside
       style={{
         gridRow: '1 / -1',
-        width: '220px',
-        background: '#1A0D08',
+        width: '228px',
+        background: '#EEF1EC',
         display: 'flex',
         flexDirection: 'column',
         height: '100vh',
-        borderRight: '1px solid rgba(255,255,255,.06)',
+        borderRight: '1px solid #E2E5DE',
         flexShrink: 0,
       }}
     >
@@ -72,7 +72,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           alignItems: 'center',
           gap: '10px',
           padding: '0 16px',
-          borderBottom: '1px solid rgba(255,255,255,.06)',
+          borderBottom: '1px solid #E2E5DE',
           flexShrink: 0,
         }}
       >
@@ -82,7 +82,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             width: '28px',
             height: '28px',
             borderRadius: '8px',
-            background: '#7A223B',
+            background: '#8C4A5E',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -104,11 +104,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <span
             style={{
-              fontFamily: "'Newsreader', serif",
-              fontSize: '14px',
+              fontFamily: "var(--font-display)",
+              fontSize: '15px',
               fontWeight: 600,
-              color: '#F5EDE8',
-              letterSpacing: '-.1px',
+              color: '#262422',
+              letterSpacing: '-0.02em',
             }}
           >
             KitaranKasih
@@ -116,13 +116,13 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {isSampleData && (
             <span
               style={{
-                fontSize: '9px',
-                fontWeight: 700,
-                padding: '1px 5px',
-                borderRadius: '4px',
-                background: 'rgba(255,200,100,.15)',
-                color: '#F0C070',
-                border: '1px solid rgba(255,200,100,.2)',
+                fontSize: '9.5px',
+                fontWeight: 600,
+                padding: '1px 6px',
+                borderRadius: '6px',
+                background: '#F7EDF0',
+                color: '#8C4A5E',
+                border: '1px solid #E3C7D0',
               }}
             >
               Contoh
@@ -136,10 +136,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
         style={{
           flex: 1,
           overflowY: 'auto',
-          padding: '10px 8px',
+          padding: '12px 10px',
           display: 'flex',
           flexDirection: 'column',
-          gap: '1px',
+          gap: '2px',
         }}
       >
         <NavSection label="UTAMA" items={PRIMARY_NAV} activeTab={activeTab} onSelectTab={onSelectTab} />
@@ -147,7 +147,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <NavSection label="ANALITIK" items={ANALYTICS_NAV} activeTab={activeTab} onSelectTab={onSelectTab} />
 
         {/* Tetapan at bottom of nav */}
-        <div style={{ marginTop: '6px', borderTop: '1px solid rgba(255,255,255,.06)', paddingTop: '8px' }}>
+        <div style={{ marginTop: '6px', borderTop: '1px solid #E2E5DE', paddingTop: '8px' }}>
           <SidebarNavItem
             id="tetapan"
             label="Tetapan & Privasi"
@@ -161,8 +161,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Footer — couple card */}
       <div
         style={{
-          padding: '10px 8px',
-          borderTop: '1px solid rgba(255,255,255,.06)',
+          padding: '10px',
+          borderTop: '1px solid #E2E5DE',
           flexShrink: 0,
         }}
       >
@@ -171,10 +171,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             display: 'flex',
             alignItems: 'center',
             gap: '8px',
-            padding: '8px 10px',
-            borderRadius: '8px',
-            background: 'rgba(255,255,255,.04)',
-            border: '1px solid rgba(255,255,255,0.08)',
+            padding: '9px 10px',
+            borderRadius: '10px',
+            background: '#FFFFFF',
+            border: '1px solid #E2E5DE',
           }}
         >
           <div
@@ -182,7 +182,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               width: '28px',
               height: '28px',
               borderRadius: '50%',
-              background: '#7A223B',
+              background: '#8C4A5E',
               color: 'white',
               fontSize: '11px',
               fontWeight: 700,
@@ -195,10 +195,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {wifeInitial}
           </div>
           <div>
-            <div style={{ fontSize: '12px', fontWeight: 600, color: 'rgba(255,255,255,.75)', lineHeight: 1.3 }}>
+            <div style={{ fontSize: '12px', fontWeight: 600, color: '#262422', lineHeight: 1.3 }}>
               {settings.wifeName} &amp; {settings.husbandName}
             </div>
-            <div style={{ fontSize: '10px', color: '#8C7268' }}>
+            <div style={{ fontSize: '10px', color: '#5C5854' }}>
               {recordedCycleCount} kitaran direkodkan
             </div>
           </div>
@@ -225,10 +225,10 @@ function NavSection({
     <div style={{ marginBottom: '4px' }}>
       <div
         style={{
-          fontSize: '9.5px',
+          fontSize: '10px',
           fontWeight: 700,
-          color: '#8C7268',
-          letterSpacing: '1px',
+          color: '#857F79',
+          letterSpacing: '0.06em',
           textTransform: 'uppercase',
           padding: '8px 10px 4px',
         }}
@@ -271,40 +271,24 @@ function SidebarNavItem({
         gap: '9px',
         width: '100%',
         padding: '8px 10px',
-        borderRadius: '7px',
-        background: isActive ? 'rgba(122,34,59,.30)' : 'transparent',
-        color: isActive ? '#F5EDE8' : 'rgba(255,255,255,.5)',
+        borderRadius: '10px',
+        background: isActive ? '#F7EDF0' : 'transparent',
+        color: isActive ? '#8C4A5E' : '#5C5854',
         fontSize: '12.5px',
         fontWeight: isActive ? 600 : 500,
-        border: 'none',
+        border: isActive ? '1px solid #E3C7D0' : '1px solid transparent',
         cursor: 'pointer',
         textAlign: 'left',
-        position: 'relative',
-        transition: 'all .12s',
+        transition: 'all .15s',
       }}
-      className={`group transition-all duration-150 ${!isActive ? 'hover:!bg-white/[0.07] hover:!text-white/80' : ''}`}
+      className={`group transition-all duration-150 ${!isActive ? 'hover:!bg-[#E5EAE1] hover:!text-[#262422]' : ''}`}
     >
-      {/* Active left border */}
-      {isActive && (
-        <span
-          style={{
-            position: 'absolute',
-            left: 0,
-            top: '50%',
-            transform: 'translateY(-50%)',
-            width: '3px',
-            height: '18px',
-            background: '#E8A0B4',
-            borderRadius: '0 2px 2px 0',
-          }}
-        />
-      )}
       <Icon
         style={{
           width: '15px',
           height: '15px',
           flexShrink: 0,
-          opacity: isActive ? 1 : 0.8,
+          opacity: isActive ? 1 : 0.85,
         }}
       />
       {label}

@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { DailyLog, PeriodEntry, UserSettings } from '../../types/cycle';
 import { getDayClassification } from '../../utils/cycleCalculator';
 import { formatISODate, getTodayISO } from '../../utils/dateUtils';
@@ -65,17 +65,17 @@ export const MiniCalendar: React.FC<MiniCalendarProps> = ({
     };
 
     if (isToday) {
-      return { ...base, background: '#7A223B', color: 'white', fontWeight: 700 };
+      return { ...base, background: '#8C4A5E', color: 'white', fontWeight: 700 };
     }
     if (isRecordedPeriod) {
-      return { ...base, background: '#F5D5DC', color: '#7A223B', fontWeight: 600 };
+      return { ...base, background: '#F5D5DC', color: '#8C4A5E', fontWeight: 600 };
     }
     if (isEstimatedPeriod) {
       return {
         ...base,
         background: '#FEF2F5',
         color: '#9E324E',
-        border: '1.5px dashed #E8CCD6',
+        border: '1.5px dashed #E3C7D0',
       };
     }
     if (estimatedPhase === 'ovulasi_anggaran') {
@@ -97,12 +97,12 @@ export const MiniCalendar: React.FC<MiniCalendarProps> = ({
     <div className="space-y-1">
       {/* Month header */}
       <div className="flex items-center justify-between mb-2.5">
-        <span className="font-serif text-[13px] font-semibold text-[#242120]">
+        <span className="font-serif text-[13px] font-semibold text-[#262422]">
           {MONTHS_MALAY[tm - 1]} {ty}
         </span>
         <button
           onClick={onNavigateToCalendar}
-          className="text-[11px] font-semibold text-[#7A223B] hover:text-[#5C1529] transition-colors bg-transparent border-0 cursor-pointer p-0"
+          className="text-[11px] font-semibold text-[#8C4A5E] hover:text-[#753B4D] transition-colors bg-transparent border-0 cursor-pointer p-0"
         >
           Buka →
         </button>
@@ -141,7 +141,7 @@ export const MiniCalendar: React.FC<MiniCalendarProps> = ({
                     width: '3px',
                     height: '3px',
                     borderRadius: '50%',
-                    background: '#7A223B',
+                    background: '#8C4A5E',
                   }}
                 />
               )}
@@ -154,8 +154,8 @@ export const MiniCalendar: React.FC<MiniCalendarProps> = ({
       <div className="flex gap-2.5 flex-wrap mt-2">
         {[
           { color: '#F5D5DC', label: 'Haid direkod' },
-          { color: '#FEF2F5', label: 'Anggaran', border: '1.5px dashed #E8CCD6' },
-          { color: '#7A223B', label: 'Hari ini', isRound: true },
+          { color: '#FEF2F5', label: 'Anggaran', border: '1.5px dashed #E3C7D0' },
+          { color: '#8C4A5E', label: 'Hari ini', isRound: true },
         ].map(({ color, label, border, isRound }) => (
           <div key={label} className="flex items-center gap-1">
             <div

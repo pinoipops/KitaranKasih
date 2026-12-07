@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+﻿import React, { useRef, useState } from 'react';
 import {
   Check,
   ChevronLeft,
@@ -112,13 +112,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       <div className="flex items-center justify-between">
         <button
           onClick={onBack}
-          className="inline-flex items-center gap-1 text-xs text-[#5C5650] hover:text-[#242120] py-1 px-2 rounded-lg hover:bg-[#F2ECE4] transition-colors"
+          className="inline-flex items-center gap-1 text-xs text-[#5C5650] hover:text-[#262422] py-1 px-2 rounded-lg hover:bg-[#EEF1EC] transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
           <span>Kembali</span>
         </button>
 
-        <h2 className="text-sm font-serif font-bold text-[#242120]">
+        <h2 className="text-sm font-serif font-bold text-[#262422]">
           Tetapan & Privasi
         </h2>
 
@@ -127,8 +127,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
       <form onSubmit={handleSaveSettings} className="space-y-4">
         <div className="tk-card p-4 space-y-3 bg-white">
-          <h3 className="font-serif text-sm font-semibold text-[#242120] flex items-center gap-2">
-            <Heart className="w-4 h-4 text-[#7A223B]" />
+          <h3 className="font-serif text-sm font-semibold text-[#262422] flex items-center gap-2">
+            <Heart className="w-4 h-4 text-[#8C4A5E]" />
             <span>Panggilan Pasangan</span>
           </h3>
 
@@ -139,7 +139,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 type="text"
                 value={wifeName}
                 onChange={(e) => setWifeName(e.target.value)}
-                className="w-full mt-1 px-3 py-2 bg-[#FAF8F5] rounded-xl border border-[#DDD5CB] text-xs text-[#242120] focus:outline-hidden focus:border-[#7A223B]"
+                className="w-full mt-1 px-3 py-2 bg-[#F8F7F4] rounded-xl border border-[#DDD5CB] text-xs text-[#262422] focus:outline-hidden focus:border-[#8C4A5E]"
               />
             </div>
             <div>
@@ -148,7 +148,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 type="text"
                 value={husbandName}
                 onChange={(e) => setHusbandName(e.target.value)}
-                className="w-full mt-1 px-3 py-2 bg-[#FAF8F5] rounded-xl border border-[#DDD5CB] text-xs text-[#242120] focus:outline-hidden focus:border-[#7A223B]"
+                className="w-full mt-1 px-3 py-2 bg-[#F8F7F4] rounded-xl border border-[#DDD5CB] text-xs text-[#262422] focus:outline-hidden focus:border-[#8C4A5E]"
               />
             </div>
           </div>
@@ -156,7 +156,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
         <div className="tk-card p-4 space-y-3 bg-white">
           <div className="flex items-center justify-between">
-            <h3 className="font-serif text-sm font-semibold text-[#242120]">
+            <h3 className="font-serif text-sm font-semibold text-[#262422]">
               Andaian Parameter Kitaran
             </h3>
             <span className="text-[11px] text-[#7A726A]">Boleh diubah</span>
@@ -168,14 +168,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <div className="grid grid-cols-3 gap-2 pt-1">
             <div>
               <label className="block text-[10px] text-[#7A726A]">Panjang Kitaran</label>
-              <div className="mt-1 flex items-center bg-[#FAF8F5] border border-[#DDD5CB] rounded-xl px-2.5 py-1.5">
+              <div className="mt-1 flex items-center bg-[#F8F7F4] border border-[#DDD5CB] rounded-xl px-2.5 py-1.5">
                 <input
                   type="number"
                   min="20"
                   max="50"
                   value={cycleLength}
                   onChange={(e) => setCycleLength(Number(e.target.value))}
-                  className="w-full bg-transparent text-xs text-[#242120] focus:outline-hidden font-medium"
+                  className="w-full bg-transparent text-xs text-[#262422] focus:outline-hidden font-medium"
                 />
                 <span className="text-[10px] text-[#8C847D]">hari</span>
               </div>
@@ -183,14 +183,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
             <div>
               <label className="block text-[10px] text-[#7A726A]">Tempoh Haid</label>
-              <div className="mt-1 flex items-center bg-[#FAF8F5] border border-[#DDD5CB] rounded-xl px-2.5 py-1.5">
+              <div className="mt-1 flex items-center bg-[#F8F7F4] border border-[#DDD5CB] rounded-xl px-2.5 py-1.5">
                 <input
                   type="number"
                   min="2"
                   max="14"
                   value={periodDuration}
                   onChange={(e) => setPeriodDuration(Number(e.target.value))}
-                  className="w-full bg-transparent text-xs text-[#242120] focus:outline-hidden font-medium"
+                  className="w-full bg-transparent text-xs text-[#262422] focus:outline-hidden font-medium"
                 />
                 <span className="text-[10px] text-[#8C847D]">hari</span>
               </div>
@@ -198,14 +198,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
             <div>
               <label className="block text-[10px] text-[#7A726A]">Fasa Luteal</label>
-              <div className="mt-1 flex items-center bg-[#FAF8F5] border border-[#DDD5CB] rounded-xl px-2.5 py-1.5">
+              <div className="mt-1 flex items-center bg-[#F8F7F4] border border-[#DDD5CB] rounded-xl px-2.5 py-1.5">
                 <input
                   type="number"
                   min="10"
                   max="18"
                   value={lutealLength}
                   onChange={(e) => setLutealLength(Number(e.target.value))}
-                  className="w-full bg-transparent text-xs text-[#242120] focus:outline-hidden font-medium"
+                  className="w-full bg-transparent text-xs text-[#262422] focus:outline-hidden font-medium"
                 />
                 <span className="text-[10px] text-[#8C847D]">hari</span>
               </div>
@@ -215,15 +215,15 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
         <div className="tk-card p-4 space-y-3 bg-white">
           <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-[#7A223B]" />
-            <h3 className="font-serif text-sm font-semibold text-[#242120]">
+            <Shield className="w-4 h-4 text-[#8C4A5E]" />
+            <h3 className="font-serif text-sm font-semibold text-[#262422]">
               Kawalan Privasi & Perkongsian
             </h3>
           </div>
 
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FAF8F5] border border-[#EAE3DA]">
+          <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#F8F7F4] border border-[#E2E5DE]">
             <div>
-              <span className="text-xs font-medium text-[#242120] block">
+              <span className="text-xs font-medium text-[#262422] block">
                 Kebenaran Perkongsian Catatan
               </span>
               <span className="text-[10px] text-[#7A726A]">
@@ -234,13 +234,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               type="checkbox"
               checked={partnerConsent}
               onChange={(e) => setPartnerConsent(e.target.checked)}
-              className="rounded text-[#7A223B] focus:ring-[#7A223B] w-4 h-4"
+              className="rounded text-[#8C4A5E] focus:ring-[#8C4A5E] w-4 h-4"
             />
           </div>
 
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FAF8F5] border border-[#EAE3DA]">
+          <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#F8F7F4] border border-[#E2E5DE]">
             <div>
-              <span className="text-xs font-medium text-[#242120] block">
+              <span className="text-xs font-medium text-[#262422] block">
                 Peringatan Lembut Harian (Simulasi)
               </span>
               <span className="text-[10px] text-[#7A726A]">
@@ -251,14 +251,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               type="checkbox"
               checked={remindersEnabled}
               onChange={(e) => setRemindersEnabled(e.target.checked)}
-              className="rounded text-[#7A223B] focus:ring-[#7A223B] w-4 h-4"
+              className="rounded text-[#8C4A5E] focus:ring-[#8C4A5E] w-4 h-4"
             />
           </div>
         </div>
 
         <button
           type="submit"
-          className="w-full py-2.5 px-4 rounded-xl bg-[#7A223B] text-white text-xs font-medium hover:bg-[#631B30] transition-colors flex items-center justify-center gap-1.5 shadow-xs"
+          className="w-full py-2.5 px-4 rounded-xl bg-[#8C4A5E] text-white text-xs font-medium hover:bg-[#753B4D] transition-colors flex items-center justify-center gap-1.5 shadow-xs"
         >
           {savedSuccess ? (
             <>
@@ -278,7 +278,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         <div className="flex items-start gap-2">
           <HardDrive className="w-4 h-4 text-[#80776F] shrink-0 mt-0.5" />
           <div>
-            <h4 className="text-xs font-semibold text-[#242120]">
+            <h4 className="text-xs font-semibold text-[#262422]">
               Penzahiran Storan Tempatan (Web Storage)
             </h4>
             <p className="text-[11px] text-[#696159] leading-relaxed mt-0.5">
@@ -289,7 +289,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       </div>
 
       <div className="tk-card p-4 space-y-3 bg-white">
-        <h3 className="font-serif text-sm font-semibold text-[#242120]">
+        <h3 className="font-serif text-sm font-semibold text-[#262422]">
           Pengurusan Data Peribadi
         </h3>
 
@@ -297,19 +297,19 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <button
             type="button"
             onClick={handleExportJSON}
-            className="p-2.5 rounded-xl border border-[#DDD5CB] text-xs text-[#4A443F] hover:bg-[#FAF8F5] transition-colors flex items-center justify-center gap-1.5"
+            className="p-2.5 rounded-xl border border-[#DDD5CB] text-xs text-[#4A443F] hover:bg-[#F8F7F4] transition-colors flex items-center justify-center gap-1.5"
           >
-            <Download className="w-3.5 h-3.5 text-[#7A223B]" />
+            <Download className="w-3.5 h-3.5 text-[#8C4A5E]" />
             <span>Eksport Data (JSON)</span>
           </button>
 
           <button
             type="button"
             onClick={handleImportClick}
-            className="p-2.5 rounded-xl border border-[#DDD5CB] text-xs text-[#4A443F] hover:bg-[#FAF8F5] transition-colors flex items-center justify-center gap-1.5"
+            className="p-2.5 rounded-xl border border-[#DDD5CB] text-xs text-[#4A443F] hover:bg-[#F8F7F4] transition-colors flex items-center justify-center gap-1.5"
           >
             <Upload className="w-3.5 h-3.5 text-[#4A6B5B]" />
-            <span>Import Fail JSON</span>
+            <span>Muat Naik Fail JSON</span>
           </button>
           <input
             ref={fileInputRef}
@@ -326,7 +326,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         <div className="pt-2 border-t border-[#F0EAE2] space-y-2">
           <div className="flex items-center justify-between">
             <div>
-              <span className="text-xs font-medium text-[#242120] block">
+              <span className="text-xs font-medium text-[#262422] block">
                 Data Contoh Ilustrasi
               </span>
               <span className="text-[10px] text-[#7A726A]">
@@ -337,7 +337,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               <button
                 type="button"
                 onClick={onClearSampleData}
-                className="text-xs px-2.5 py-1 rounded-lg border border-[#E8CCD6] text-[#9E324E] hover:bg-[#FAF0F3] transition-colors"
+                className="text-xs px-2.5 py-1 rounded-lg border border-[#E3C7D0] text-[#9E324E] hover:bg-[#F7EDF0] transition-colors"
               >
                 Padam Contoh
               </button>
@@ -345,7 +345,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               <button
                 type="button"
                 onClick={onLoadSampleData}
-                className="text-xs px-2.5 py-1 rounded-lg bg-[#FAF0F3] text-[#7A223B] border border-[#EACCD6] hover:bg-[#F5E1E8] font-medium transition-colors"
+                className="text-xs px-2.5 py-1 rounded-lg bg-[#F7EDF0] text-[#8C4A5E] border border-[#E3C7D0] hover:bg-[#F5E1E8] font-medium transition-colors"
               >
                 Muat Data Contoh
               </button>
@@ -357,10 +357,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <button
             type="button"
             onClick={handleResetConfirm}
-            className="w-full py-2.5 px-3 rounded-xl border border-[#F0CCD4] text-xs text-[#A8324E] hover:bg-[#FAF0F3] transition-colors flex items-center justify-center gap-1.5 font-medium"
+            className="w-full py-2.5 px-3 rounded-xl border border-[#F0CCD4] text-xs text-[#A8324E] hover:bg-[#F7EDF0] transition-colors flex items-center justify-center gap-1.5 font-medium"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            <span>Padam Semua Data Peranti (Reset Prototaip)</span>
+            <span>Padam Semua Data Peranti (Set Semula Prototaip)</span>
           </button>
         </div>
       </div>
@@ -380,7 +380,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <button
             type="button"
             onClick={() => setIsResetConfirmOpen(false)}
-            className="flex-1 py-2.5 px-4 rounded-xl border border-[#D5C7B8] text-xs text-[#5C5650] hover:bg-[#F2ECE4] transition-colors"
+            className="flex-1 py-2.5 px-4 rounded-xl border border-[#D5C7B8] text-xs text-[#5C5650] hover:bg-[#EEF1EC] transition-colors"
           >
             Batal
           </button>
