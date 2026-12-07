@@ -24,8 +24,7 @@ import { calculateCycleStatus } from './utils/cycleCalculator';
 import { getTodayISO } from './utils/dateUtils';
 import { Header } from './components/layout/Header';
 import { ActiveTab, BottomNav } from './components/layout/BottomNav';
-import { Sidebar } from './components/layout/Sidebar';
-import { TopBar } from './components/layout/TopBar';
+import { DesktopShell } from './components/layout/DesktopShell';
 import { ViewportFrame } from './components/layout/ViewportFrame';
 import { useBreakpoint } from './hooks/useBreakpoint';
 import { OnboardingModal } from './components/screens/OnboardingModal';
@@ -296,36 +295,20 @@ export function App() {
 
   if (isDesktop) {
     return (
-      <div
-        className="h-screen w-screen overflow-hidden bg-[#F8F7F4] text-[#262422]"
-        style={{
-          display: 'grid',
-          gridTemplateColumns: '228px 1fr',
-          gridTemplateRows: '56px 1fr',
-        }}
+      <DesktopShell
+        activeTab={activeTab}
+        onSelectTab={setActiveTab}
+        settings={settings}
+        periods={periods}
+        dailyLogs={dailyLogs}
+        partnerNotes={partnerNotes}
+        status={status}
+        isSampleData={isSampleData}
+        onOpenQuickLog={() => openQuickLogForDate(today)}
+        onOpenSettings={() => setActiveTab('tetapan')}
       >
-        <Sidebar
-          activeTab={activeTab}
-          onSelectTab={setActiveTab}
-          settings={settings}
-          isSampleData={isSampleData}
-          recordedCycleCount={status.recordedCycleCount}
-        />
-
-        <TopBar
-          activeTab={activeTab}
-          settings={settings}
-          isSampleData={isSampleData}
-          onOpenQuickLog={() => openQuickLogForDate(today)}
-          onOpenSettings={() => setActiveTab('tetapan')}
-        />
-
-        <main className="overflow-y-auto bg-[#F8F7F4]">
-          <div className="max-w-4xl mx-auto w-full px-6 py-4">
-            {renderActiveScreen()}
-          </div>
-        </main>
-      </div>
+        {renderActiveScreen()}
+      </DesktopShell>
     );
   }
 
