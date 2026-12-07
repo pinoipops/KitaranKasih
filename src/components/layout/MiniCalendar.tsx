@@ -94,34 +94,26 @@ export const MiniCalendar: React.FC<MiniCalendarProps> = ({
   }
 
   return (
-    <div>
+    <div className="space-y-1">
       {/* Month header */}
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '10px' }}>
-        <span style={{ fontFamily: "'Newsreader', serif", fontSize: '13px', fontWeight: 600, color: '#242120' }}>
+      <div className="flex items-center justify-between mb-2.5">
+        <span className="font-serif text-[13px] font-semibold text-[#242120]">
           {MONTHS_MALAY[tm - 1]} {ty}
         </span>
         <button
           onClick={onNavigateToCalendar}
-          style={{
-            fontSize: '11px',
-            fontWeight: 600,
-            color: '#7A223B',
-            background: 'none',
-            border: 'none',
-            cursor: 'pointer',
-            padding: 0,
-          }}
+          className="text-[11px] font-semibold text-[#7A223B] hover:text-[#5C1529] transition-colors bg-transparent border-0 cursor-pointer p-0"
         >
           Buka →
         </button>
       </div>
 
       {/* Day headers */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', marginBottom: '2px' }}>
+      <div className="grid grid-cols-7 mb-0.5">
         {DAY_HEADERS.map((h) => (
           <div
             key={h}
-            style={{ textAlign: 'center', fontSize: '9.5px', fontWeight: 700, color: '#A39890', paddingBottom: '4px' }}
+            className="text-center text-[9.5px] font-bold text-[#A39890] pb-1"
           >
             {h}
           </div>
@@ -129,12 +121,12 @@ export const MiniCalendar: React.FC<MiniCalendarProps> = ({
       </div>
 
       {/* Calendar grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '1px' }}>
+      <div className="grid grid-cols-7 gap-px">
         {cells.map((day, idx) => (
           <div
             key={idx}
             onClick={() => day && onNavigateToCalendar()}
-            style={{ textAlign: 'center', paddingBottom: '1px' }}
+            className="text-center pb-px"
           >
             <div style={cellStyle(day)}>
               {day ?? ''}
@@ -159,13 +151,13 @@ export const MiniCalendar: React.FC<MiniCalendarProps> = ({
       </div>
 
       {/* Legend */}
-      <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginTop: '8px' }}>
+      <div className="flex gap-2.5 flex-wrap mt-2">
         {[
           { color: '#F5D5DC', label: 'Haid direkod' },
           { color: '#FEF2F5', label: 'Anggaran', border: '1.5px dashed #E8CCD6' },
           { color: '#7A223B', label: 'Hari ini', isRound: true },
         ].map(({ color, label, border, isRound }) => (
-          <div key={label} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+          <div key={label} className="flex items-center gap-1">
             <div
               style={{
                 width: '8px',
@@ -176,7 +168,7 @@ export const MiniCalendar: React.FC<MiniCalendarProps> = ({
                 flexShrink: 0,
               }}
             />
-            <span style={{ fontSize: '9.5px', color: '#8A837E' }}>{label}</span>
+            <span className="text-[9.5px] text-[#8A837E]">{label}</span>
           </div>
         ))}
       </div>
