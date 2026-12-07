@@ -87,7 +87,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
   return (
     <div className="space-y-4 pb-24 px-4 pt-3">
-      <div className="tk-card p-5 bg-gradient-to-br from-[#FFFDFB] to-[#FAF5F0] border-[#EAE1D5] relative overflow-hidden">
+      <div className="tk-card-elevated p-6 bg-gradient-to-br from-[#FFFDFB] to-[#FAF5F0] border-[#EAE1D5] relative overflow-hidden">
         <div className="flex items-start justify-between">
           <div>
             <span className="text-[11px] font-medium uppercase tracking-wider text-[#8A7968]">
@@ -149,7 +149,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         </div>
 
         {status.isEstimateUncertain && status.uncertaintyReason && (
-          <div className="mt-3 p-2.5 rounded-xl bg-[#FBF4EC] border border-[#ECD9C5] text-xs text-[#7A5A38] flex items-start gap-2">
+          <div className="mt-3 p-2.5 rounded-2xl bg-[#FBF4EC] border border-[#ECD9C5] text-xs text-[#7A5A38] flex items-start gap-2">
             <HelpCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#B87A3E]" />
             <div>
               <p className="font-medium text-[#6B4B27]">Makluman Anggaran</p>
@@ -161,7 +161,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         )}
       </div>
 
-      <div className="tk-card p-4 space-y-3">
+      <div className="tk-card p-4 space-y-3 shadow-sm">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="p-1.5 rounded-lg bg-[#FAF0F3] text-[#7A223B]">
@@ -213,7 +213,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         </div>
       </div>
 
-      <div className="tk-card p-4 space-y-3 bg-[#FFFDFB]">
+      <div className="tk-card p-4 space-y-3 bg-[#FFFDFB] shadow-sm">
         <div className="flex items-center gap-2">
           <div className="p-1.5 rounded-lg bg-[#FAF3EE] text-[#965636]">
             <Lightbulb className="w-4 h-4" />
@@ -256,8 +256,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                   onClick={() => toggleAction(item.id)}
                   className={`w-full text-left p-2.5 rounded-xl border transition-all flex items-start gap-2.5 ${
                     isChecked
-                      ? 'bg-[#F2F7F4] border-[#CADDCF] text-[#2E4C3E]'
-                      : 'bg-white border-[#EAE3DA] text-[#4A443F] hover:border-[#DDD4C7]'
+                      ? 'bg-[#F2F7F4] border-[#CADDCF] text-[#2E4C3E] shadow-sm'
+                      : 'bg-white border-[#EAE3DA] text-[#4A443F] hover:border-[#DDD4C7] hover:shadow-sm'
                   }`}
                 >
                   <div className="mt-0.5 shrink-0">
