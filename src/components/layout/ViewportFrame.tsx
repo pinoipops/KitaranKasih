@@ -21,13 +21,13 @@ export const ViewportFrame: React.FC<ViewportFrameProps> = ({ children }) => {
   return (
     <div className="min-h-screen bg-[#F5EFE6] text-[#242120] flex flex-col items-center">
       {/* Top Reviewer Width Bar (visible on md+ screens to easily test 360, 390, 430, tablet) */}
-      <div className="w-full bg-[#EFE7DC] border-b border-[#E0D5C7] px-4 py-1.5 hidden md:flex items-center justify-between text-xs text-[#6B645D] z-50">
+      <div className="w-full bg-[#F5EDE6] border-b border-[#E0D5C7] px-4 py-1.5 hidden md:flex items-center justify-between text-xs text-[#6B645D] z-50 shadow-sm">
         <div className="flex items-center gap-2">
           <span className="font-serif font-medium text-[#7A223B]">KitaranKasih</span>
           <span className="text-[#A3998F]">•</span>
           <span>Pratonton Dimensi:</span>
         </div>
-        <div className="flex items-center gap-1 bg-[#FAF8F5] p-0.5 rounded-lg border border-[#E3D8CB]">
+        <div className="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-[#E3D8CB]">
           <button
             onClick={() => setMode('mobile-360')}
             className={`px-2 py-1 rounded text-xs flex items-center gap-1 transition-all ${
