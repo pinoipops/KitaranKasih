@@ -89,11 +89,8 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
       <div className="tk-card-elevated p-6 bg-gradient-to-br from-[#FFFDFB] to-[#EEF1EC] border-[#EAE1D5] relative overflow-hidden">
         <div className="flex items-start justify-between">
           <div>
-            <span className="text-[11px] font-medium uppercase tracking-wider text-[#8A7968]">
-              {settings.wifeName ? `Kitaran ${settings.wifeName}` : 'Status Kitaran'}
-            </span>
-            <div className="flex items-center gap-2 mt-1">
-              <h2 className="text-2xl font-serif font-bold text-[#262422]">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+              <h2 className="text-3xl font-serif text-[#262422] leading-none">
                 {status.currentDayInCycle !== null
                   ? `Hari ke-${status.currentDayInCycle}`
                   : 'Belum Direkod'}
@@ -102,20 +99,24 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                 <PhaseBadge phase={status.currentPhase} size="md" />
               )}
             </div>
+            <p className="text-sm text-[#6B6259] mt-2">
+              {settings.wifeName ? `Kitaran ${settings.wifeName}` : 'Status Kitaran'}
+            </p>
           </div>
 
           <button
             onClick={onNavigateToCalendar}
-            className="p-2 rounded-xl bg-white border border-[#E3D9CC] text-[#6E6459] hover:text-[#8C4A5E] hover:border-[#D9B5C0] transition-colors"
+            className="w-10 h-10 shrink-0 flex items-center justify-center rounded-xl bg-white border border-[#E3D9CC] text-[#6E6459] hover:text-[#8C4A5E] hover:border-[#D9B5C0] transition-colors"
             title="Lihat Kalendar"
+            aria-label="Lihat Kalendar"
           >
-            <Calendar className="w-4 h-4" />
+            <Calendar className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
 
         <div className="mt-4 pt-3 border-t border-[#E2E5DE] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           {status.daysUntilNextPeriod !== null ? (
-            <div className="flex items-center gap-2 text-xs">
+            <div className="flex items-center gap-2 text-[13px]">
               <Clock className="w-4 h-4 text-[#8C4A5E]" />
               <span className="text-[#59524C]">
                 Anggaran haid seterusnya:{' '}
@@ -127,12 +128,12 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
                     : `Melebihi anggaran ${Math.abs(status.daysUntilNextPeriod)} hari`}
                 </strong>
                 {status.estimatedNextPeriodStart && (
-                  <span className="text-[#877E75]"> ({formatMalayDate(status.estimatedNextPeriodStart)})</span>
+                  <span className="text-[#6B6259]"> ({formatMalayDate(status.estimatedNextPeriodStart)})</span>
                 )}
               </span>
             </div>
           ) : (
-            <div className="flex items-center gap-2 text-xs text-[#8A7968]">
+            <div className="flex items-center gap-2 text-[13px] text-[#6B6259]">
               <AlertCircle className="w-4 h-4 text-[#B58B57]" />
               <span>Belum cukup data untuk anggaran tarikh haid seterusnya.</span>
             </div>
@@ -140,7 +141,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
           <button
             onClick={onNavigateToSummary}
-            className="text-xs text-[#8C4A5E] font-medium hover:underline flex items-center gap-1 self-start sm:self-auto"
+            className="text-[13px] text-[#8C4A5E] font-medium hover:underline flex items-center gap-1 self-start sm:self-auto py-1 whitespace-nowrap"
           >
             <span>Ringkasan kitaran</span>
             <ArrowRight className="w-3 h-3" />
@@ -148,11 +149,11 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         </div>
 
         {status.isEstimateUncertain && status.uncertaintyReason && (
-          <div className="mt-3 p-2.5 rounded-2xl bg-[#FBF4EC] border border-[#ECD9C5] text-xs text-[#7A5A38] flex items-start gap-2">
+          <div className="mt-3 p-3 rounded-xl bg-[#FBF4EC] border border-[#ECD9C5] text-[13px] text-[#7A5A38] flex items-start gap-2">
             <HelpCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#B87A3E]" />
             <div>
               <p className="font-medium text-[#6B4B27]">Makluman Anggaran</p>
-              <p className="text-[11px] leading-tight text-[#7D5B37] mt-0.5">
+              <p className="text-xs leading-snug text-[#7D5B37] mt-0.5">
                 {status.uncertaintyReason}
               </p>
             </div>
@@ -167,29 +168,29 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
               <Sparkles className="w-4 h-4" />
             </div>
             <div>
-              <h3 className="font-serif text-sm font-semibold text-[#262422]">
+              <h3 className="font-serif text-lg leading-tight text-[#262422]">
                 Kemungkinan Gejala & Tenaga
               </h3>
-              <p className="text-[11px] text-[#827A73]">
+              <p className="text-xs text-[#6B6259]">
                 Panduan Am — Pengalaman setiap individu berbeza
               </p>
             </div>
           </div>
         </div>
 
-        <p className="text-xs text-[#524D48] leading-relaxed">
+        <p className="text-[13px] text-[#524D48] leading-relaxed">
           {status.phaseDetails
             ? status.phaseDetails.description
             : 'Setiap individu mempunyai ritma dan reaksi badan yang berbeza sepanjang kitaran. Rekod pemerhatian sebenar untuk memahami corak individu.'}
         </p>
 
-        <p className="text-[11px] text-[#7A726A] bg-[#F8F7F4] p-2.5 rounded-xl border border-[#EBE3D8] leading-relaxed">
+        <p className="text-xs text-[#6B6259] bg-[#F8F7F4] p-3 rounded-xl leading-relaxed">
           Fasa dalam kalendar ini ialah anggaran. Pengalaman setiap individu berbeza; tanyakan bagaimana keadaan hari ini.
         </p>
 
-        <div className="pt-2 border-t border-[#F0EAE2] flex items-center justify-between">
+        <div className="pt-3 border-t border-[#F0EAE2] flex items-center justify-between gap-3">
           {todayLog ? (
-            <div className="flex items-center gap-2 text-xs text-[#3E6B52]">
+            <div className="flex items-center gap-2 text-[13px] text-[#3E6B52]">
               <CheckCircle2 className="w-4 h-4" />
               <span>
                 Catatan hari ini direkodkan: Mood{' '}
@@ -198,14 +199,14 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
               </span>
             </div>
           ) : (
-            <div className="text-xs text-[#80776F] italic">
+            <div className="text-[13px] text-[#6B6259] italic">
               Belum ada catatan pemerhatian untuk hari ini.
             </div>
           )}
 
           <button
             onClick={onOpenQuickLog}
-            className="text-xs font-medium text-[#8C4A5E] bg-[#F7EDF0] hover:bg-[#F5E1E8] px-2.5 py-1 rounded-lg border border-[#E3C7D0] transition-colors"
+            className="text-[13px] font-medium text-[#8C4A5E] bg-[#F7EDF0] hover:bg-[#F5E1E8] px-3 py-2 rounded-lg shrink-0 border border-[#E3C7D0] transition-colors"
           >
             {todayLog ? 'Kemaskini' : '+ Catat Hari Ini'}
           </button>
@@ -218,55 +219,56 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
             <Lightbulb className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-serif text-sm font-semibold text-[#262422]">
+            <h3 className="font-serif text-lg leading-tight text-[#262422]">
               Tindakan Prihatin Suami Hari Ini
             </h3>
-            <p className="text-[11px] text-[#80776F]">
+            <p className="text-xs text-[#6B6259]">
               Berdasarkan fasa anggaran & empati harian
             </p>
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-[#FAF6F2] border border-[#EAE1D5] text-xs text-[#5E5147] leading-relaxed">
+        <div className="p-3.5 rounded-xl bg-[#FAF6F2] text-[13px] text-[#5E5147] leading-relaxed">
           <p className="font-medium text-[#4A3C32]">
             {getPhasePartnerTip(status.phaseDetails)}
           </p>
         </div>
 
         <div className="space-y-2 pt-1">
-          <div className="flex items-center justify-between text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[13px]">
             <span className="font-medium text-[#4A443E]">
               Senarai Semak Prihatin ({completedCount}/{checklistItems.length})
             </span>
             <button
               onClick={onNavigateToGuide}
-              className="text-[#8C4A5E] text-[11px] hover:underline"
+              className="text-[#8C4A5E] text-xs hover:underline py-1"
             >
               Lihat panduan frasa sokongan →
             </button>
           </div>
 
-          <div className="space-y-1.5">
+          <div className="divide-y divide-[#EEF1EC]">
             {checklistItems.map((item) => {
               const isChecked = !!completedActions[item.id];
               return (
                 <button
                   key={item.id}
                   onClick={() => toggleAction(item.id)}
-                  className={`w-full text-left p-2.5 rounded-xl border transition-all flex items-start gap-2.5 ${
+                  aria-pressed={isChecked}
+                  className={`w-full text-left px-1 py-3 rounded-lg transition-colors flex items-start gap-3 ${
                     isChecked
-                      ? 'bg-[#F2F7F4] border-[#CADDCF] text-[#2E4C3E] shadow-sm'
-                      : 'bg-white border-[#E2E5DE] text-[#4A443F] hover:border-[#DDD4C7] hover:shadow-sm'
+                      ? 'text-[#2E4C3E]'
+                      : 'text-[#4A443F] hover:bg-[#F8F7F4]'
                   }`}
                 >
                   <div className="mt-0.5 shrink-0">
                     {isChecked ? (
-                      <CheckCircle2 className="w-4 h-4 text-[#3E6B52]" />
+                      <CheckCircle2 className="w-[18px] h-[18px] text-[#3E6B52]" aria-hidden="true" />
                     ) : (
-                      <Circle className="w-4 h-4 text-[#B5ADA4]" />
+                      <Circle className="w-[18px] h-[18px] text-[#9A9189]" aria-hidden="true" />
                     )}
                   </div>
-                  <span className={`text-xs ${isChecked ? 'line-through opacity-80' : ''}`}>
+                  <span className={`text-[13px] leading-snug ${isChecked ? 'line-through opacity-75' : ''}`}>
                     {item.text}
                   </span>
                 </button>

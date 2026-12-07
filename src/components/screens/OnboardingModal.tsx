@@ -1,10 +1,10 @@
 import { ActiveTab } from '../layout/BottomNav';
 import React, { useState } from 'react';
 import {
-  Calendar,
+  CalendarHeart,
   Heart,
-  TrendingUp,
-  BookOpen,
+  HeartPulse,
+  HandHeart,
   ArrowRight,
   ShieldCheck,
   Check,
@@ -73,23 +73,23 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#EEF1EC]/50 sm:bg-[#EEF1EC] overflow-hidden">
       {/* STEP 0: Welcome landing. Phone: single column, no scroll. Desktop: photo | content. */}
       {step === 0 && (
-        <div className="font-ui w-full max-w-md h-[100dvh] sm:h-auto sm:max-h-[92vh] lg:max-w-5xl lg:max-h-none sm:rounded-3xl sm:border sm:border-[#E2E5DE] sm:shadow-[0_16px_48px_-16px_rgba(38,36,34,0.14)] overflow-hidden bg-[#F8F7F4] flex flex-col justify-between px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] gap-4 sm:p-8 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_auto] lg:content-center lg:items-center lg:gap-x-12 lg:gap-y-7 lg:p-10">
+        <div className="font-ui w-full max-w-md h-[100dvh] sm:h-auto sm:max-h-[92vh] lg:max-w-5xl lg:max-h-none sm:rounded-3xl sm:border sm:border-[#E2E5DE] sm:shadow-[0_16px_48px_-16px_rgba(38,36,34,0.14)] overflow-hidden bg-[#F8F7F4] flex flex-col justify-between px-5 pt-0 pb-[max(1.25rem,env(safe-area-inset-bottom))] gap-4 sm:p-8 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] lg:grid-rows-[auto_auto_auto] lg:content-center lg:items-center lg:gap-x-12 lg:gap-y-7 lg:p-10">
           {/* Wordmark */}
           <header
-            className="tk-rise text-center lg:text-left shrink-0 lg:col-start-2 lg:row-start-1"
+            className="tk-rise order-2 lg:order-none text-center lg:text-left shrink-0 lg:col-start-1 lg:row-start-1"
             style={{ '--i': 0 } as React.CSSProperties}
           >
             <h1 className="font-brand text-[44px] sm:text-5xl lg:text-7xl leading-[1.05] text-[#8C4A5E] text-balance">
               KitaranKasih
             </h1>
-            <p className="text-sm sm:text-base lg:text-lg text-[#4A4440] mt-2 font-medium text-balance">
+            <p className="font-[family-name:var(--font-heading)] italic text-[17px] sm:text-xl lg:text-2xl text-[#4A4440] mt-1.5 text-balance">
               Saling memahami. Lebih dekat setiap hari.
             </p>
           </header>
 
           {/* Couple welcome photo */}
           <div
-            className="tk-rise w-full flex-1 min-h-[130px] max-h-[min(44dvh,380px)] sm:max-h-[300px] lg:max-h-none lg:h-[540px] lg:flex-none lg:col-start-1 lg:row-start-1 lg:row-span-3 relative rounded-2xl lg:rounded-3xl overflow-hidden bg-[#EEF1EC]"
+            className="tk-rise order-1 lg:order-none -mx-5 sm:mx-0 w-auto sm:w-full flex-1 min-h-[150px] max-h-[min(46dvh,400px)] sm:max-h-[300px] lg:max-h-none lg:h-[540px] lg:flex-none lg:col-start-2 lg:row-start-1 lg:row-span-3 relative rounded-b-[2rem] sm:rounded-2xl lg:rounded-3xl overflow-hidden bg-[#EEF1EC]"
             style={{ '--i': 1 } as React.CSSProperties}
           >
             <img
@@ -97,31 +97,31 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               alt="Pasangan suami isteri saling menyokong"
               width={800}
               height={600}
-              className="w-full h-full object-cover object-[center_18%]"
+              className="w-full h-full object-cover object-[center_30%]"
             />
-            <div className="absolute inset-0 ring-1 ring-inset ring-black/10 rounded-2xl lg:rounded-3xl pointer-events-none" />
+            <div className="absolute inset-0 ring-1 ring-inset ring-black/10 rounded-b-[2rem] sm:rounded-2xl lg:rounded-3xl pointer-events-none" />
           </div>
 
           {/* Three highlights: one icon style, one hierarchy */}
           <ul
-            className="tk-rise shrink-0 divide-y divide-[#E2E5DE] border-y border-[#E2E5DE] lg:col-start-2 lg:row-start-2"
+            className="tk-rise order-3 lg:order-none shrink-0 divide-y divide-[#E2E5DE] border-y border-[#E2E5DE] lg:col-start-1 lg:row-start-2"
             style={{ '--i': 2 } as React.CSSProperties}
           >
             {[
               {
-                icon: Calendar,
+                icon: CalendarHeart,
                 title: 'Kalendar Kitaran',
                 tab: 'kalender' as ActiveTab,
                 text: 'Lihat bagaimana fasa semasa dan jangkaan tarikh haid seterusnya.',
               },
               {
-                icon: TrendingUp,
+                icon: HeartPulse,
                 title: 'Jurnal Mood & Emosi',
                 tab: 'catat' as ActiveTab,
                 text: 'Pantau perubahan emosi, tenaga dan keadaan fizikal setiap hari.',
               },
               {
-                icon: BookOpen,
+                icon: HandHeart,
                 title: 'KitaranKasih Sang Suami',
                 tab: 'panduan' as ActiveTab,
                 text: 'Tips terbaik menyokong sang isteri mengikut fasanya.',
@@ -158,7 +158,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
           {/* Primary action */}
           <div
-            className="tk-rise shrink-0 lg:col-start-2 lg:row-start-3"
+            className="tk-rise order-4 lg:order-none shrink-0 lg:col-start-1 lg:row-start-3"
             style={{ '--i': 3 } as React.CSSProperties}
           >
             <button
