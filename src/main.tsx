@@ -1,5 +1,9 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import '@fontsource-variable/dm-sans'
+import '@fontsource/dm-serif-display'
+import '@fontsource/lobster-two/400.css'
+import '@fontsource/lobster-two/700.css'
 import './index.css'
 import App from './App.tsx'
 
