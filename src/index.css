@@ -2,25 +2,29 @@
 
 @layer base {
   :root {
-    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --font-serif: 'Newsreader', Georgia, Cambria, serif;
+    --font-sans: 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Fraunces', Georgia, Cambria, serif;
 
-    --bg-app: #FAF8F5;
+    /* 60% Dominant: Soft Warm Alabaster & Pure White */
+    --bg-app: #F8F7F4;
     --bg-card: #FFFFFF;
-    --bg-surface: #F5EFE6;
-    --bg-elevated: #FFFDFB;
+    --bg-elevated: #FCFBF9;
 
-    --text-primary: #242120;
-    --text-secondary: #585350;
-    --text-muted: #8A837E;
-    
-    --border-subtle: #EAE3DA;
-    --border-medium: #DDD4C8;
+    /* 30% Secondary: Soft Sage-Mist & Oat */
+    --bg-surface: #EEF1EC;
+    --bg-surface-warm: #F2EFE9;
+    --border-subtle: #E2E5DE;
+    --border-medium: #D3D8CE;
 
-    --plum-primary: #7A223B;
-    --plum-dark: #5C1529;
-    --plum-light: #FAF0F3;
-    --plum-border: #E8CCD6;
+    --text-primary: #262422;
+    --text-secondary: #5C5854;
+    --text-muted: #857F79;
+
+    /* 10% Accent: Soft Dusty Rose-Plum */
+    --plum-primary: #8C4A5E;
+    --plum-dark: #753B4D;
+    --plum-light: #F7EDF0;
+    --plum-border: #E3C7D0;
   }
 
   body {
@@ -34,8 +38,9 @@
     overflow-x: hidden;
   }
 
-  h1, h2, h3, .font-serif {
-    font-family: var(--font-serif);
+  h1, h2, h3, .font-serif, .font-display {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
   }
 }
 
@@ -46,29 +51,29 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #FAF8F5;
+  background: #F8F7F4;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #DDD4C8;
+  background: #D3D8CE;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #B8ADA0;
+  background: #B8BFB3;
 }
 
 /* Custom text selection */
 ::selection {
-  background: #F5D5DC;
-  color: #242120;
+  background: #F7EDF0;
+  color: #8C4A5E;
 }
 
 /* Global focus ring */
 *:focus-visible {
-  outline: 2px solid #7A223B;
+  outline: 2px solid #8C4A5E;
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 /* Card hover & micro-interactions */
@@ -76,24 +81,28 @@
   background-color: #FFFFFF;
   border: 1px solid var(--border-subtle);
   border-radius: 1rem;
-  box-shadow: 0 2px 12px -2px rgba(122, 34, 59, 0.07), 0 1px 3px -1px rgba(45, 40, 36, 0.05);
-  transition: all 0.2s ease;
+  box-shadow: 0 2px 10px -3px rgba(38, 36, 34, 0.05);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .tk-card-elevated {
   background-color: #FFFFFF;
   border: 1px solid var(--border-subtle);
   border-radius: 1rem;
-  box-shadow: 0 4px 20px -4px rgba(122, 34, 59, 0.10), 0 2px 6px -2px rgba(45, 40, 36, 0.06);
-  transition: all 0.2s ease;
+  box-shadow: 0 6px 20px -6px rgba(38, 36, 34, 0.08);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .tk-card-interactive:hover {
   border-color: var(--border-medium);
-  box-shadow: 0 4px 14px -3px rgba(45, 40, 36, 0.07);
+  box-shadow: 0 4px 14px -4px rgba(38, 36, 34, 0.08);
 }
 
 /* Safe area for mobile navigation */
 .safe-pb-nav {
   padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.safe-area-pb {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }

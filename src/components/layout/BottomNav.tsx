@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+﻿import React, { useEffect, useState } from 'react';
 import {
   BarChart3,
   Calendar,
@@ -33,6 +33,15 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onSelectTab,
 }) => {
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isMoreMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsMoreMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isMoreMenuOpen]);
 
   // Five approved primary tabs matching mockup
   const primaryTabs: Array<{
@@ -108,15 +117,15 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             onClick={() => setIsMoreMenuOpen(false)}
             aria-hidden="true"
           />
-          <div className="relative w-full max-w-md bg-[#FAF8F5] rounded-t-2xl border-t border-x border-[#EAE3DA] shadow-[0_-4px_24px_-4px_rgba(45,40,36,0.12)] p-5 mb-[58px] z-10 animate-in slide-in-from-bottom-5">
-            <div className="flex items-center justify-between border-b border-[#EFE7DC] pb-3 mb-3">
+          <div className="relative w-full max-w-md bg-[#F8F7F4] rounded-t-2xl border-t border-x border-[#E2E5DE] shadow-[0_-4px_24px_-4px_rgba(45,40,36,0.12)] p-5 mb-[58px] z-10 animate-in slide-in-from-bottom-5">
+            <div className="flex items-center justify-between border-b border-[#E2E5DE] pb-3 mb-3">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-[#7A223B]" />
-                <h3 className="text-sm font-serif font-bold text-[#242120]">Menu Lain & Tetapan</h3>
+                <span className="w-2 h-2 rounded-full bg-[#8C4A5E]" />
+                <h3 className="text-sm font-serif font-bold text-[#262422]">Menu Lain & Tetapan</h3>
               </div>
               <button
                 onClick={() => setIsMoreMenuOpen(false)}
-                className="p-1 rounded-full text-[#8C847D] hover:bg-[#F2ECE4] transition-colors"
+                className="p-1 rounded-full text-[#8C847D] hover:bg-[#EEF1EC] transition-colors"
                 aria-label="Tutup menu"
               >
                 <X className="w-4 h-4" />
@@ -133,14 +142,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     onClick={() => handleSelectMoreItem(item.id)}
                     className={`w-full p-3 rounded-2xl border text-left flex items-center justify-between transition-all shadow-sm ${
                       isItemActive
-                        ? 'bg-[#FAF0F3] border-[#E8CCD6] text-[#7A223B]'
-                        : 'bg-white border-[#EAE3DA] text-[#423D38] hover:bg-[#FDFBF7]'
+                        ? 'bg-[#F7EDF0] border-[#E3C7D0] text-[#8C4A5E]'
+                        : 'bg-white border-[#E2E5DE] text-[#423D38] hover:bg-[#FDFBF7]'
                     }`}
                   >
                     <div className="flex items-center gap-3">
                       <div
                         className={`p-2 rounded-xl ${
-                          isItemActive ? 'bg-[#7A223B] text-white' : 'bg-[#FAF5F0] text-[#7A223B]'
+                          isItemActive ? 'bg-[#8C4A5E] text-white' : 'bg-[#EEF1EC] text-[#8C4A5E]'
                         }`}
                       >
                         <Icon className="w-4 h-4" />
@@ -151,7 +160,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                       </div>
                     </div>
                     {isItemActive && (
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#7A223B] text-white font-medium">
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#8C4A5E] text-white font-medium">
                         Aktif
                       </span>
                     )}
@@ -166,7 +175,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       {/* Main Persistent Bottom Navigation (5 tabs) */}
       <nav
         aria-label="Navigasi Utama"
-        className="fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#ECE4DB] safe-area-pb shadow-[0_-2px_12px_-2px_rgba(45,40,36,0.08)]"
+        className="fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E2E5DE] safe-area-pb shadow-[0_-2px_12px_-2px_rgba(45,40,36,0.08)]"
       >
         <div className="max-w-md mx-auto flex items-center justify-around px-2 py-1.5 sm:py-2">
           {primaryTabs.map((tab) => {
@@ -181,13 +190,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 key={tab.id}
                 onClick={() => handleTabClick(tab.id)}
                 className={`flex flex-col items-center justify-center flex-1 py-1 px-1 transition-all rounded-lg group ${
-                  isTabActive ? 'text-[#7A223B]' : 'text-[#857E77] hover:text-[#423D38]'
+                  isTabActive ? 'text-[#8C4A5E]' : 'text-[#857E77] hover:text-[#423D38]'
                 }`}
                 aria-expanded={tab.id === 'lagi' ? isMoreMenuOpen : undefined}
               >
                 <div
                   className={`p-1 rounded-full transition-transform ${
-                    isTabActive ? 'bg-[#FAF0F3] scale-110' : 'group-hover:scale-105'
+                    isTabActive ? 'bg-[#F7EDF0] scale-110' : 'group-hover:scale-105'
                   }`}
                 >
                   <Icon
@@ -198,7 +207,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                 </div>
                 <span
                   className={`text-[10px] sm:text-[11px] mt-0.5 tracking-tight font-medium ${
-                    isTabActive ? 'font-semibold text-[#7A223B]' : ''
+                    isTabActive ? 'font-semibold text-[#8C4A5E]' : ''
                   }`}
                 >
                   {tab.label}

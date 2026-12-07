@@ -39,13 +39,12 @@ export const TopBar: React.FC<TopBarProps> = ({
       style={{
         gridColumn: '2 / -1',
         height: '56px',
-        background: '#FAF8F5',
+        background: '#F8F7F4',
         display: 'flex',
         alignItems: 'center',
         padding: '0 24px',
         gap: '16px',
-        borderBottom: '1px solid #EAE3DA',
-        boxShadow: '0 1px 3px rgba(45,40,36,0.06)',
+        borderBottom: '1px solid #E2E5DE',
         flexShrink: 0,
       }}
     >
@@ -73,11 +72,11 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
         <div
           style={{
-            fontFamily: "'Newsreader', serif",
-            fontSize: '17px',
+            fontFamily: "var(--font-display)",
+            fontSize: '18px',
             fontWeight: 600,
-            color: '#242120',
-            letterSpacing: '-.2px',
+            color: '#262422',
+            letterSpacing: '-0.02em',
             lineHeight: 1.2,
           }}
         >
@@ -94,9 +93,9 @@ export const TopBar: React.FC<TopBarProps> = ({
             width: '34px',
             height: '34px',
             borderRadius: '8px',
-            background: 'transparent',
-            border: '1px solid #EAE3DA',
-            color: '#7A726A',
+            background: '#FFFFFF',
+            border: '1px solid #E2E5DE',
+            color: '#5C5854',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -104,12 +103,12 @@ export const TopBar: React.FC<TopBarProps> = ({
             transition: 'all .12s',
           }}
           onMouseEnter={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.background = '#F2ECE4';
-            (e.currentTarget as HTMLButtonElement).style.color = '#242120';
+            (e.currentTarget as HTMLButtonElement).style.background = '#EEF1EC';
+            (e.currentTarget as HTMLButtonElement).style.color = '#262422';
           }}
           onMouseLeave={(e) => {
-            (e.currentTarget as HTMLButtonElement).style.background = 'transparent';
-            (e.currentTarget as HTMLButtonElement).style.color = '#7A726A';
+            (e.currentTarget as HTMLButtonElement).style.background = '#FFFFFF';
+            (e.currentTarget as HTMLButtonElement).style.color = '#5C5854';
           }}
         >
           <Settings style={{ width: '15px', height: '15px' }} />
@@ -123,17 +122,16 @@ export const TopBar: React.FC<TopBarProps> = ({
             gap: '6px',
             padding: '7px 14px',
             borderRadius: '8px',
-            background: '#7A223B',
+            background: '#8C4A5E',
             color: 'white',
             fontSize: '12.5px',
             fontWeight: 600,
             border: 'none',
             cursor: 'pointer',
             transition: 'background .12s',
-            boxShadow: '0 1px 3px rgba(122,34,59,0.15)',
           }}
-          onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = '#5E182C'; }}
-          onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = '#7A223B'; }}
+          onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = '#753B4D'; }}
+          onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = '#8C4A5E'; }}
         >
           <Plus style={{ width: '14px', height: '14px' }} />
           Catat Hari Ini

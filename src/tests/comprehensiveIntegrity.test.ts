@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import {
   calculateCycleHistory,
   calculateCycleStatus,
-  getDayClassification,
 } from '../utils/cycleCalculator';
 import {
   addDays,
@@ -10,7 +9,6 @@ import {
   formatMalayDate,
   formatShortMalayDate,
   getDaysInMonth,
-  isLeapYear,
   isValidISODate,
 } from '../utils/dateUtils';
 import { DEFAULT_SETTINGS } from '../utils/storage';

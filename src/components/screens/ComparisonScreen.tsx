@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import {
   GitCompare,
   History,
@@ -78,7 +78,7 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
   });
 
   const recurringAcrossCycles = Object.entries(crossCycleSymptomCount)
-    .filter(([_, count]) => count >= 2)
+    .filter(([, count]) => count >= 2)
     .map(([sym]) => sym);
 
   const symptomMalayLabels: Record<string, string> = {
@@ -93,14 +93,14 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
   return (
     <div className="space-y-4 pb-24 px-4 pt-3">
       {/* Header */}
-      <div className="tk-card-elevated p-5 bg-gradient-to-br from-[#FFFDFB] to-[#FAF5F0] border-[#EAE2D6]">
-        <div className="flex items-center gap-2 text-[#7A223B] mb-1">
+      <div className="tk-card-elevated p-5 bg-gradient-to-br from-[#FFFDFB] to-[#EEF1EC] border-[#EAE2D6]">
+        <div className="flex items-center gap-2 text-[#8C4A5E] mb-1">
           <GitCompare className="w-5 h-5" />
           <span className="text-xs font-semibold uppercase tracking-wider">
             Perbandingan Kitaran
           </span>
         </div>
-        <h2 className="text-xl font-serif font-bold text-[#242120]">
+        <h2 className="text-xl font-serif font-bold text-[#262422]">
           Pola Berulang Merentasi Kitaran
         </h2>
         <p className="text-xs text-[#6B645D] mt-1 leading-relaxed">
@@ -111,8 +111,8 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
       {/* Cross-Cycle Pattern Identification */}
       <div className="tk-card p-4 space-y-3 bg-white">
         <div className="flex items-center justify-between">
-          <h3 className="font-serif text-sm font-semibold text-[#242120] flex items-center gap-1.5">
-            <TrendingUp className="w-4 h-4 text-[#7A223B]" />
+          <h3 className="font-serif text-sm font-semibold text-[#262422] flex items-center gap-1.5">
+            <TrendingUp className="w-4 h-4 text-[#8C4A5E]" />
             <span>Pemerhatian Konsisten</span>
           </h3>
           <span className="text-[11px] text-[#7A726A]">
@@ -130,7 +130,7 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
                 {recurringAcrossCycles.map((sym) => (
                   <span
                     key={sym}
-                    className="px-2.5 py-1 rounded-full text-xs bg-[#FAF0F3] text-[#7A223B] border border-[#EACCD6] font-medium shadow-sm"
+                    className="px-2.5 py-1 rounded-full text-xs bg-[#F7EDF0] text-[#8C4A5E] border border-[#E3C7D0] font-medium shadow-sm"
                   >
                     ✦ {symptomMalayLabels[sym] || sym}
                   </span>
@@ -141,12 +141,12 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
               </div>
             </div>
           ) : (
-            <p className="text-xs text-[#6B645D] italic p-3 bg-[#FAF8F5] rounded-xl border border-[#EDE5DA]">
+            <p className="text-xs text-[#6B645D] italic p-3 bg-[#F8F7F4] rounded-xl border border-[#EDE5DA]">
               Belum ada gejala fizikal yang direkodkan secara konsisten merentasi 2 kitaran.
             </p>
           )
         ) : (
-          <div className="p-3.5 rounded-xl bg-[#FAF5F0] border border-[#ECD9C5] text-xs text-[#7A5A38] space-y-1.5">
+          <div className="p-3.5 rounded-xl bg-[#EEF1EC] border border-[#ECD9C5] text-xs text-[#7A5A38] space-y-1.5">
             <div className="flex items-start gap-2">
               <Info className="w-4 h-4 text-[#B87A3E] shrink-0 mt-0.5" />
               <p>
@@ -154,7 +154,7 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
               </p>
             </div>
             <p className="text-[11px] text-[#8C6B4B]">
-              Teruskan merekod tarikh mula haid dan gejala harian di skrin Kalender untuk membuka perbandingan penuh.
+              Teruskan merekod tarikh mula haid dan gejala harian di skrin Kalendar untuk membuka perbandingan penuh.
             </p>
           </div>
         )}
@@ -162,7 +162,7 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
 
       {/* Cycle-by-Cycle Breakdown Comparison Cards */}
       <div className="tk-card p-4 space-y-3 bg-white">
-        <h3 className="font-serif text-sm font-semibold text-[#242120]">
+        <h3 className="font-serif text-sm font-semibold text-[#262422]">
           Perincian Setiap Kitaran
         </h3>
 
@@ -171,17 +171,17 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
             {cyclesWithData.map((c) => (
               <div
                 key={c.cycleNumber}
-                className="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#EAE2D6] space-y-2 text-xs hover:shadow-sm transition-all"
+                className="p-3.5 rounded-xl bg-[#F8F7F4] border border-[#EAE2D6] space-y-2 text-xs hover:shadow-sm transition-all"
               >
                 <div className="flex items-center justify-between border-b border-[#EBE3D8] pb-2">
                   <div>
-                    <span className="font-bold text-[#242120]">Kitaran #{c.cycleNumber}</span>
+                    <span className="font-bold text-[#262422]">Kitaran #{c.cycleNumber}</span>
                     <span className="text-[11px] text-[#7A726A] block">
                       {formatShortMalayDate(c.startDate)} – {formatShortMalayDate(c.endDate)}
                     </span>
                   </div>
                   <div className="text-right">
-                    <span className="text-[#7A223B] font-bold text-sm block">
+                    <span className="text-[#8C4A5E] font-bold text-sm block">
                       {c.cycleLength} hari
                     </span>
                     <span className="text-[10px] text-[#7A726A]">
@@ -193,20 +193,20 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
                 <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
                   <div>
                     <span className="text-[#7A726A] block">Hari Pemerhatian Direkod:</span>
-                    <span className="font-medium text-[#242120]">
+                    <span className="font-medium text-[#262422]">
                       {c.logsCount > 0 ? `${c.logsCount} hari` : 'Tiada catatan gejala'}
                     </span>
                   </div>
                   <div>
                     <span className="text-[#7A726A] block">Purata Tenaga:</span>
-                    <span className="font-medium text-[#242120]">
+                    <span className="font-medium text-[#262422]">
                       {c.avgEnergy !== null ? `${c.avgEnergy} / 5` : '-'}
                     </span>
                   </div>
                 </div>
 
                 {Object.keys(c.recurringSymptoms).length > 0 && (
-                  <div className="pt-1.5 border-t border-[#EAE3DA]">
+                  <div className="pt-1.5 border-t border-[#E2E5DE]">
                     <span className="text-[10px] text-[#7A726A] block mb-1">
                       Gejala yang dicatatkan:
                     </span>
@@ -231,9 +231,9 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
             <p className="font-medium text-[#59524C]">Belum ada kitaran lengkap untuk diperbandingkan</p>
             <button
               onClick={onNavigateToCalendar}
-              className="text-[#7A223B] text-xs font-medium hover:underline pt-1"
+              className="text-[#8C4A5E] text-xs font-medium hover:underline pt-1"
             >
-              Masukkan rekod haid di Kalender →
+              Masukkan rekod haid di Kalendar →
             </button>
           </div>
         )}

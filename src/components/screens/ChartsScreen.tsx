@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+﻿import React, { useId, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -9,6 +9,7 @@ import { DailyLog, PeriodEntry, UserSettings } from '../../types/cycle';
 import { addDays, diffDays, formatShortMalayDate, getTodayISO } from '../../utils/dateUtils';
 import { sortPeriodEntries } from '../../utils/cycleCalculator';
 import { DisclaimerBox } from '../common/DisclaimerBox';
+import { symptomChartValue } from '../../utils/symptomSeverity';
 
 interface ChartsScreenProps {
   dailyLogs: DailyLog[];
@@ -65,7 +66,7 @@ export function getChartPhaseBands(period: PeriodEntry | null | undefined): Char
       {
         title: 'Sebelum haid',
         rangeLabel: 'D-7 hingga D-1',
-        bgClass: 'bg-[#FAF5F0]',
+        bgClass: 'bg-[#EEF1EC]',
         borderClass: 'border-[#ECDCCB]',
         titleColorClass: 'text-[#8C5D39]',
         rangeColorClass: 'text-[#A37E60]',
@@ -74,7 +75,7 @@ export function getChartPhaseBands(period: PeriodEntry | null | undefined): Char
         title: 'Haid (Pendarahan)',
         rangeLabel: `D1 hingga D${recordedDuration}`,
         bgClass: 'bg-[#FCF3F5]',
-        borderClass: 'border-[#E8CCD6]',
+        borderClass: 'border-[#E3C7D0]',
         titleColorClass: 'text-[#9E324E]',
         rangeColorClass: 'text-[#9E324E]',
       },
@@ -94,7 +95,7 @@ export function getChartPhaseBands(period: PeriodEntry | null | undefined): Char
     {
       title: 'Sebelum D1',
       rangeLabel: 'D-7 hingga D-1',
-      bgClass: 'bg-[#FAF5F0]',
+      bgClass: 'bg-[#EEF1EC]',
       borderClass: 'border-[#ECDCCB]',
       titleColorClass: 'text-[#8C5D39]',
       rangeColorClass: 'text-[#A37E60]',
@@ -103,7 +104,7 @@ export function getChartPhaseBands(period: PeriodEntry | null | undefined): Char
       title: 'Mula Haid (D1)',
       rangeLabel: 'Hari permulaan',
       bgClass: 'bg-[#FCF3F5]',
-      borderClass: 'border-[#E8CCD6]',
+      borderClass: 'border-[#E3C7D0]',
       titleColorClass: 'text-[#9E324E]',
       rangeColorClass: 'text-[#9E324E]',
     },
@@ -188,7 +189,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
 
       if (log) {
         if (activeCategory === 'simptom') {
-          val = log.symptomSeverity ?? (log.physicalSymptoms.length > 0 && !log.physicalSymptoms.includes('tiada') ? 3 : 0);
+          val = symptomChartValue(log);
           displayLabel = `Gejala: ${val}/5`;
         } else if (activeCategory === 'mood') {
           val = log.mood ? moodNumericMap[log.mood] || 3 : null;
@@ -239,7 +240,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
 
       if (log) {
         if (activeCategory === 'simptom') {
-          val = log.symptomSeverity ?? 0;
+          val = symptomChartValue(log);
           displayLabel = `Gejala: ${val}/5`;
         } else if (activeCategory === 'mood') {
           val = log.mood ? moodNumericMap[log.mood] || 3 : null;
@@ -341,7 +342,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
           </div>
           <button
             onClick={onClearSampleData}
-            className="text-[11px] px-2.5 py-1 bg-white text-[#7A223B] border border-[#E3C4CD] rounded-lg font-medium hover:bg-[#FAF0F3] transition-colors"
+            className="text-[11px] px-2.5 py-1 bg-white text-[#8C4A5E] border border-[#E3C4CD] rounded-lg font-medium hover:bg-[#F7EDF0] transition-colors"
           >
             Padam Contoh
           </button>
@@ -352,7 +353,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
       <div className="tk-card-elevated p-4 bg-white space-y-3">
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-xl font-serif font-bold text-[#242120]">
+            <h2 className="text-xl font-serif font-bold text-[#262422]">
               Graf Kitaran
             </h2>
             <p className="text-[11px] text-[#7A726A] mt-0.5">
@@ -362,20 +363,20 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
 
           <button
             onClick={onOpenQuickLog}
-            className="px-2.5 py-1.5 rounded-xl bg-[#FAF0F3] text-[#7A223B] border border-[#EACCD6] text-xs font-semibold hover:bg-[#F5E1E8] transition-colors shadow-xs"
+            className="px-2.5 py-1.5 rounded-xl bg-[#F7EDF0] text-[#8C4A5E] border border-[#E3C7D0] text-xs font-semibold hover:bg-[#F5E1E8] transition-colors shadow-xs"
           >
             + Catat Hari Ini
           </button>
         </div>
 
         {/* Category Pills (Matched to Mockup Screen 5: Simptom, Mood, Tenaga, Lain-lain) */}
-        <div className="grid grid-cols-4 gap-1.5 bg-[#FAF8F5] p-1 rounded-2xl border border-[#EAE3DA]">
+        <div className="grid grid-cols-4 gap-1.5 bg-[#F8F7F4] p-1 rounded-2xl border border-[#E2E5DE]">
           <button
             onClick={() => setActiveCategory('simptom')}
             className={`py-2 px-1 text-center rounded-xl text-xs font-medium transition-all ${
               activeCategory === 'simptom'
-                ? 'bg-[#7A223B] text-white shadow-xs font-semibold'
-                : 'text-[#6B645D] hover:text-[#242120]'
+                ? 'bg-[#8C4A5E] text-white shadow-xs font-semibold'
+                : 'text-[#6B645D] hover:text-[#262422]'
             }`}
           >
             Simptom
@@ -385,8 +386,8 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
             onClick={() => setActiveCategory('mood')}
             className={`py-2 px-1 text-center rounded-xl text-xs font-medium transition-all ${
               activeCategory === 'mood'
-                ? 'bg-[#7A223B] text-white shadow-xs font-semibold'
-                : 'text-[#6B645D] hover:text-[#242120]'
+                ? 'bg-[#8C4A5E] text-white shadow-xs font-semibold'
+                : 'text-[#6B645D] hover:text-[#262422]'
             }`}
           >
             Mood
@@ -396,8 +397,8 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
             onClick={() => setActiveCategory('tenaga')}
             className={`py-2 px-1 text-center rounded-xl text-xs font-medium transition-all ${
               activeCategory === 'tenaga'
-                ? 'bg-[#7A223B] text-white shadow-xs font-semibold'
-                : 'text-[#6B645D] hover:text-[#242120]'
+                ? 'bg-[#8C4A5E] text-white shadow-xs font-semibold'
+                : 'text-[#6B645D] hover:text-[#262422]'
             }`}
           >
             Tenaga
@@ -408,8 +409,8 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
             onClick={() => setActiveCategory('tidur')}
             className={`py-2 px-1 text-center rounded-xl text-xs font-medium transition-all ${
               activeCategory === 'tidur'
-                ? 'bg-[#7A223B] text-white shadow-xs font-semibold'
-                : 'text-[#6B645D] hover:text-[#242120]'
+                ? 'bg-[#8C4A5E] text-white shadow-xs font-semibold'
+                : 'text-[#6B645D] hover:text-[#262422]'
             }`}
           >
             Tidur
@@ -419,18 +420,18 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
 
       {/* BUG-07 fix: Cycle selector UI — was orphaned state with no control */}
       {sortedPeriods.length > 1 && (
-        <div className="flex items-center justify-between bg-white rounded-2xl border border-[#EAE3DA] px-4 py-2.5 shadow-xs">
+        <div className="flex items-center justify-between bg-white rounded-2xl border border-[#E2E5DE] px-4 py-2.5 shadow-xs">
           <button
             onClick={() => setSelectedCycleIndex(Math.min(safeCycleIndex + 1, sortedPeriods.length - 1))}
             disabled={safeCycleIndex >= sortedPeriods.length - 1}
-            className="p-1 rounded-lg text-[#7A223B] hover:bg-[#FAF0F3] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="p-1 rounded-lg text-[#8C4A5E] hover:bg-[#F7EDF0] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             aria-label="Kitaran sebelum"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
 
           <div className="text-center">
-            <span className="text-xs font-semibold text-[#242120]">
+            <span className="text-xs font-semibold text-[#262422]">
               {safeCycleIndex === 0 ? 'Kitaran Terkini' : `Kitaran ${sortedPeriods.length - safeCycleIndex} daripada ${sortedPeriods.length}`}
             </span>
             {selectedPeriod && (
@@ -443,7 +444,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
           <button
             onClick={() => setSelectedCycleIndex(Math.max(safeCycleIndex - 1, 0))}
             disabled={safeCycleIndex <= 0}
-            className="p-1 rounded-lg text-[#7A223B] hover:bg-[#FAF0F3] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="p-1 rounded-lg text-[#8C4A5E] hover:bg-[#F7EDF0] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             aria-label="Kitaran selepas"
           >
             <ChevronRight className="w-4 h-4" />
@@ -455,7 +456,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
       <div className="tk-card p-4 space-y-3 bg-[#FFFDFB]">
         <div className="flex items-center justify-between border-b border-[#F0EAE2] pb-2.5">
           <div>
-            <h3 className="text-sm font-serif font-bold text-[#242120] capitalize">
+            <h3 className="text-sm font-serif font-bold text-[#262422] capitalize">
               {activeCategory === 'tidur' ? 'Pola Tidur (Jam)' : `Pola ${activeCategory}`}
             </h3>
             <p className="text-[11px] text-[#78716A]">
@@ -474,7 +475,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
 
         {/* Relative Day Alignment Mode Alert if fallback */}
         {!hasPeriodOnset && (
-          <div className="p-2.5 rounded-xl bg-[#FAF5F0] border border-[#ECD9C5] text-xs text-[#7A5A38] flex items-center gap-2">
+          <div className="p-2.5 rounded-xl bg-[#EEF1EC] border border-[#ECD9C5] text-xs text-[#7A5A38] flex items-center gap-2">
             <Info className="w-4 h-4 shrink-0 text-[#B87A3E]" />
             <span className="text-[11px]">
               Tarikh mula haid (D1) belum direkodkan. Menayangkan pemerhatian harian kalendar.
@@ -487,8 +488,8 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
           <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto overflow-visible">
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#7A223B" stopOpacity="0.25" />
-                <stop offset="100%" stopColor="#7A223B" stopOpacity="0.0" />
+                <stop offset="0%" stopColor="#8C4A5E" stopOpacity="0.25" />
+                <stop offset="100%" stopColor="#8C4A5E" stopOpacity="0.0" />
               </linearGradient>
             </defs>
 
@@ -499,11 +500,11 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
               const y = paddingTop + chartInnerHeight - (level / 5) * chartInnerHeight;
               const severityLabels: Record<number, string> = {
                 5: 'Teruk',
-                4: 'Sederh.',
-                3: 'Ringan',
-                2: 'Min',
-                1: 'Tiada',
-                0: '',
+                4: 'Kuat',
+                3: 'Sederh.',
+                2: 'Ringan',
+                1: 'Min',
+                0: 'Tiada',
               };
               // Sleep is normalised: (sleepHours/10)*5, so level 5 ≈ 10h, level 1 ≈ 2h
               const sleepLabels: Record<number, string> = {
@@ -523,7 +524,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
                     y1={y}
                     x2={width - paddingRight}
                     y2={y}
-                    stroke="#EAE3DA"
+                    stroke="#E2E5DE"
                     strokeWidth="1"
                     strokeDasharray={level === 0 ? undefined : '2,3'}
                   />
@@ -572,7 +573,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
                   <path
                     d={linePath}
                     fill="none"
-                    stroke="#7A223B"
+                    stroke="#8C4A5E"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -594,7 +595,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
                       cx={x}
                       cy={y}
                       r={isD1 ? 4.5 : 3.5}
-                      fill={isD1 ? '#9E324E' : '#7A223B'}
+                      fill={isD1 ? '#9E324E' : '#8C4A5E'}
                       stroke="#FFFFFF"
                       strokeWidth="1.5"
                     />
@@ -656,7 +657,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
         )}
 
         {/* Zero Data Fabrication Guarantee Note */}
-        <div className="p-2.5 rounded-xl bg-[#FAF8F5] border border-[#EBE3D8] text-[10px] text-[#7A726A] leading-relaxed">
+        <div className="p-2.5 rounded-xl bg-[#F8F7F4] border border-[#EBE3D8] text-[10px] text-[#7A726A] leading-relaxed">
           <span>Titik menandakan nilai yang direkodkan. Hari tanpa catatan ditandakan &apos;Tiada rekod&apos;. Jalur fasa di bawah menunjukkan fasa anggaran berdasarkan kalendar.</span>
         </div>
       </div>
