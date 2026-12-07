@@ -1,4 +1,4 @@
-﻿import React, { useId, useState } from 'react';
+import React, { useId, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -535,7 +535,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
                       textAnchor="end"
                       fontSize="9"
                       fill="#8C847D"
-                      fontFamily="sans-serif"
+                      style={{ fontFamily: 'var(--font-ui)' }}
                     >
                       {labels[level]}
                     </text>
@@ -635,7 +635,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
                   fontSize={isD1 ? '10' : '9'}
                   fontWeight={isD1 ? 'bold' : 'normal'}
                   fill={isD1 ? '#9E324E' : '#6E6760'}
-                  fontFamily="sans-serif"
+                  style={{ fontFamily: 'var(--font-ui)' }}
                 >
                   {pt.relativeLabel}
                 </text>

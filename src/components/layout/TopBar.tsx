@@ -72,12 +72,12 @@ export const TopBar: React.FC<TopBarProps> = ({
         </div>
         <div
           style={{
-            fontFamily: "var(--font-display)",
-            fontSize: '18px',
-            fontWeight: 600,
+            fontFamily: 'var(--font-brand)',
+            fontSize: '22px',
+            fontWeight: 700,
             color: '#262422',
-            letterSpacing: '-0.02em',
-            lineHeight: 1.2,
+            letterSpacing: 0,
+            lineHeight: 1.15,
           }}
         >
           {screenTitle}

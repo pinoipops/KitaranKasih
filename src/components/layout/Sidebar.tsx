@@ -104,11 +104,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
           <span
             style={{
-              fontFamily: "var(--font-display)",
-              fontSize: '15px',
-              fontWeight: 600,
-              color: '#262422',
-              letterSpacing: '-0.02em',
+              fontFamily: 'var(--font-brand)',
+              fontSize: '21px',
+              fontWeight: 700,
+              color: '#8C4A5E',
+              letterSpacing: 0,
+              lineHeight: 1.1,
             }}
           >
             KitaranKasih

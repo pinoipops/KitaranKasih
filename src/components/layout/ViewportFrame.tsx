@@ -23,7 +23,7 @@ export const ViewportFrame: React.FC<ViewportFrameProps> = ({ children }) => {
       {/* Top Reviewer Width Bar (visible on md+ screens to easily test 360, 390, 430, tablet) */}
       <div className="w-full bg-[#F5EDE6] border-b border-[#E0D5C7] px-4 py-1.5 hidden md:flex items-center justify-between text-xs text-[#6B645D] z-50 shadow-sm">
         <div className="flex items-center gap-2">
-          <span className="font-serif font-medium text-[#8C4A5E]">KitaranKasih</span>
+          <span className="font-brand text-base text-[#8C4A5E]">KitaranKasih</span>
           <span className="text-[#A3998F]">•</span>
           <span>Pratonton Dimensi:</span>
         </div>

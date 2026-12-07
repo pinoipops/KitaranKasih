@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+import React, { useState } from 'react';
 import {
   Calendar,
   Heart,
@@ -68,88 +68,86 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#EEF1EC]/50 sm:bg-[#EEF1EC] overflow-hidden">
-      {/* STEP 0: Laman Utama Landing (Zero Scroll, Editorial Layout) */}
+      {/* STEP 0: Welcome landing. Phone: single column, no scroll. Desktop: photo | content. */}
       {step === 0 && (
-        <div className="w-full max-w-md h-[100dvh] sm:h-auto sm:max-h-[92vh] sm:rounded-3xl sm:border sm:border-[#E2E5DE] sm:shadow-[0_12px_40px_-12px_rgba(38,36,34,0.10)] overflow-hidden bg-[#F8F7F4] flex flex-col justify-between px-5 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] gap-3 animate-in fade-in duration-200">
-          {/* Top Brand Header (tanpa ikon atas) */}
-          <div className="text-center shrink-0">
-            <h1
-              className="text-4xl sm:text-[42px] leading-none font-bold tracking-tight text-black"
-              style={{ fontFamily: "'Lobster Two', cursive" }}
-            >
+        <div className="font-ui w-full max-w-md h-[100dvh] sm:h-auto sm:max-h-[92vh] lg:max-w-5xl lg:max-h-none sm:rounded-3xl sm:border sm:border-[#E2E5DE] sm:shadow-[0_16px_48px_-16px_rgba(38,36,34,0.14)] overflow-hidden bg-[#F8F7F4] flex flex-col justify-between px-5 pt-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] gap-4 sm:p-8 lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:grid-rows-[auto_auto_auto] lg:content-center lg:items-center lg:gap-x-12 lg:gap-y-7 lg:p-10">
+          {/* Wordmark */}
+          <header
+            className="tk-rise text-center lg:text-left shrink-0 lg:col-start-2 lg:row-start-1"
+            style={{ '--i': 0 } as React.CSSProperties}
+          >
+            <h1 className="font-brand text-[44px] sm:text-5xl lg:text-7xl leading-[1.05] text-[#8C4A5E] text-balance">
               KitaranKasih
             </h1>
-            <p
-              className="text-xs sm:text-sm text-black mt-1.5 font-medium"
-              style={{ fontFamily: "'DM Sans', sans-serif" }}
-            >
+            <p className="text-sm sm:text-base lg:text-lg text-[#4A4440] mt-2 font-medium text-balance">
               Saling memahami. Lebih dekat setiap hari.
             </p>
-          </div>
+          </header>
 
-          {/* Couple Welcome Hero Photo */}
-          <div className="w-full flex-1 min-h-[130px] max-h-[240px] relative rounded-2xl overflow-hidden border border-[#E2E5DE] bg-[#EEF1EC] shadow-xs">
+          {/* Couple welcome photo */}
+          <div
+            className="tk-rise w-full flex-1 min-h-[130px] max-h-[min(44dvh,380px)] sm:max-h-[300px] lg:max-h-none lg:h-[540px] lg:flex-none lg:col-start-1 lg:row-start-1 lg:row-span-3 relative rounded-2xl lg:rounded-3xl overflow-hidden bg-[#EEF1EC]"
+            style={{ '--i': 1 } as React.CSSProperties}
+          >
             <img
               src={coupleWelcomeImg}
               alt="Pasangan suami isteri saling menyokong"
+              width={800}
+              height={600}
               className="w-full h-full object-cover object-[center_18%]"
             />
-            <div className="absolute inset-0 ring-1 ring-inset ring-black/5 rounded-2xl pointer-events-none" />
+            <div className="absolute inset-0 ring-1 ring-inset ring-black/10 rounded-2xl lg:rounded-3xl pointer-events-none" />
           </div>
 
-          {/* Three Feature Highlights — Unified Non-Button Overview Panel */}
-          <div className="rounded-2xl bg-[#EEF1EC]/65 border border-[#E2E5DE] divide-y divide-[#E2E5DE] shrink-0">
-            <div className="px-3.5 py-2.5 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-white text-[#8C4A5E] border border-[#E3C7D0] flex items-center justify-center shrink-0">
-                <Calendar className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-xs font-serif font-semibold text-[#262422] leading-tight">
-                  Kalendar Kitaran
-                </h2>
-                <p className="text-[11px] text-[#5C5854] mt-0.5 leading-snug">
-                  Lihat bagaimana fasa semasa dan jangkaan tarikh haid seterusnya.
-                </p>
-              </div>
-            </div>
+          {/* Three highlights: one icon style, one hierarchy */}
+          <ul
+            className="tk-rise shrink-0 divide-y divide-[#E2E5DE] border-y border-[#E2E5DE] lg:col-start-2 lg:row-start-2"
+            style={{ '--i': 2 } as React.CSSProperties}
+          >
+            {[
+              {
+                icon: Calendar,
+                title: 'Kalendar Kitaran',
+                text: 'Lihat bagaimana fasa semasa dan jangkaan tarikh haid seterusnya.',
+              },
+              {
+                icon: TrendingUp,
+                title: 'Jurnal Mood & Emosi',
+                text: 'Pantau perubahan emosi, tenaga dan keadaan fizikal setiap hari.',
+              },
+              {
+                icon: BookOpen,
+                title: 'KitaranKasih Sang Suami',
+                text: 'Tips terbaik menyokong sang isteri mengikut fasanya.',
+              },
+            ].map(({ icon: Icon, title, text }) => (
+              <li key={title} className="py-3 lg:py-4 flex items-center gap-3.5">
+                <span className="w-10 h-10 rounded-full bg-[#F7EDF0] text-[#8C4A5E] flex items-center justify-center shrink-0">
+                  <Icon className="w-[18px] h-[18px]" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <h2 className="font-ui text-[15px] lg:text-base font-semibold text-[#262422] leading-tight tracking-normal">
+                    {title}
+                  </h2>
+                  <p className="text-[13px] lg:text-sm text-[#5C5854] mt-0.5 leading-snug">
+                    {text}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
 
-            <div className="px-3.5 py-2.5 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-white text-[#965636] border border-[#E2E5DE] flex items-center justify-center shrink-0">
-                <TrendingUp className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-xs font-serif font-semibold text-[#262422] leading-tight">
-                  Jurnal Mood & Emosi
-                </h2>
-                <p className="text-[11px] text-[#5C5854] mt-0.5 leading-snug">
-                  Pantau perubahan emosi, tenaga dan keadaan fizikal setiap hari.
-                </p>
-              </div>
-            </div>
-
-            <div className="px-3.5 py-2.5 flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-white text-[#6B5282] border border-[#E2E5DE] flex items-center justify-center shrink-0">
-                <BookOpen className="w-4 h-4" />
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-xs font-serif font-semibold text-[#262422] leading-tight">
-                  KitaranKasih Sang Suami
-                </h2>
-                <p className="text-[11px] text-[#5C5854] mt-0.5 leading-snug">
-                  Tips terbaik menyokong sang isteri mengikut fasanya.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* Primary Action Button */}
-          <div className="shrink-0 pt-0.5">
+          {/* Primary action */}
+          <div
+            className="tk-rise shrink-0 lg:col-start-2 lg:row-start-3"
+            style={{ '--i': 3 } as React.CSSProperties}
+          >
             <button
               onClick={() => setStep(1)}
-              className="w-full py-3.5 px-6 rounded-full bg-[#8C4A5E] text-white text-sm font-semibold hover:bg-[#753B4D] active:scale-[0.99] transition-all flex items-center justify-center gap-2 shadow-sm hover:shadow-md cursor-pointer"
+              className="w-full lg:w-auto lg:min-w-64 lg:px-10 py-3.5 px-6 rounded-full bg-[#8C4A5E] text-white text-base font-semibold hover:bg-[#753B4D] active:scale-[0.99] transition-[background-color,transform,box-shadow] duration-200 flex items-center justify-center gap-2 shadow-[0_6px_16px_-6px_rgba(117,59,77,0.45)] hover:shadow-[0_10px_22px_-8px_rgba(117,59,77,0.5)] cursor-pointer"
             >
               <span>Mula Sekarang</span>
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-[18px] h-[18px]" aria-hidden="true" />
             </button>
           </div>
         </div>
