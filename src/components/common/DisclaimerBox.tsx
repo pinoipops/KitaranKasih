@@ -17,13 +17,13 @@ export const DisclaimerBox: React.FC<DisclaimerBoxProps> = ({
       // className applies to the outer wrapper (space-y-2.5); for spacing on the pill itself
       // pass a wrapper className — this is intentional post-audit API behaviour.
       <div className={`space-y-2.5 ${className}`}>
-        <div className="flex items-start gap-2 py-2 px-3 rounded-lg bg-[#FAF3EE] border border-[#ECD4C4] text-xs text-[#7A4B2A]">
+        <div className="flex items-start gap-2 py-2 px-3 rounded-lg bg-[#FEFCFA] border border-[#F0E6DC] text-xs text-[#7A4B2A]">
           <Info className="w-3.5 h-3.5 mt-0.5 shrink-0 text-[#965636]" />
           <span>Anggaran kitaran & panduan empati — bukan nasihat atau diagnosis perubatan.</span>
         </div>
 
         {showTechnicalPrivacy && (
-          <div className="p-3 rounded-xl bg-[#F7F4EF] border border-[#E5DDD2] text-[11px] text-[#5C554E] leading-relaxed space-y-2">
+          <div className="p-3 rounded-2xl bg-[#F7F4EF] border border-[#E5DDD2] text-[11px] text-[#5C554E] leading-relaxed space-y-2 shadow-sm">
             <div className="flex items-center gap-1.5 font-semibold text-[#3D3732]">
               <Shield className="w-3.5 h-3.5 text-[#7A223B]" />
               <span>Nota Teknikal Privasi & Had Laluan Ujian Rangkaian</span>
@@ -63,8 +63,8 @@ export const DisclaimerBox: React.FC<DisclaimerBoxProps> = ({
   }
 
   return (
-    <div className={`p-3.5 rounded-xl bg-[#FAF5F0] border border-[#EBE1D5] text-[#6E5A4E] text-xs leading-relaxed flex items-start gap-3 ${className}`}>
-      <div className="p-1 rounded-full bg-[#EFE3D5] text-[#7A5A43] shrink-0 mt-0.5">
+    <div className={`tk-card-elevated p-4 rounded-2xl bg-[#FAF5F0] border border-[#EBE1D5] text-[#6E5A4E] text-xs leading-relaxed flex items-start gap-3 ${className}`}>
+      <div className="p-1 rounded-full bg-[#FAF0F3] text-[#7A5A43] shrink-0 mt-0.5">
         <Info className="w-3.5 h-3.5" />
       </div>
       <div>
