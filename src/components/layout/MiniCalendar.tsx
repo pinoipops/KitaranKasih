@@ -154,7 +154,7 @@ export const MiniCalendar: React.FC<MiniCalendarProps> = ({
       <div className="flex gap-2.5 flex-wrap mt-2">
         {[
           { color: '#F5D5DC', label: 'Haid direkod' },
-          { color: '#FEF2F5', label: 'Anggaran', border: '1.5px dashed #E3C7D0' },
+          { color: '#FEF2F5', label: 'Jangkaan', border: '1.5px dashed #E3C7D0' },
           { color: '#8C4A5E', label: 'Hari ini', isRound: true },
         ].map(({ color, label, border, isRound }) => (
           <div key={label} className="flex items-center gap-1">
