@@ -1,15 +1,5 @@
 import React, { useRef, useState } from 'react';
-import {
-  Check,
-  ChevronLeft,
-  Download,
-  HardDrive,
-  Heart,
-  Save,
-  Shield,
-  Trash2,
-  Upload,
-} from 'lucide-react';
+import { Check, ChevronLeft, Download, HardDrive, Save, Trash2, Upload } from 'lucide-react';
 import { UserSettings } from '../../types/cycle';
 import { exportDataAsJSON, importDataFromJSON } from '../../utils/storage';
 import { Modal } from '../common/Modal';
@@ -23,6 +13,47 @@ interface SettingsScreenProps {
   onClearAllData: () => void;
   onBack: () => void;
 }
+
+const fieldClass =
+  'w-full mt-1.5 px-3.5 py-3 bg-[#F8F7F4] rounded-xl border border-[#D3D8CE] text-base sm:text-sm text-[#262422] focus:outline-hidden focus:border-[#8C4A5E] focus:ring-2 focus:ring-[#8C4A5E]/20';
+
+const outlineBtn =
+  'min-h-11 px-3 rounded-xl border border-[#D3D8CE] text-[13px] font-medium text-[#4A443F] hover:bg-[#F8F7F4] transition-colors flex items-center justify-center gap-2';
+
+interface ToggleRowProps {
+  id: string;
+  label: string;
+  hint: string;
+  checked: boolean;
+  onChange: (value: boolean) => void;
+}
+
+const ToggleRow: React.FC<ToggleRowProps> = ({ id, label, hint, checked, onChange }) => (
+  <div className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0">
+    <div>
+      <span id={id} className="text-sm font-medium text-[#262422] block">
+        {label}
+      </span>
+      <span className="text-xs text-[#5C564F] block mt-0.5 leading-snug">{hint}</span>
+    </div>
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-labelledby={id}
+      onClick={() => onChange(!checked)}
+      className={`relative shrink-0 w-12 h-7 rounded-full transition-colors ${
+        checked ? 'bg-[#8C4A5E]' : 'bg-[#C9C1B7]'
+      }`}
+    >
+      <span
+        className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${
+          checked ? 'translate-x-5' : ''
+        }`}
+      />
+    </button>
+  </div>
+);
 
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   settings,
@@ -75,9 +106,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   };
 
   const handleImportClick = () => {
-    if (fileInputRef.current) {
-      fileInputRef.current.click();
-    }
+    fileInputRef.current?.click();
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -97,218 +126,166 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
     reader.readAsText(file);
   };
 
-  const handleResetConfirm = () => {
-    setIsResetConfirmOpen(true);
-  };
-
   const handleConfirmReset = () => {
     onClearAllData();
     window.location.reload();
   };
 
+  const numberFields: Array<{
+    id: string;
+    label: string;
+    min: number;
+    max: number;
+    value: number;
+    set: (n: number) => void;
+  }> = [
+    { id: 'st-cycle', label: 'Panjang kitaran', min: 20, max: 50, value: cycleLength, set: setCycleLength },
+    { id: 'st-period', label: 'Tempoh haid', min: 2, max: 14, value: periodDuration, set: setPeriodDuration },
+    { id: 'st-luteal', label: 'Fasa luteal', min: 10, max: 18, value: lutealLength, set: setLutealLength },
+  ];
+
   return (
-    <div className="space-y-4 pb-4 px-4 pt-3">
-      <div className="flex items-center justify-between">
-        <button
-          onClick={onBack}
-          className="inline-flex items-center gap-1 text-xs text-[#5C5650] hover:text-[#262422] py-1 px-2 rounded-lg hover:bg-[#EEF1EC] transition-colors"
-        >
-          <ChevronLeft className="w-4 h-4" />
-          <span>Kembali</span>
-        </button>
+    <div className="space-y-5 pb-4 px-4 pt-3">
+      <button
+        type="button"
+        onClick={onBack}
+        className="inline-flex items-center gap-1 min-h-10 text-[13px] text-[#5C564F] hover:text-[#262422] pr-3 -ml-1 pl-1 rounded-lg hover:bg-[#EEF1EC] transition-colors"
+      >
+        <ChevronLeft className="w-4 h-4" aria-hidden="true" />
+        <span>Kembali</span>
+      </button>
 
-        <h2 className="text-sm font-serif font-bold text-[#262422]">
-          Tetapan & Privasi
-        </h2>
+      <form onSubmit={handleSaveSettings} className="space-y-5">
+        <section className="tk-card-elevated p-5 bg-white" aria-labelledby="st-title">
+          <h2 id="st-title" className="text-2xl font-serif text-[#262422] leading-tight">
+            Tetapan &amp; Privasi
+          </h2>
+          <p className="text-[13px] text-[#5C564F] mt-1.5 leading-relaxed">
+            Tekan Simpan selepas mengubah mana-mana tetapan di bawah.
+          </p>
 
-        <div className="w-12" />
-      </div>
-
-      <form onSubmit={handleSaveSettings} className="space-y-4">
-        <div className="tk-card p-4 space-y-3 bg-white">
-          <h3 className="font-serif text-sm font-semibold text-[#262422] flex items-center gap-2">
-            <Heart className="w-4 h-4 text-[#8C4A5E]" />
-            <span>Panggilan Pasangan</span>
-          </h3>
-
-          <div className="grid grid-cols-2 gap-3">
+          <div className="mt-5 pt-5 border-t border-[#EEF1EC] grid sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-[11px] text-[#7A726A]">Nama / Panggilan Isteri</label>
+              <label htmlFor="st-wife" className="block text-xs font-medium text-[#4D4742]">
+                Panggilan isteri
+              </label>
               <input
+                id="st-wife"
                 type="text"
                 value={wifeName}
                 onChange={(e) => setWifeName(e.target.value)}
-                className="w-full mt-1 px-3 py-2 bg-[#F8F7F4] rounded-xl border border-[#DDD5CB] text-xs text-[#262422] focus:outline-hidden focus:border-[#8C4A5E]"
+                className={fieldClass}
               />
             </div>
             <div>
-              <label className="block text-[11px] text-[#7A726A]">Nama / Panggilan Suami</label>
+              <label htmlFor="st-husband" className="block text-xs font-medium text-[#4D4742]">
+                Panggilan suami
+              </label>
               <input
+                id="st-husband"
                 type="text"
                 value={husbandName}
                 onChange={(e) => setHusbandName(e.target.value)}
-                className="w-full mt-1 px-3 py-2 bg-[#F8F7F4] rounded-xl border border-[#DDD5CB] text-xs text-[#262422] focus:outline-hidden focus:border-[#8C4A5E]"
+                className={fieldClass}
               />
             </div>
           </div>
-        </div>
+        </section>
 
-        <div className="tk-card p-4 space-y-3 bg-white">
-          <div className="flex items-center justify-between">
-            <h3 className="font-serif text-sm font-semibold text-[#262422]">
-              Andaian Parameter Kitaran
-            </h3>
-            <span className="text-[11px] text-[#7A726A]">Boleh diubah</span>
-          </div>
-          <p className="text-[11px] text-[#7A726A] leading-relaxed">
-            Digunakan sebagai unjuran awal sehingga sekurang-kurangnya 3 kitaran lengkap direkodkan.
+        <section className="tk-card p-5 bg-white" aria-labelledby="st-cycle-title">
+          <h3 id="st-cycle-title" className="font-serif text-xl leading-tight text-[#262422]">
+            Tetapan kitaran
+          </h3>
+          <p className="text-xs text-[#5C564F] mt-1 leading-relaxed">
+            Digunakan sebagai asas sehingga 3 kitaran lengkap direkodkan.
           </p>
 
-          <div className="grid grid-cols-3 gap-2 pt-1">
-            <div>
-              <label className="block text-[10px] text-[#7A726A]">Panjang Kitaran</label>
-              <div className="mt-1 flex items-center bg-[#F8F7F4] border border-[#DDD5CB] rounded-xl px-2.5 py-1.5">
+          <div className="grid grid-cols-3 gap-3 mt-4">
+            {numberFields.map((f) => (
+              <div key={f.id}>
+                <label htmlFor={f.id} className="block text-xs font-medium text-[#4D4742]">
+                  {f.label}
+                </label>
                 <input
+                  id={f.id}
                   type="number"
-                  min="20"
-                  max="50"
-                  value={cycleLength}
-                  onChange={(e) => setCycleLength(Number(e.target.value))}
-                  className="w-full bg-transparent text-xs text-[#262422] focus:outline-hidden font-medium"
+                  inputMode="numeric"
+                  min={f.min}
+                  max={f.max}
+                  value={f.value}
+                  onChange={(e) => f.set(Number(e.target.value))}
+                  className={fieldClass}
                 />
-                <span className="text-[10px] text-[#8C847D]">hari</span>
+                <span className="text-xs text-[#5C564F] mt-1 block">hari</span>
               </div>
-            </div>
-
-            <div>
-              <label className="block text-[10px] text-[#7A726A]">Tempoh Haid</label>
-              <div className="mt-1 flex items-center bg-[#F8F7F4] border border-[#DDD5CB] rounded-xl px-2.5 py-1.5">
-                <input
-                  type="number"
-                  min="2"
-                  max="14"
-                  value={periodDuration}
-                  onChange={(e) => setPeriodDuration(Number(e.target.value))}
-                  className="w-full bg-transparent text-xs text-[#262422] focus:outline-hidden font-medium"
-                />
-                <span className="text-[10px] text-[#8C847D]">hari</span>
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-[10px] text-[#7A726A]">Fasa Luteal</label>
-              <div className="mt-1 flex items-center bg-[#F8F7F4] border border-[#DDD5CB] rounded-xl px-2.5 py-1.5">
-                <input
-                  type="number"
-                  min="10"
-                  max="18"
-                  value={lutealLength}
-                  onChange={(e) => setLutealLength(Number(e.target.value))}
-                  className="w-full bg-transparent text-xs text-[#262422] focus:outline-hidden font-medium"
-                />
-                <span className="text-[10px] text-[#8C847D]">hari</span>
-              </div>
-            </div>
+            ))}
           </div>
-        </div>
+        </section>
 
-        <div className="tk-card p-4 space-y-3 bg-white">
-          <div className="flex items-center gap-2">
-            <Shield className="w-4 h-4 text-[#8C4A5E]" />
-            <h3 className="font-serif text-sm font-semibold text-[#262422]">
-              Kawalan Privasi & Perkongsian
-            </h3>
-          </div>
-
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#F8F7F4] border border-[#E2E5DE]">
-            <div>
-              <span className="text-xs font-medium text-[#262422] block">
-                Kebenaran Perkongsian Catatan
-              </span>
-              <span className="text-[10px] text-[#7A726A]">
-                Hanya nota yang ditanda "Kongsi" boleh dibaca oleh pasangan
-              </span>
-            </div>
-            <input
-              type="checkbox"
+        <section className="tk-card p-5 bg-white" aria-labelledby="st-privacy-title">
+          <h3 id="st-privacy-title" className="font-serif text-xl leading-tight text-[#262422] mb-4">
+            Privasi &amp; perkongsian
+          </h3>
+          <div className="divide-y divide-[#EEF1EC]">
+            <ToggleRow
+              id="st-consent"
+              label="Kebenaran perkongsian catatan"
+              hint="Hanya nota bertanda “Kongsi” boleh dibaca pasangan."
               checked={partnerConsent}
-              onChange={(e) => setPartnerConsent(e.target.checked)}
-              className="rounded text-[#8C4A5E] focus:ring-[#8C4A5E] w-4 h-4"
+              onChange={setPartnerConsent}
             />
-          </div>
-
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#F8F7F4] border border-[#E2E5DE]">
-            <div>
-              <span className="text-xs font-medium text-[#262422] block">
-                Peringatan Lembut Harian (Simulasi)
-              </span>
-              <span className="text-[10px] text-[#7A726A]">
-                Peringatan empati & tip pasangan di skrin utama
-              </span>
-            </div>
-            <input
-              type="checkbox"
+            <ToggleRow
+              id="st-reminder"
+              label="Peringatan lembut harian"
+              hint="Tip empati untuk pasangan di skrin utama. Contoh sahaja buat masa ini."
               checked={remindersEnabled}
-              onChange={(e) => setRemindersEnabled(e.target.checked)}
-              className="rounded text-[#8C4A5E] focus:ring-[#8C4A5E] w-4 h-4"
+              onChange={setRemindersEnabled}
             />
           </div>
-        </div>
+        </section>
 
         <button
           type="submit"
-          className="w-full py-2.5 px-4 rounded-xl bg-[#8C4A5E] text-white text-xs font-medium hover:bg-[#753B4D] transition-colors flex items-center justify-center gap-1.5 shadow-xs"
+          className="w-full min-h-12 px-4 rounded-xl bg-[#8C4A5E] text-white text-sm font-semibold hover:bg-[#753B4D] transition-colors flex items-center justify-center gap-2"
         >
           {savedSuccess ? (
             <>
-              <Check className="w-4 h-4 text-[#8CD1A6]" />
-              <span>Tetapan Berjaya Disimpan!</span>
+              <Check className="w-4 h-4" aria-hidden="true" />
+              <span>Disimpan</span>
             </>
           ) : (
             <>
-              <Save className="w-4 h-4" />
-              <span>Simpan Perubahan Tetapan</span>
+              <Save className="w-4 h-4" aria-hidden="true" />
+              <span>Simpan Tetapan</span>
             </>
           )}
         </button>
+        <span className="sr-only" aria-live="polite">
+          {savedSuccess ? 'Tetapan telah disimpan' : ''}
+        </span>
       </form>
 
-      <div className="tk-card p-4 space-y-2 bg-[#FFFDFB]">
-        <div className="flex items-start gap-2">
-          <HardDrive className="w-4 h-4 text-[#80776F] shrink-0 mt-0.5" />
-          <div>
-            <h4 className="text-xs font-semibold text-[#262422]">
-              Penzahiran Storan Tempatan (Web Storage)
-            </h4>
-            <p className="text-[11px] text-[#696159] leading-relaxed mt-0.5">
-              Semua maklumat disimpan di dalam pelayar peranti ini melalui Web Storage (localStorage). Tiada pelayan luaran, analitik penjejak, atau pangkalan data awan digunakan. Sila eksport salinan JSON secara berkala untuk sandaran peribadi.
-            </p>
-          </div>
+      <section className="tk-card p-5 space-y-5 bg-white" aria-labelledby="st-data-title">
+        <div>
+          <h3 id="st-data-title" className="font-serif text-xl leading-tight text-[#262422]">
+            Data anda
+          </h3>
+          <p className="flex items-start gap-2 text-[13px] text-[#4A443F] leading-relaxed mt-2">
+            <HardDrive className="w-4 h-4 mt-0.5 shrink-0 text-[#6B645D]" aria-hidden="true" />
+            <span>
+              Semua data disimpan dalam pelayar peranti ini sahaja. Tiada pelayan, penjejak atau awan. Eksport salinan JSON sekali-sekala sebagai sandaran.
+            </span>
+          </p>
         </div>
-      </div>
 
-      <div className="tk-card p-4 space-y-3 bg-white">
-        <h3 className="font-serif text-sm font-semibold text-[#262422]">
-          Pengurusan Data Peribadi
-        </h3>
-
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={handleExportJSON}
-            className="p-2.5 rounded-xl border border-[#DDD5CB] text-xs text-[#4A443F] hover:bg-[#F8F7F4] transition-colors flex items-center justify-center gap-1.5"
-          >
-            <Download className="w-3.5 h-3.5 text-[#8C4A5E]" />
+        <div className="grid sm:grid-cols-2 gap-2">
+          <button type="button" onClick={handleExportJSON} className={outlineBtn}>
+            <Download className="w-4 h-4 text-[#8C4A5E]" aria-hidden="true" />
             <span>Eksport Data (JSON)</span>
           </button>
-
-          <button
-            type="button"
-            onClick={handleImportClick}
-            className="p-2.5 rounded-xl border border-[#DDD5CB] text-xs text-[#4A443F] hover:bg-[#F8F7F4] transition-colors flex items-center justify-center gap-1.5"
-          >
-            <Upload className="w-3.5 h-3.5 text-[#4A6B5B]" />
-            <span>Muat Naik Fail JSON</span>
+          <button type="button" onClick={handleImportClick} className={outlineBtn}>
+            <Upload className="w-4 h-4 text-[#4A6B5B]" aria-hidden="true" />
+            <span>Import Fail JSON</span>
           </button>
           <input
             ref={fileInputRef}
@@ -316,78 +293,80 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             accept=".json"
             onChange={handleFileChange}
             className="hidden"
+            aria-label="Pilih fail JSON untuk diimport"
           />
           {importError && (
-            <p className="text-xs text-red-600 mt-1 col-span-2">{importError}</p>
+            <p role="alert" className="text-[13px] text-[#A8324E] sm:col-span-2">
+              {importError}
+            </p>
           )}
         </div>
 
-        <div className="pt-2 border-t border-[#F0EAE2] space-y-2">
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="text-xs font-medium text-[#262422] block">
-                Data Contoh Ilustrasi
-              </span>
-              <span className="text-[10px] text-[#7A726A]">
-                Muat 3 kitaran lengkap bagi tujuan penilaian fungsi & graf
-              </span>
-            </div>
-            {isSampleData ? (
-              <button
-                type="button"
-                onClick={onClearSampleData}
-                className="text-xs px-2.5 py-1 rounded-lg border border-[#E3C7D0] text-[#9E324E] hover:bg-[#F7EDF0] transition-colors"
-              >
-                Padam Contoh
-              </button>
-            ) : (
-              <button
-                type="button"
-                onClick={onLoadSampleData}
-                className="text-xs px-2.5 py-1 rounded-lg bg-[#F7EDF0] text-[#8C4A5E] border border-[#E3C7D0] hover:bg-[#F5E1E8] font-medium transition-colors"
-              >
-                Muat Data Contoh
-              </button>
-            )}
+        <div className="pt-5 border-t border-[#EEF1EC] flex items-center justify-between gap-4">
+          <div>
+            <span className="text-sm font-medium text-[#262422] block">Data contoh</span>
+            <span className="text-xs text-[#5C564F] block mt-0.5 leading-snug">
+              Muatkan 3 kitaran contoh untuk cuba graf dan ringkasan.
+            </span>
           </div>
+          {isSampleData ? (
+            <button
+              type="button"
+              onClick={onClearSampleData}
+              className="shrink-0 min-h-10 px-3.5 rounded-xl border border-[#E3C7D0] text-[13px] font-medium text-[#94314C] hover:bg-[#F7EDF0] transition-colors"
+            >
+              Padam Contoh
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onLoadSampleData}
+              className="shrink-0 min-h-10 px-3.5 rounded-xl bg-[#F7EDF0] text-[13px] font-medium text-[#8C4A5E] border border-[#E3C7D0] hover:bg-[#F5E1E8] transition-colors"
+            >
+              Muat Contoh
+            </button>
+          )}
         </div>
 
-        <div className="pt-2 border-t border-[#F0EAE2]">
+        <div className="pt-5 border-t border-[#EEF1EC]">
           <button
             type="button"
-            onClick={handleResetConfirm}
-            className="w-full py-2.5 px-3 rounded-xl border border-[#F0CCD4] text-xs text-[#A8324E] hover:bg-[#F7EDF0] transition-colors flex items-center justify-center gap-1.5 font-medium"
+            onClick={() => setIsResetConfirmOpen(true)}
+            className="w-full min-h-11 px-3 rounded-xl border border-[#F0CCD4] text-[13px] text-[#A8324E] hover:bg-[#F7EDF0] transition-colors flex items-center justify-center gap-2 font-medium"
           >
-            <Trash2 className="w-3.5 h-3.5" />
-            <span>Padam Semua Data Peranti (Set Semula Prototaip)</span>
+            <Trash2 className="w-4 h-4" aria-hidden="true" />
+            <span>Padam Semua Data</span>
           </button>
+          <p className="text-xs text-[#5C564F] mt-2 text-center">
+            Memadam semua rekod dan tetapan di peranti ini.
+          </p>
         </div>
-      </div>
+      </section>
 
       <Modal
         isOpen={isResetConfirmOpen}
         onClose={() => setIsResetConfirmOpen(false)}
-        title="Padam Semua Data"
+        title="Padam semua data?"
         subtitle="Tindakan ini tidak boleh diundur."
       >
-        <p className="text-xs text-[#5C5650] leading-relaxed mb-4">
-          AMARAN: Semua rekod kitaran, catatan harian, dan tetapan KitaranKasih pada peranti ini akan dipadamkan sepenuhnya.
+        <p className="text-sm text-[#4A443F] leading-relaxed mb-4">
+          Semua rekod kitaran, catatan harian dan tetapan KitaranKasih pada peranti ini akan dipadam sepenuhnya. Eksport dahulu jika anda mahu menyimpan salinan.
         </p>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => setIsResetConfirmOpen(false)}
-            className="flex-1 py-2.5 px-4 rounded-xl border border-[#D5C7B8] text-xs text-[#5C5650] hover:bg-[#EEF1EC] transition-colors"
+            className="flex-1 py-3 px-4 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5650] hover:bg-[#EEF1EC] transition-colors"
           >
             Batal
           </button>
           <button
             type="button"
             onClick={handleConfirmReset}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-[#A8324E] text-white text-xs font-medium hover:bg-[#8C1F3A] transition-colors flex items-center justify-center gap-1.5"
+            className="flex-1 py-3 px-4 rounded-xl bg-[#A8324E] text-white text-sm font-semibold hover:bg-[#8C1F3A] transition-colors flex items-center justify-center gap-1.5"
           >
-            <Trash2 className="w-4 h-4" />
-            <span>Padam Semua Data</span>
+            <Trash2 className="w-4 h-4" aria-hidden="true" />
+            <span>Padam</span>
           </button>
         </div>
       </Modal>
