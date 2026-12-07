@@ -528,7 +528,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
                     strokeWidth="1"
                     strokeDasharray={level === 0 ? undefined : '2,3'}
                   />
-                  {level > 0 && (
+                  {(level > 0 || activeCategory === 'simptom') && (
                     <text
                       x={paddingLeft - 4}
                       y={y + 3}
