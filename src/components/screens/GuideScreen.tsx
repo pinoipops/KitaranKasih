@@ -187,7 +187,7 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
 
   return (
     <div className="space-y-4 pb-24 px-4 pt-3">
-      <div className="tk-card p-5 bg-gradient-to-br from-[#FFFDFB] to-[#FAF5F0] border-[#EAE2D6]">
+      <div className="tk-card-elevated p-5 bg-gradient-to-br from-[#FFFDFB] to-[#FAF5F0] border-[#EAE2D6]">
         <div className="flex items-center gap-2 text-[#7A223B] mb-1">
           <BookOpen className="w-5 h-5" />
           <span className="text-xs font-semibold uppercase tracking-wider">
@@ -276,7 +276,7 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
               return (
                 <div
                   key={i}
-                  className="p-3 rounded-xl bg-[#FFFDFB] border border-[#EAE3DA] flex items-start gap-3"
+                  className="p-3 rounded-xl bg-[#FFFDFB] border border-[#EAE3DA] flex items-start gap-3 hover:shadow-sm transition-all duration-150"
                 >
                   <div className="p-1.5 rounded-lg bg-[#FAF0F3] text-[#7A223B] shrink-0 mt-0.5">
                     <Icon className="w-4 h-4" />
