@@ -64,6 +64,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
       settings={settings}
       isSampleData={isSampleData}
       onOpenQuickLog={onOpenQuickLog}
+      onOpenCalendar={() => onSelectTab('kalender')}
       onOpenSettings={onOpenSettings}
     />
 

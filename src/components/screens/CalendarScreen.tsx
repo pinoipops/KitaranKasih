@@ -138,10 +138,10 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
       <div className="tk-card-elevated p-4 bg-white space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-xl font-serif font-bold text-[#262422]">
+            <h2 className="text-2xl font-serif text-[#262422] leading-tight">
               {monthNamesMalay[currentMonthIndex]} {currentYear}
             </h2>
-            <p className="text-[11px] text-[#78716A]">
+            <p className="text-xs text-[#6B645D] mt-0.5">
               Pilih tarikh untuk melihat fasa atau catat haid sebenar
             </p>
           </div>
@@ -149,30 +149,30 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
           <div className="flex items-center gap-1">
             <button
               onClick={handleJumpToToday}
-              className="px-2 py-1 text-xs font-medium rounded-lg text-[#8C4A5E] bg-[#F7EDF0] hover:bg-[#F5E1E8] border border-[#E3C7D0] transition-colors"
+              className="px-3 h-10 whitespace-nowrap text-[13px] font-medium rounded-lg text-[#8C4A5E] bg-[#F7EDF0] hover:bg-[#F5E1E8] border border-[#E3C7D0] transition-colors"
             >
               Hari Ini
             </button>
             <button
               onClick={handlePrevMonth}
-              className="p-1.5 rounded-lg text-[#5E5852] hover:bg-[#EEF1EC] transition-colors"
+              className="w-10 h-10 flex items-center justify-center rounded-lg text-[#5E5852] hover:bg-[#EEF1EC] transition-colors"
               aria-label="Bulan sebelumnya"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-5 h-5" aria-hidden="true" />
             </button>
             <button
               onClick={handleNextMonth}
-              className="p-1.5 rounded-lg text-[#5E5852] hover:bg-[#EEF1EC] transition-colors"
+              className="w-10 h-10 flex items-center justify-center rounded-lg text-[#5E5852] hover:bg-[#EEF1EC] transition-colors"
               aria-label="Bulan seterusnya"
             >
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-semibold text-[#8C847D] py-1 border-b border-[#F0EAE2]">
+        <div className="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-[#6B645D] py-1.5 border-b border-[#F0EAE2]">
           {weekdayNames.map((w, idx) => (
-            <div key={idx} className={idx === 0 || idx === 6 ? 'text-[#A37B75]' : ''}>
+            <div key={idx} className={idx === 0 || idx === 6 ? 'text-[#8F5F58]' : ''}>
               {w}
             </div>
           ))}
@@ -180,7 +180,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
 
         <div className="grid grid-cols-7 gap-1">
           {Array.from({ length: firstDayOfWeek }).map((_, i) => (
-            <div key={`empty-${i}`} className="h-10 sm:h-12 rounded-lg" />
+            <div key={`empty-${i}`} className="h-11 sm:h-12 rounded-lg" />
           ))}
 
           {Array.from({ length: daysInMonth }).map((_, i) => {
@@ -223,7 +223,18 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
               <button
                 key={dateStr}
                 onClick={() => setSelectedDate(dateStr)}
-                className={`h-10 sm:h-12 rounded-xl flex flex-col items-center justify-between p-1 transition-all relative ${dayBg} ${borderStyle} ${dayText}`}
+                aria-label={`${formatMalayDate(dateStr, true)}${isToday ? ', hari ini' : ''}${
+                  classInfo.isRecordedPeriod
+                    ? ', haid direkod'
+                    : classInfo.isEstimatedPeriod
+                    ? ', haid anggaran'
+                    : classInfo.estimatedPhase === 'ovulasi_anggaran'
+                    ? ', fasa ovulasi anggaran'
+                    : ''
+                }${hasDailyLog ? ', ada catatan' : ''}`}
+                aria-pressed={isSelected}
+                aria-current={isToday ? 'date' : undefined}
+                className={`h-11 sm:h-12 rounded-xl flex flex-col items-center justify-between px-0.5 py-1 transition-all relative ${dayBg} ${borderStyle} ${dayText}`}
               >
                 <div className="flex items-center justify-between w-full px-0.5">
                   <span className={`text-xs ${isToday ? 'font-bold underline' : ''}`}>
@@ -239,13 +250,13 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
                   )}
                 </div>
 
-                <div className="w-full flex justify-center text-[9px] truncate">
+                <div className="w-full flex justify-center text-[10px] leading-none tracking-tight overflow-hidden">
                   {classInfo.isRecordedPeriod ? (
-                    <span className="scale-90 opacity-90">Haid</span>
+                    <span>Haid</span>
                   ) : classInfo.isEstimatedPeriod ? (
-                    <span className="scale-85 text-[#8C4A5E]">Anggaran</span>
+                    <span className="text-[#8C4A5E]">Anggaran</span>
                   ) : classInfo.estimatedPhase === 'ovulasi_anggaran' ? (
-                    <span className="scale-75 text-[#5C4573]">Ovulasi</span>
+                    <span className="text-[#5C4573]">Ovulasi</span>
                   ) : null}
                 </div>
               </button>
@@ -253,7 +264,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
           })}
         </div>
 
-        <div className="pt-3 border-t border-[#F0EAE2] space-y-1.5 text-[11px] text-[#696159]">
+        <div className="pt-3 border-t border-[#F0EAE2] space-y-1.5 text-xs text-[#5C564F]">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             <div className="flex items-center gap-1.5">
               <span className="w-3.5 h-3.5 rounded bg-[#8C4A5E] border border-[#753B4D] inline-block" />
@@ -272,7 +283,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
               <span>Ada Catatan Gejala</span>
             </div>
           </div>
-          <p className="text-[10px] text-[#8C847D] italic pt-1">
+          <p className="text-xs text-[#6B645D] italic pt-1 leading-snug">
             * Nota: Fasa ovulasi adalah anggaran kalendar berasaskan statistik lazim, bukan ujian biologi hormon.
           </p>
         </div>
@@ -281,10 +292,8 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
       <div className="tk-card p-4 space-y-3 bg-[#FFFDFB] shadow-sm">
         <div className="flex items-start justify-between">
           <div>
-            <span className="text-[11px] font-medium uppercase tracking-wider text-[#8C847D]">
-              Tarikh Dipilih
-            </span>
-            <h3 className="text-base font-serif font-bold text-[#262422]">
+            <h3 className="text-xl font-serif text-[#262422] leading-tight">
+              <span className="sr-only">Tarikh dipilih: </span>
               {formatMalayDate(selectedDate, true)}
             </h3>
           </div>
@@ -292,7 +301,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => handleOpenAddPeriod(selectedDate)}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#8C4A5E] text-white hover:bg-[#753B4D] transition-colors"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13px] font-medium bg-[#8C4A5E] text-white hover:bg-[#753B4D] transition-colors"
             >
               {selectedClassification.isRecordedPeriod ? (
                 <>
@@ -309,9 +318,9 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-[#EEF1EC] border border-[#EAE0D3] space-y-1.5 text-xs">
+        <div className="p-3.5 rounded-xl bg-[#EEF1EC] space-y-2 text-[13px]">
           <div className="flex items-center justify-between">
-            <span className="text-[#696159]">Klasifikasi Hari:</span>
+            <span className="text-[#5C564F]">Klasifikasi Hari:</span>
             <span className="font-medium text-[#262422]">
               {selectedClassification.isRecordedPeriod ? (
                 <span className="text-[#8C4A5E] font-semibold">
@@ -332,7 +341,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
           </div>
 
           {selectedClassification.isRecordedPeriod && selectedClassification.entryDetails && (
-            <div className="text-[11px] text-[#696159] pt-1 border-t border-[#E8DDD0] flex items-center justify-between">
+            <div className="text-xs text-[#5C564F] pt-2 border-t border-[#E8DDD0] flex items-center justify-between">
               <span>
                 Aliran: <strong className="capitalize">{selectedClassification.entryDetails.flowIntensity || 'Sederhana'}</strong>
                 {selectedClassification.entryDetails.durationDays && ` (${selectedClassification.entryDetails.durationDays} hari)`}
@@ -343,12 +352,12 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
             </div>
           )}
 
-          <div className="pt-1.5 border-t border-[#E8DDD0] flex items-center justify-between">
-            <span className="text-[#696159]">Pemerhatian & Gejala:</span>
+          <div className="pt-2 border-t border-[#E0E4DA] flex items-center justify-between">
+            <span className="text-[#5C564F]">Pemerhatian & Gejala:</span>
             {selectedLog ? (
               <button
                 onClick={() => onSelectDateToLog(selectedDate)}
-                className="text-[#8C4A5E] font-medium hover:underline flex items-center gap-1"
+                className="text-[#8C4A5E] font-medium hover:underline flex items-center gap-1 py-1"
               >
                 <span>Mood: {selectedLog.mood || '-'}, Tenaga: {selectedLog.energyLevel || '-'}/5</span>
                 <Edit2 className="w-3 h-3" />
@@ -356,7 +365,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
             ) : (
               <button
                 onClick={() => onSelectDateToLog(selectedDate)}
-                className="text-[#8C4A5E] hover:underline"
+                className="text-[#8C4A5E] hover:underline py-1"
               >
                 + Tambah Gejala / Mood
               </button>
@@ -373,36 +382,40 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
       >
         <form onSubmit={handleSavePeriodForm} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#4D4742]">Tarikh Mula Haid</label>
+            <label htmlFor="cal-start" className="block text-xs font-medium text-[#4D4742]">Tarikh Mula Haid</label>
             <input
+              id="cal-start"
               type="date"
               required
               value={periodStartDate}
               onChange={(e) => setPeriodStartDate(e.target.value)}
-              className="w-full mt-1.5 px-3 py-2 bg-[#F8F7F4] rounded-xl border border-[#DDD5CB] text-sm text-[#262422] focus:outline-hidden focus:border-[#8C4A5E]"
+              className="w-full mt-1.5 px-3.5 py-3 bg-white rounded-xl border border-[#D3D8CE] text-base sm:text-sm text-[#262422] placeholder:text-[#9A9189] focus:outline-hidden focus:border-[#8C4A5E] focus:ring-2 focus:ring-[#8C4A5E]/20"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-[#4D4742]">Tempoh (Bil. Hari)</label>
+              <label htmlFor="cal-duration" className="block text-xs font-medium text-[#4D4742]">Tempoh (Bil. Hari)</label>
               <input
+                id="cal-duration"
                 type="number"
+                inputMode="numeric"
                 min="1"
                 max="14"
                 required
                 value={periodDuration}
                 onChange={(e) => setPeriodDuration(Number(e.target.value))}
-                className="w-full mt-1.5 px-3 py-2 bg-[#F8F7F4] rounded-xl border border-[#DDD5CB] text-sm text-[#262422] focus:outline-hidden focus:border-[#8C4A5E]"
+                className="w-full mt-1.5 px-3.5 py-3 bg-white rounded-xl border border-[#D3D8CE] text-base sm:text-sm text-[#262422] placeholder:text-[#9A9189] focus:outline-hidden focus:border-[#8C4A5E] focus:ring-2 focus:ring-[#8C4A5E]/20"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-medium text-[#4D4742]">Kadar Aliran</label>
+              <label htmlFor="cal-flow" className="block text-xs font-medium text-[#4D4742]">Kadar Aliran</label>
               <select
+                id="cal-flow"
                 value={periodIntensity}
                 onChange={(e) => setPeriodIntensity(e.target.value as 'ringan' | 'sederhana' | 'banyak')}
-                className="w-full mt-1.5 px-3 py-2 bg-[#F8F7F4] rounded-xl border border-[#DDD5CB] text-sm text-[#262422] focus:outline-hidden focus:border-[#8C4A5E]"
+                className="w-full mt-1.5 px-3.5 py-3 bg-white rounded-xl border border-[#D3D8CE] text-base sm:text-sm text-[#262422] placeholder:text-[#9A9189] focus:outline-hidden focus:border-[#8C4A5E] focus:ring-2 focus:ring-[#8C4A5E]/20"
               >
                 <option value="ringan">Ringan (Light)</option>
                 <option value="sederhana">Sederhana (Medium)</option>
@@ -412,13 +425,14 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#4D4742]">Catatan Tambahan (Pilihan)</label>
+            <label htmlFor="cal-notes" className="block text-xs font-medium text-[#4D4742]">Catatan Tambahan (Pilihan)</label>
             <input
+              id="cal-notes"
               type="text"
               value={periodNotes}
               onChange={(e) => setPeriodNotes(e.target.value)}
               placeholder="cth. Mula waktu pagi, senggugut ringan"
-              className="w-full mt-1.5 px-3 py-2 bg-[#F8F7F4] rounded-xl border border-[#DDD5CB] text-sm text-[#262422] focus:outline-hidden focus:border-[#8C4A5E]"
+              className="w-full mt-1.5 px-3.5 py-3 bg-white rounded-xl border border-[#D3D8CE] text-base sm:text-sm text-[#262422] placeholder:text-[#9A9189] focus:outline-hidden focus:border-[#8C4A5E] focus:ring-2 focus:ring-[#8C4A5E]/20"
             />
           </div>
 
@@ -427,22 +441,23 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
               <button
                 type="button"
                 onClick={handleDeleteCurrentEditingPeriod}
-                className="p-2.5 rounded-xl border border-[#E3C7D0] text-[#A8324E] hover:bg-[#F7EDF0] transition-colors"
+                className="w-12 flex items-center justify-center rounded-xl border border-[#E3C7D0] text-[#A8324E] hover:bg-[#F7EDF0] transition-colors"
                 title="Padam rekod ini"
+                aria-label="Padam rekod ini"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="w-4 h-4" aria-hidden="true" />
               </button>
             )}
             <button
               type="button"
               onClick={() => setIsPeriodModalOpen(false)}
-              className="py-2.5 px-4 rounded-xl border border-[#D5C7B8] text-xs text-[#5C5652] hover:bg-[#EEF1EC] transition-colors"
+              className="py-3 px-4 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5652] hover:bg-[#EEF1EC] transition-colors"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="flex-1 py-2.5 px-4 rounded-xl bg-[#8C4A5E] text-white text-sm font-medium hover:bg-[#753B4D] transition-colors flex items-center justify-center gap-1.5"
+              className="flex-1 py-3 px-4 rounded-xl bg-[#8C4A5E] text-white text-sm font-semibold hover:bg-[#753B4D] transition-colors flex items-center justify-center gap-1.5"
             >
               <Check className="w-4 h-4" />
               <span>Simpan Rekod</span>

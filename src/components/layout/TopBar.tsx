@@ -1,5 +1,5 @@
 import React from 'react';
-import { Plus, Settings } from 'lucide-react';
+import { Calendar, Plus, Settings } from 'lucide-react';
 import { UserSettings } from '../../types/cycle';
 import { formatMalayDate, getTodayISO } from '../../utils/dateUtils';
 import { ActiveTab } from './BottomNav';
@@ -9,6 +9,7 @@ interface TopBarProps {
   settings: UserSettings;
   isSampleData: boolean;
   onOpenQuickLog: () => void;
+  onOpenCalendar: () => void;
   onOpenSettings: () => void;
 }
 
@@ -29,6 +30,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   settings: _settings,
   isSampleData,
   onOpenQuickLog,
+  onOpenCalendar,
   onOpenSettings,
 }) => {
   const todayStr = formatMalayDate(getTodayISO(), true);
@@ -87,6 +89,35 @@ export const TopBar: React.FC<TopBarProps> = ({
       {/* Right — actions */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
         <button
+          onClick={onOpenCalendar}
+          aria-label="Lihat Kalendar"
+          title="Lihat Kalendar"
+          style={{
+            width: '34px',
+            height: '34px',
+            borderRadius: '8px',
+            background: '#FFFFFF',
+            border: '1px solid #E2E5DE',
+            color: '#5C5854',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            cursor: 'pointer',
+            transition: 'all .12s',
+          }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.background = '#EEF1EC';
+            (e.currentTarget as HTMLButtonElement).style.color = '#262422';
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLButtonElement).style.background = '#FFFFFF';
+            (e.currentTarget as HTMLButtonElement).style.color = '#5C5854';
+          }}
+        >
+          <Calendar style={{ width: '15px', height: '15px' }} />
+        </button>
+
+        <button
           onClick={onOpenSettings}
           aria-label="Tetapan"
           style={{
@@ -134,7 +165,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = '#8C4A5E'; }}
         >
           <Plus style={{ width: '14px', height: '14px' }} />
-          Catat Hari Ini
+          Jurnal Hari Ini
         </button>
       </div>
     </header>

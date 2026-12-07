@@ -57,7 +57,7 @@
   letter-spacing: -0.01em;
 }
 
-:is(h1, h2, h3).font-serif,
+:is(h1, h2, h3, h4).font-serif,
 .font-display {
   font-family: var(--font-heading);
   font-weight: 400;

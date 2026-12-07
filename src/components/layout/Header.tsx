@@ -1,5 +1,5 @@
-﻿import React from 'react';
-import { Heart, Settings, Sparkles } from 'lucide-react';
+import React from 'react';
+import { Calendar, Heart, Settings, Sparkles } from 'lucide-react';
 import { formatMalayDate, getTodayISO } from '../../utils/dateUtils';
 import { UserSettings } from '../../types/cycle';
 
@@ -7,6 +7,7 @@ interface HeaderProps {
   settings: UserSettings;
   onOpenSettings: () => void;
   onOpenQuickLog: () => void;
+  onOpenCalendar: () => void;
   isSampleData: boolean;
 }
 
@@ -14,6 +15,7 @@ export const Header: React.FC<HeaderProps> = ({
   settings: _settings,
   onOpenSettings,
   onOpenQuickLog,
+  onOpenCalendar,
   isSampleData,
 }) => {
   const todayStr = formatMalayDate(getTodayISO(), true);
@@ -44,20 +46,31 @@ export const Header: React.FC<HeaderProps> = ({
 
         <div className="flex items-center gap-1.5">
           <button
-            onClick={onOpenQuickLog}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#F7EDF0] text-[#8C4A5E] border border-[#E3C7D0] hover:bg-[#F5E1E8] transition-colors shadow-sm"
-            title="Catat Hari Ini"
+            type="button"
+            onClick={onOpenCalendar}
+            className="w-9 h-9 flex items-center justify-center rounded-lg text-[#6E6760] hover:text-[#8C4A5E] hover:bg-[#EEF1EC] border border-transparent hover:border-[#E5DDD2] transition-colors"
+            title="Lihat Kalendar"
+            aria-label="Lihat Kalendar"
           >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Catat</span>
+            <Calendar className="w-4 h-4" aria-hidden="true" />
           </button>
           <button
+            type="button"
+            onClick={onOpenQuickLog}
+            className="flex items-center gap-1.5 px-3 h-9 rounded-lg text-[13px] font-medium bg-[#F7EDF0] text-[#8C4A5E] border border-[#E3C7D0] hover:bg-[#F5E1E8] transition-colors"
+            title="Jurnal Hari Ini"
+          >
+            <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>Jurnal</span>
+          </button>
+          <button
+            type="button"
             onClick={onOpenSettings}
-            className="p-1.5 rounded-lg text-[#6E6760] hover:text-[#262422] hover:bg-[#EEF1EC] border border-transparent hover:border-[#E5DDD2] transition-colors"
+            className="w-9 h-9 flex items-center justify-center rounded-lg text-[#6E6760] hover:text-[#262422] hover:bg-[#EEF1EC] border border-transparent hover:border-[#E5DDD2] transition-colors"
             title="Tetapan & Privasi"
             aria-label="Buka Tetapan"
           >
-            <Settings className="w-4 h-4" />
+            <Settings className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </div>

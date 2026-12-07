@@ -7,6 +7,8 @@ interface PhaseBadgeProps {
   size?: 'sm' | 'md' | 'lg';
   showDot?: boolean;
   className?: string;
+  /** Overrides the default phase label, e.g. to mark an estimate with an asterisk. */
+  label?: string;
 }
 
 export const PhaseBadge: React.FC<PhaseBadgeProps> = ({
@@ -14,6 +16,7 @@ export const PhaseBadge: React.FC<PhaseBadgeProps> = ({
   size = 'md',
   showDot = true,
   className = '',
+  label,
 }) => {
   if (!phase) {
     return (
@@ -48,7 +51,7 @@ export const PhaseBadge: React.FC<PhaseBadgeProps> = ({
           style={{ backgroundColor: config.accentColor }}
         />
       )}
-      <span>{config.label}</span>
+      <span>{label ?? config.label}</span>
     </span>
   );
 };

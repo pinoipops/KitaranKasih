@@ -68,7 +68,7 @@ export function getChartPhaseBands(period: PeriodEntry | null | undefined): Char
         bgClass: 'bg-[#EEF1EC]',
         borderClass: 'border-[#ECDCCB]',
         titleColorClass: 'text-[#8C5D39]',
-        rangeColorClass: 'text-[#A37E60]',
+        rangeColorClass: 'text-[#7A5A3E]',
       },
       {
         title: 'Haid (Pendarahan)',
@@ -84,7 +84,7 @@ export function getChartPhaseBands(period: PeriodEntry | null | undefined): Char
         bgClass: 'bg-[#F2F7F4]',
         borderClass: 'border-[#C8DBD1]',
         titleColorClass: 'text-[#2E4C3E]',
-        rangeColorClass: 'text-[#4A6B5B]',
+        rangeColorClass: 'text-[#3E5F4F]',
       },
     ];
   }
@@ -97,7 +97,7 @@ export function getChartPhaseBands(period: PeriodEntry | null | undefined): Char
       bgClass: 'bg-[#EEF1EC]',
       borderClass: 'border-[#ECDCCB]',
       titleColorClass: 'text-[#8C5D39]',
-      rangeColorClass: 'text-[#A37E60]',
+      rangeColorClass: 'text-[#7A5A3E]',
     },
     {
       title: 'Mula Haid (D1)',
@@ -113,7 +113,7 @@ export function getChartPhaseBands(period: PeriodEntry | null | undefined): Char
       bgClass: 'bg-[#F8F7F5]',
       borderClass: 'border-[#E2DED9]',
       titleColorClass: 'text-[#5C5650]',
-      rangeColorClass: 'text-[#7A746E]',
+      rangeColorClass: 'text-[#5C5650]',
     },
   ];
 }
@@ -271,7 +271,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
   // SVG Chart Geometry
   const width = 360;
   const height = 180;
-  const paddingLeft = 32;
+  const paddingLeft = 42;
   const paddingRight = 16;
   const paddingTop = 20;
   const paddingBottom = 30;
@@ -329,19 +329,19 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
     <div className="space-y-4 pb-4 px-4 pt-3">
       {/* Sample Data Disclaimer Banner */}
       {isSampleData && (
-        <div className="p-3 rounded-2xl bg-[#FFF6EB] border border-[#F0DCB8] text-xs text-[#8A561E] flex items-center justify-between shadow-xs">
+        <div className="p-3.5 rounded-xl bg-[#FFF6EB] border border-[#F0DCB8] text-[13px] text-[#8A561E] flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[#C47D2B] shrink-0" />
             <div>
               <strong className="font-semibold">Mod Data Contoh (Ilustrasi Ujian)</strong>
-              <p className="text-[11px] text-[#8C5D2A]">
+              <p className="text-xs text-[#7A5020]">
                 Data simulasi bagi tujuan penilaian visual graf prototaip.
               </p>
             </div>
           </div>
           <button
             onClick={onClearSampleData}
-            className="text-[11px] px-2.5 py-1 bg-white text-[#8C4A5E] border border-[#E3C4CD] rounded-lg font-medium hover:bg-[#F7EDF0] transition-colors"
+            className="shrink-0 text-xs px-3 py-2 bg-white text-[#8C4A5E] border border-[#E3C4CD] rounded-lg font-medium hover:bg-[#F7EDF0] transition-colors"
           >
             Padam Contoh
           </button>
@@ -352,89 +352,69 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
       <div className="tk-card-elevated p-4 bg-white space-y-3">
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="text-xl font-serif font-bold text-[#262422]">
+            <h2 className="text-2xl font-serif text-[#262422] leading-tight">
               Graf Kitaran
             </h2>
-            <p className="text-[11px] text-[#7A726A] mt-0.5">
+            <p className="text-xs text-[#6B645D] mt-1">
               Pola pemerhatian sebenar mengikut fasa kitaran haid
             </p>
           </div>
 
           <button
             onClick={onOpenQuickLog}
-            className="px-2.5 py-1.5 rounded-xl bg-[#F7EDF0] text-[#8C4A5E] border border-[#E3C7D0] text-xs font-semibold hover:bg-[#F5E1E8] transition-colors shadow-xs"
+            className="shrink-0 px-3 py-2 rounded-xl bg-[#F7EDF0] text-[#8C4A5E] border border-[#E3C7D0] text-[13px] font-semibold hover:bg-[#F5E1E8] transition-colors"
           >
             + Catat Hari Ini
           </button>
         </div>
 
-        {/* Category Pills (Matched to Mockup Screen 5: Simptom, Mood, Tenaga, Lain-lain) */}
-        <div className="grid grid-cols-4 gap-1.5 bg-[#F8F7F4] p-1 rounded-2xl border border-[#E2E5DE]">
-          <button
-            onClick={() => setActiveCategory('simptom')}
-            className={`py-2 px-1 text-center rounded-xl text-xs font-medium transition-all ${
-              activeCategory === 'simptom'
-                ? 'bg-[#8C4A5E] text-white shadow-xs font-semibold'
-                : 'text-[#6B645D] hover:text-[#262422]'
-            }`}
-          >
-            Simptom
-          </button>
-
-          <button
-            onClick={() => setActiveCategory('mood')}
-            className={`py-2 px-1 text-center rounded-xl text-xs font-medium transition-all ${
-              activeCategory === 'mood'
-                ? 'bg-[#8C4A5E] text-white shadow-xs font-semibold'
-                : 'text-[#6B645D] hover:text-[#262422]'
-            }`}
-          >
-            Mood
-          </button>
-
-          <button
-            onClick={() => setActiveCategory('tenaga')}
-            className={`py-2 px-1 text-center rounded-xl text-xs font-medium transition-all ${
-              activeCategory === 'tenaga'
-                ? 'bg-[#8C4A5E] text-white shadow-xs font-semibold'
-                : 'text-[#6B645D] hover:text-[#262422]'
-            }`}
-          >
-            Tenaga
-          </button>
-
-          {/* BUG-06 fix: label matches data — 'tidur' category shows sleep hours */}
-          <button
-            onClick={() => setActiveCategory('tidur')}
-            className={`py-2 px-1 text-center rounded-xl text-xs font-medium transition-all ${
-              activeCategory === 'tidur'
-                ? 'bg-[#8C4A5E] text-white shadow-xs font-semibold'
-                : 'text-[#6B645D] hover:text-[#262422]'
-            }`}
-          >
-            Tidur
-          </button>
+        <div
+          role="tablist"
+          aria-label="Jenis graf"
+          className="grid grid-cols-4 gap-1.5 bg-[#F8F7F4] p-1 rounded-2xl border border-[#E2E5DE]"
+        >
+          {([
+            ['simptom', 'Simptom'],
+            ['mood', 'Mood'],
+            ['tenaga', 'Tenaga'],
+            ['tidur', 'Tidur'],
+          ] as Array<[ChartCategory, string]>).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === key}
+              onClick={() => setActiveCategory(key)}
+              className={`py-2.5 px-1 text-center rounded-xl text-[13px] font-medium transition-colors ${
+                activeCategory === key
+                  ? 'bg-[#8C4A5E] text-white'
+                  : 'text-[#5C564F] hover:text-[#262422] hover:bg-white'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </div>
 
       {/* BUG-07 fix: Cycle selector UI — was orphaned state with no control */}
       {sortedPeriods.length > 1 && (
-        <div className="flex items-center justify-between bg-white rounded-2xl border border-[#E2E5DE] px-4 py-2.5 shadow-xs">
+        <div className="flex items-center justify-between bg-white rounded-2xl border border-[#E2E5DE] px-2 py-1.5">
           <button
             onClick={() => setSelectedCycleIndex(Math.min(safeCycleIndex + 1, sortedPeriods.length - 1))}
             disabled={safeCycleIndex >= sortedPeriods.length - 1}
-            className="p-1 rounded-lg text-[#8C4A5E] hover:bg-[#F7EDF0] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="w-10 h-10 flex items-center justify-center rounded-lg text-[#8C4A5E] hover:bg-[#F7EDF0] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             aria-label="Kitaran sebelum"
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
 
           <div className="text-center">
-            <span className="text-xs font-semibold text-[#262422]">
+            <span className="text-[13px] font-semibold text-[#262422]">
               {safeCycleIndex === 0 ? 'Kitaran Terkini' : `Kitaran ${sortedPeriods.length - safeCycleIndex} daripada ${sortedPeriods.length}`}
             </span>
             {selectedPeriod && (
-              <span className="text-[10px] text-[#7A726A] block">
+              <span className="text-xs text-[#6B645D] block">
                 D1: {formatShortMalayDate(selectedPeriod.startDate)}
               </span>
             )}
@@ -443,7 +423,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
           <button
             onClick={() => setSelectedCycleIndex(Math.max(safeCycleIndex - 1, 0))}
             disabled={safeCycleIndex <= 0}
-            className="p-1 rounded-lg text-[#8C4A5E] hover:bg-[#F7EDF0] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="w-10 h-10 flex items-center justify-center rounded-lg text-[#8C4A5E] hover:bg-[#F7EDF0] disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             aria-label="Kitaran selepas"
           >
             <ChevronRight className="w-4 h-4" />
@@ -455,10 +435,10 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
       <div className="tk-card p-4 space-y-3 bg-[#FFFDFB]">
         <div className="flex items-center justify-between border-b border-[#F0EAE2] pb-2.5">
           <div>
-            <h3 className="text-sm font-serif font-bold text-[#262422] capitalize">
+            <h3 className="text-lg font-serif text-[#262422] capitalize leading-tight">
               {activeCategory === 'tidur' ? 'Pola Tidur (Jam)' : `Pola ${activeCategory}`}
             </h3>
-            <p className="text-[11px] text-[#78716A]">
+            <p className="text-xs text-[#6B645D] mt-0.5">
               {hasPeriodOnset
                 ? `Penjajaran relatif hari D1 (${formatShortMalayDate(d1Date!)})`
                 : 'Paparan hari kalendar terkini'}
@@ -466,7 +446,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
           </div>
 
           <div className="text-right">
-            <span className="text-[11px] text-[#7A726A] block">
+            <span className="text-xs text-[#6B645D] block">
               Pemerhatian Direkod: <strong>{recordedObservationsCount}</strong> / {dataPoints.length}
             </span>
           </div>
@@ -474,9 +454,9 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
 
         {/* Relative Day Alignment Mode Alert if fallback */}
         {!hasPeriodOnset && (
-          <div className="p-2.5 rounded-xl bg-[#EEF1EC] border border-[#ECD9C5] text-xs text-[#7A5A38] flex items-center gap-2">
+          <div className="p-3 rounded-xl bg-[#EEF1EC] text-[#6B4B27] flex items-center gap-2.5">
             <Info className="w-4 h-4 shrink-0 text-[#B87A3E]" />
-            <span className="text-[11px]">
+            <span className="text-xs leading-snug">
               Tarikh mula haid (D1) belum direkodkan. Menayangkan pemerhatian harian kalendar.
             </span>
           </div>
@@ -484,7 +464,12 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
 
         {/* SVG Curve Chart Area */}
         <div className="w-full relative overflow-hidden pt-2 bg-white rounded-2xl p-2">
-          <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto overflow-visible">
+          <svg
+            viewBox={`0 0 ${width} ${height}`}
+            className="w-full max-w-[480px] mx-auto block h-auto overflow-visible"
+            role="img"
+            aria-label={`Graf ${activeCategory === 'tidur' ? 'tidur' : activeCategory}: ${recordedObservationsCount} daripada ${dataPoints.length} hari direkodkan`}
+          >
             <defs>
               <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#8C4A5E" stopOpacity="0.25" />
@@ -532,8 +517,8 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
                       x={paddingLeft - 4}
                       y={y + 3}
                       textAnchor="end"
-                      fontSize="9"
-                      fill="#8C847D"
+                      fontSize="10.5"
+                      fill="#6B645D"
                       style={{ fontFamily: 'var(--font-ui)' }}
                     >
                       {labels[level]}
@@ -629,11 +614,11 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
                 <text
                   key={`lbl-${i}`}
                   x={x}
-                  y={height - 10}
+                  y={height - 8}
                   textAnchor="middle"
-                  fontSize={isD1 ? '10' : '9'}
+                  fontSize={isD1 ? '11' : '10.5'}
                   fontWeight={isD1 ? 'bold' : 'normal'}
-                  fill={isD1 ? '#9E324E' : '#6E6760'}
+                  fill={isD1 ? '#9E324E' : '#5C564F'}
                   style={{ fontFamily: 'var(--font-ui)' }}
                 >
                   {pt.relativeLabel}
@@ -645,18 +630,18 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
 
         {/* Phase Region Markers Beneath Graph (Reflects recorded bleeding duration or neutral labels without assuming D5) */}
         {hasPeriodOnset && phaseBands.length > 0 && (
-          <div className="grid grid-cols-3 gap-1 pt-1 border-t border-[#F0EAE2] text-center">
+          <div className="grid grid-cols-3 gap-1.5 pt-3 border-t border-[#F0EAE2] text-center">
             {phaseBands.map((band, idx) => (
-              <div key={idx} className={`p-1.5 rounded-lg ${band.bgClass} border ${band.borderClass}`}>
-                <span className={`text-[10px] font-semibold ${band.titleColorClass} block`}>{band.title}</span>
-                <span className={`text-[9px] ${band.rangeColorClass}`}>{band.rangeLabel}</span>
+              <div key={idx} className={`p-2 rounded-lg ${band.bgClass} border ${band.borderClass}`}>
+                <span className={`text-xs font-semibold ${band.titleColorClass} block leading-tight`}>{band.title}</span>
+                <span className={`text-[11px] ${band.rangeColorClass} block mt-0.5`}>{band.rangeLabel}</span>
               </div>
             ))}
           </div>
         )}
 
         {/* Zero Data Fabrication Guarantee Note */}
-        <div className="p-2.5 rounded-xl bg-[#F8F7F4] border border-[#EBE3D8] text-[10px] text-[#7A726A] leading-relaxed">
+        <div className="p-3 rounded-xl bg-[#F8F7F4] text-xs text-[#5C564F] leading-relaxed">
           <span>Titik menandakan nilai yang direkodkan. Hari tanpa catatan ditandakan &apos;Tiada rekod&apos;. Jalur fasa di bawah menunjukkan fasa anggaran berdasarkan kalendar.</span>
         </div>
       </div>
