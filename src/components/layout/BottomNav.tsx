@@ -108,7 +108,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             onClick={() => setIsMoreMenuOpen(false)}
             aria-hidden="true"
           />
-          <div className="relative w-full max-w-md bg-[#FAF8F5] rounded-t-3xl border-t border-x border-[#EAE3DA] shadow-2xl p-5 mb-[58px] z-10 animate-in slide-in-from-bottom-5">
+          <div className="relative w-full max-w-md bg-[#FAF8F5] rounded-t-2xl border-t border-x border-[#EAE3DA] shadow-[0_-4px_24px_-4px_rgba(45,40,36,0.12)] p-5 mb-[58px] z-10 animate-in slide-in-from-bottom-5">
             <div className="flex items-center justify-between border-b border-[#EFE7DC] pb-3 mb-3">
               <div className="flex items-center gap-2">
                 <span className="w-2 h-2 rounded-full bg-[#7A223B]" />
@@ -131,7 +131,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   <button
                     key={item.id}
                     onClick={() => handleSelectMoreItem(item.id)}
-                    className={`w-full p-3 rounded-2xl border text-left flex items-center justify-between transition-all ${
+                    className={`w-full p-3 rounded-2xl border text-left flex items-center justify-between transition-all shadow-sm ${
                       isItemActive
                         ? 'bg-[#FAF0F3] border-[#E8CCD6] text-[#7A223B]'
                         : 'bg-white border-[#EAE3DA] text-[#423D38] hover:bg-[#FDFBF7]'
@@ -166,7 +166,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
       {/* Main Persistent Bottom Navigation (5 tabs) */}
       <nav
         aria-label="Navigasi Utama"
-        className="fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#ECE4DB] safe-area-pb"
+        className="fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#ECE4DB] safe-area-pb shadow-[0_-2px_12px_-2px_rgba(45,40,36,0.08)]"
       >
         <div className="max-w-md mx-auto flex items-center justify-around px-2 py-1.5 sm:py-2">
           {primaryTabs.map((tab) => {
