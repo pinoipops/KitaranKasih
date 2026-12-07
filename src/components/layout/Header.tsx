@@ -19,10 +19,10 @@ export const Header: React.FC<HeaderProps> = ({
   const todayStr = formatMalayDate(getTodayISO(), true);
 
   return (
-    <header className="sticky top-0 z-30 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-[#ECE4DB] px-4 py-3 transition-all">
+    <header className="sticky top-0 z-30 bg-[#FAF8F5]/90 backdrop-blur-md border-b border-[#ECE4DB] px-4 py-3 transition-all shadow-sm">
       <div className="max-w-md mx-auto flex items-center justify-between">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-[#7A223B] flex items-center justify-center text-white shadow-xs">
+          <div className="w-8 h-8 rounded-xl bg-[#7A223B] flex items-center justify-center text-white shadow-sm">
             <Heart className="w-4 h-4 fill-current text-[#F9EFF2]" />
           </div>
           <div>
@@ -45,7 +45,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center gap-1.5">
           <button
             onClick={onOpenQuickLog}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#FAF0F3] text-[#7A223B] border border-[#EACCD6] hover:bg-[#F5E1E8] transition-colors"
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#FAF0F3] text-[#7A223B] border border-[#EACCD6] hover:bg-[#F5E1E8] transition-colors shadow-sm"
             title="Catat Hari Ini"
           >
             <Sparkles className="w-3.5 h-3.5" />
