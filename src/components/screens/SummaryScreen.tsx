@@ -84,10 +84,11 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
                 ['Terpanjang', history.longestCycle, 'text-[#262422]'],
               ].map(([label, value, color]) => (
                 <div key={label as string} className="px-2">
-                  <dd className={`text-3xl font-serif leading-none ${color}`}>{value}</dd>
-                  <dt className="text-xs text-[#5C564F] mt-1.5">
-                    {label} <span className="text-[#6B645D]">· hari</span>
-                  </dt>
+                  <dd className={`text-3xl font-serif leading-none ${color}`}>
+                    {value}
+                    <span className="text-sm font-sans text-[#5C564F] ml-1">hari</span>
+                  </dd>
+                  <dt className="text-xs text-[#5C564F] mt-1.5">{label}</dt>
                 </div>
               ))}
             </dl>

@@ -21,10 +21,10 @@ export const Header: React.FC<HeaderProps> = ({
   const todayStr = formatMalayDate(getTodayISO(), true);
 
   return (
-    <header className="sticky top-0 z-30 bg-[#F8F7F4]/90 backdrop-blur-md border-b border-[#E2E5DE] px-4 py-3 transition-all shadow-sm">
-      <div className="max-w-md mx-auto flex items-center justify-between">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-[#8C4A5E] flex items-center justify-center text-white shadow-sm">
+    <header className="sticky top-0 z-30 h-[66px] flex items-center bg-[#F8F7F4]/90 backdrop-blur-md border-b border-[#E2E5DE] px-4 transition-all shadow-sm">
+      <div className="max-w-md w-full mx-auto flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 shrink-0 max-[400px]:hidden rounded-xl bg-[#8C4A5E] flex items-center justify-center text-white shadow-sm">
             <Heart className="w-4 h-4 fill-current text-[#F9EFF2]" />
           </div>
           <div>
@@ -33,13 +33,13 @@ export const Header: React.FC<HeaderProps> = ({
                 KitaranKasih
               </span>
               {isSampleData && (
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-[#FAF0E6] text-[#8C5D39] border border-[#ECDCCB] font-medium">
+                <span className="text-xs px-1.5 py-0.2 rounded bg-[#FAF0E6] text-[#8C5D39] border border-[#ECDCCB] font-medium">
                   Contoh
                 </span>
               )}
             </div>
-            <p className="text-[11px] text-[#78716A] flex items-center gap-1">
-              <span>{todayStr}</span>
+            <p className="text-xs text-[#6B645D] whitespace-nowrap">
+              <span>Hari ini {todayStr}</span>
             </p>
           </div>
         </div>

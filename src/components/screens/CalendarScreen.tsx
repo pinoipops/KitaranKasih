@@ -254,9 +254,9 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
                   {classInfo.isRecordedPeriod ? (
                     <span>Haid</span>
                   ) : classInfo.isEstimatedPeriod ? (
-                    <span className="text-[#8C4A5E]">Anggaran</span>
+                    <span className="text-[#8C4A5E]">Haid*</span>
                   ) : classInfo.estimatedPhase === 'ovulasi_anggaran' ? (
-                    <span className="text-[#5C4573]">Ovulasi</span>
+                    <span className="text-[#5C4573]">Ovulasi*</span>
                   ) : null}
                 </div>
               </button>
@@ -268,23 +268,23 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             <div className="flex items-center gap-1.5">
               <span className="w-3.5 h-3.5 rounded bg-[#8C4A5E] border border-[#753B4D] inline-block" />
-              <span>Haid Direkod (Sebenar)</span>
+              <span>Haid direkod</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-3.5 h-3.5 rounded bg-[#FCF2F4] border border-dashed border-[#D97D91] inline-block" />
-              <span>Haid Anggaran (Unjuran)</span>
+              <span>Haid dijangka*</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-3.5 h-3.5 rounded bg-[#F4EFF8] border border-[#D7CCE3] inline-block" />
-              <span>Fasa Ovulasi (Anggaran)</span>
+              <span>Fasa ovulasi*</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-[#8C4A5E] inline-block" />
-              <span>Ada Catatan Gejala</span>
+              <span>Ada catatan</span>
             </div>
           </div>
           <p className="text-xs text-[#6B645D] italic pt-1 leading-snug">
-            * Nota: Fasa ovulasi adalah anggaran kalendar berasaskan statistik lazim, bukan ujian biologi hormon.
+            * Berdasarkan kalendar dan purata, bukan ujian. Setiap orang berbeza.
           </p>
         </div>
       </div>
@@ -324,15 +324,15 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
             <span className="font-medium text-[#262422]">
               {selectedClassification.isRecordedPeriod ? (
                 <span className="text-[#8C4A5E] font-semibold">
-                  Haid Sebenar (Direkod)
+                  Haid direkod
                 </span>
               ) : selectedClassification.isEstimatedPeriod ? (
                 <span className="text-[#8C5D39] font-semibold">
-                  Anggaran Haid (Unjuran)
+                  Haid dijangka*
                 </span>
               ) : selectedClassification.estimatedPhase ? (
-                <span className="capitalize">
-                  {PHASE_CONFIG[selectedClassification.estimatedPhase].label}
+                <span>
+                  {PHASE_CONFIG[selectedClassification.estimatedPhase].label.replace(/\s*\(Anggaran\)/, '')}*
                 </span>
               ) : (
                 'Tiada data kitaran'

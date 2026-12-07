@@ -17,8 +17,9 @@ const TAB_TITLES: Record<ActiveTab, string> = {
   'hari-ini':     'Hari Ini',
   'kalender':     'Kalendar',
   'graf':         'Graf Gejala',
+  // 'catat' is the daily journal (Jurnal), matching the header button
   'panduan':      'Panduan Empati Suami',
-  'catat':        'Catat Pemerhatian',
+  'catat':        'Jurnal Harian',
   'ringkasan':    'Ringkasan Kitaran',
   'perbandingan': 'Perbandingan Kitaran',
   'pasangan':     'Catatan Pasangan',
@@ -54,7 +55,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       <div style={{ flex: 1 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <div style={{ fontSize: '11px', color: '#7A726A', fontWeight: 500 }}>
-            {todayStr}
+            Hari ini {todayStr}
           </div>
           {isSampleData && (
             <span

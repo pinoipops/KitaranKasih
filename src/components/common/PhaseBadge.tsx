@@ -31,7 +31,7 @@ export const PhaseBadge: React.FC<PhaseBadgeProps> = ({
   const config = PHASE_CONFIG[phase];
 
   const sizeClasses = {
-    sm: 'px-2 py-0.5 text-[11px] font-semibold',
+    sm: 'px-2 py-0.5 text-xs font-semibold',
     md: 'px-2.5 py-0.5 text-xs font-semibold',
     lg: 'px-3.5 py-1 text-sm font-semibold',
   };

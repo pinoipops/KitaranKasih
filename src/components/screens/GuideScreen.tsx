@@ -376,7 +376,7 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
               <span className="text-[13px] capitalize">{cfg.shortLabel.split(' ')[0]}</span>
               {isCurrent && (
                 <span
-                  className={`text-[10px] mt-0.5 px-1.5 rounded ${
+                  className={`text-xs mt-0.5 px-1.5 rounded ${
                     isSelected ? 'bg-white/20 text-white' : 'bg-[#F7EDF0] text-[#8C4A5E]'
                   }`}
                 >

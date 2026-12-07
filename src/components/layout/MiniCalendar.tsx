@@ -102,7 +102,7 @@ export const MiniCalendar: React.FC<MiniCalendarProps> = ({
         </span>
         <button
           onClick={onNavigateToCalendar}
-          className="text-[11px] font-semibold text-[#8C4A5E] hover:text-[#753B4D] transition-colors bg-transparent border-0 cursor-pointer p-0"
+          className="text-xs font-semibold text-[#8C4A5E] hover:text-[#753B4D] transition-colors bg-transparent border-0 cursor-pointer p-0"
         >
           Buka →
         </button>

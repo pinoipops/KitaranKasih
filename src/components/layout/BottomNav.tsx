@@ -156,11 +156,11 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                       </div>
                       <div>
                         <span className="text-xs font-semibold block">{item.label}</span>
-                        <span className="text-[10px] text-[#78716A]">{item.description}</span>
+                        <span className="text-xs text-[#78716A]">{item.description}</span>
                       </div>
                     </div>
                     {isItemActive && (
-                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#8C4A5E] text-white font-medium">
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-[#8C4A5E] text-white font-medium">
                         Aktif
                       </span>
                     )}
@@ -206,7 +206,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   />
                 </div>
                 <span
-                  className={`text-[10px] sm:text-[11px] mt-0.5 tracking-tight font-medium ${
+                  className={`text-[11px] sm:text-xs mt-0.5 tracking-tight font-medium ${
                     isTabActive ? 'font-semibold text-[#8C4A5E]' : ''
                   }`}
                 >

@@ -374,7 +374,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
           className="grid grid-cols-4 gap-1.5 bg-[#F8F7F4] p-1 rounded-2xl border border-[#E2E5DE]"
         >
           {([
-            ['simptom', 'Simptom'],
+            ['simptom', 'Gejala'],
             ['mood', 'Mood'],
             ['tenaga', 'Tenaga'],
             ['tidur', 'Tidur'],
@@ -436,7 +436,12 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
         <div className="flex items-center justify-between border-b border-[#F0EAE2] pb-2.5">
           <div>
             <h3 className="text-lg font-serif text-[#262422] capitalize leading-tight">
-              {activeCategory === 'tidur' ? 'Pola Tidur (Jam)' : `Pola ${activeCategory}`}
+              {{
+                simptom: 'Pola Gejala',
+                mood: 'Pola Mood',
+                tenaga: 'Pola Tenaga',
+                tidur: 'Pola Tidur (Jam)',
+              }[activeCategory]}
             </h3>
             <p className="text-xs text-[#6B645D] mt-0.5">
               {hasPeriodOnset
@@ -485,7 +490,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
               const severityLabels: Record<number, string> = {
                 5: 'Teruk',
                 4: 'Kuat',
-                3: 'Sederh.',
+                3: 'Sedang',
                 2: 'Ringan',
                 1: 'Min',
                 0: 'Tiada',
@@ -634,7 +639,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
             {phaseBands.map((band, idx) => (
               <div key={idx} className={`p-2 rounded-lg ${band.bgClass} border ${band.borderClass}`}>
                 <span className={`text-xs font-semibold ${band.titleColorClass} block leading-tight`}>{band.title}</span>
-                <span className={`text-[11px] ${band.rangeColorClass} block mt-0.5`}>{band.rangeLabel}</span>
+                <span className={`text-xs ${band.rangeColorClass} block mt-0.5`}>{band.rangeLabel}</span>
               </div>
             ))}
           </div>
@@ -642,7 +647,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
 
         {/* Zero Data Fabrication Guarantee Note */}
         <div className="p-3 rounded-xl bg-[#F8F7F4] text-xs text-[#5C564F] leading-relaxed">
-          <span>Titik menandakan nilai yang direkodkan. Hari tanpa catatan ditandakan &apos;Tiada rekod&apos;. Jalur fasa di bawah menunjukkan fasa anggaran berdasarkan kalendar.</span>
+          <span>Titik menandakan nilai yang direkodkan. Hari tanpa catatan ditandakan &apos;Tiada rekod&apos;. Jalur fasa di bawah ialah jangkaan berdasarkan kalendar*.</span>
         </div>
       </div>
     </div>

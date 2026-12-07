@@ -121,7 +121,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
                 {todayLog.mood ? (MOOD_LABEL[todayLog.mood] ?? todayLog.mood) : 'Mood tidak dicatat'}
               </span>
             </div>
-            <div className="flex items-center justify-between text-[11px] text-[#5C5854]">
+            <div className="flex items-center justify-between text-xs text-[#5C5854]">
               <span className="flex items-center gap-1.5">
                 Tenaga
                 <span
@@ -176,13 +176,13 @@ export const RightPanel: React.FC<RightPanelProps> = ({
               return (
                 <li key={n.id} className="flex gap-2">
                   <span
-                    className="w-6 h-6 shrink-0 rounded-full bg-[#8C4A5E] text-white text-[11px] font-bold flex items-center justify-center"
+                    className="w-6 h-6 shrink-0 rounded-full bg-[#8C4A5E] text-white text-xs font-bold flex items-center justify-center"
                     aria-hidden="true"
                   >
                     {(name || '?').charAt(0).toUpperCase()}
                   </span>
                   <div className="min-w-0">
-                    <div className="text-[11px] text-[#7A726A]">
+                    <div className="text-xs text-[#7A726A]">
                       {name} · {formatShortMalayDate(n.date)}
                     </div>
                     <p className="text-[12px] italic text-[#4A4440] line-clamp-2">{n.content}</p>
@@ -200,13 +200,13 @@ export const RightPanel: React.FC<RightPanelProps> = ({
         <div className="grid grid-cols-2 gap-2">
           {stats.map((s) => (
             <div key={s.label} className="rounded-xl bg-[#F8F7F4] border border-[#E2E5DE] p-2.5">
-              <div className="text-[10px] text-[#7A726A]">{s.label}</div>
+              <div className="text-xs text-[#7A726A]">{s.label}</div>
               <div className="text-[13px] font-semibold text-[#262422]">{s.value}</div>
             </div>
           ))}
         </div>
         {!hasAverage && (
-          <p className="text-[10px] text-[#7A726A] mt-2">
+          <p className="text-xs text-[#7A726A] mt-2">
             * Purata belum tersedia (&lt; 3 kitaran) — menggunakan tetapan rujukan.
           </p>
         )}

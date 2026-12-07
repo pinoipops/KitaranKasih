@@ -126,8 +126,8 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
               </h3>
               <p className="text-xs text-[#5C564F] mt-1">
                 {consent
-                  ? 'Hidup. Nota bertanda kongsi boleh dilihat pasangan.'
-                  : 'Mati. Semua catatan kekal peribadi.'}
+                  ? 'Dikongsi. Nota bertanda Dikongsi boleh dibaca pasangan.'
+                  : 'Tidak dikongsi. Semua catatan hanya anda yang boleh lihat.'}
               </p>
             </div>
           </div>
