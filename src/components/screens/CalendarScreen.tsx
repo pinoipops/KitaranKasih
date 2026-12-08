@@ -138,7 +138,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
       <div className="tk-card-elevated p-4 bg-white space-y-3">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-2xl font-serif text-ink leading-tight">
+            <h2 className="text-2xl font-serif text-ink leading-tight" aria-live="polite">
               {monthNamesMalay[currentMonthIndex]} {currentYear}
             </h2>
             <p className="text-xs text-ink-4 mt-0.5">
@@ -149,20 +149,20 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
           <div className="flex items-center gap-1">
             <button
               onClick={handleJumpToToday}
-              className="px-3 h-10 whitespace-nowrap text-[13px] font-medium rounded-lg text-plum bg-plum-soft hover:bg-[#F5E1E8] border border-plum-line transition-colors"
+              className="px-3 min-h-11 whitespace-nowrap text-[13px] font-medium rounded-lg text-plum bg-plum-soft hover:bg-[#F5E1E8] border border-plum-line transition-colors"
             >
               Hari Ini
             </button>
             <button
               onClick={handlePrevMonth}
-              className="w-10 h-10 flex items-center justify-center rounded-lg text-[#5E5852] hover:bg-mist transition-colors"
+              className="w-11 h-11 flex items-center justify-center rounded-lg text-ink-3 hover:bg-mist transition-colors"
               aria-label="Bulan sebelumnya"
             >
               <ChevronLeft className="w-5 h-5" aria-hidden="true" />
             </button>
             <button
               onClick={handleNextMonth}
-              className="w-10 h-10 flex items-center justify-center rounded-lg text-[#5E5852] hover:bg-mist transition-colors"
+              className="w-11 h-11 flex items-center justify-center rounded-lg text-ink-3 hover:bg-mist transition-colors"
               aria-label="Bulan seterusnya"
             >
               <ChevronRight className="w-5 h-5" aria-hidden="true" />
@@ -279,6 +279,14 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
               <span>Fasa ovulasi*</span>
             </div>
             <div className="flex items-center gap-1.5">
+              <span className="w-3.5 h-3.5 rounded bg-[#F2F7F4] inline-block" />
+              <span>Folikular*</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="w-3.5 h-3.5 rounded bg-[#FAF3EE] inline-block" />
+              <span>Luteal*</span>
+            </div>
+            <div className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-plum inline-block" />
               <span>Ada catatan</span>
             </div>
@@ -301,7 +309,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => handleOpenAddPeriod(selectedDate)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-[13px] font-medium bg-plum text-white hover:bg-plum-dark transition-colors"
+              className="flex items-center gap-1.5 px-3.5 min-h-11 rounded-xl text-[13px] font-medium bg-plum text-white hover:bg-plum-dark transition-colors"
             >
               {selectedClassification.isRecordedPeriod ? (
                 <>
@@ -320,7 +328,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
 
         <div className="p-3.5 rounded-xl bg-mist space-y-2 text-[13px]">
           <div className="flex items-center justify-between">
-            <span className="text-ink-3">Klasifikasi Hari:</span>
+            <span className="text-ink-3">Jenis hari:</span>
             <span className="font-medium text-ink">
               {selectedClassification.isRecordedPeriod ? (
                 <span className="text-plum font-semibold">
@@ -357,7 +365,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
             {selectedLog ? (
               <button
                 onClick={() => onSelectDateToLog(selectedDate)}
-                className="text-plum font-medium hover:underline flex items-center gap-1 py-1"
+                className="text-plum font-medium hover:underline flex items-center gap-1 min-h-11"
               >
                 <span>Mood: {selectedLog.mood || '-'}, Tenaga: {selectedLog.energyLevel || '-'}/5</span>
                 <Edit2 className="w-3 h-3" />
@@ -365,7 +373,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
             ) : (
               <button
                 onClick={() => onSelectDateToLog(selectedDate)}
-                className="text-plum hover:underline py-1"
+                className="text-plum hover:underline min-h-11"
               >
                 + Tambah Gejala / Mood
               </button>
@@ -417,9 +425,9 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
                 onChange={(e) => setPeriodIntensity(e.target.value as 'ringan' | 'sederhana' | 'banyak')}
                 className="w-full mt-1.5 px-3.5 py-3 bg-white rounded-xl border border-line-2 text-base sm:text-sm text-ink placeholder:text-[#9A9189] focus:outline-hidden focus:border-plum focus:ring-2 focus:ring-plum/20"
               >
-                <option value="ringan">Ringan (Light)</option>
-                <option value="sederhana">Sederhana (Medium)</option>
-                <option value="banyak">Banyak (Heavy)</option>
+                <option value="ringan">Ringan</option>
+                <option value="sederhana">Sederhana</option>
+                <option value="banyak">Banyak</option>
               </select>
             </div>
           </div>
@@ -451,7 +459,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
             <button
               type="button"
               onClick={() => setIsPeriodModalOpen(false)}
-              className="py-3 px-4 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5652] hover:bg-mist transition-colors"
+              className="py-3 px-4 min-h-11 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5652] hover:bg-mist transition-colors"
             >
               Batal
             </button>
