@@ -44,7 +44,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
   children,
 }) => (
   <div
-    className="h-screen w-screen overflow-hidden bg-[#F8F7F4] text-[#262422]"
+    className="h-screen w-screen overflow-hidden bg-paper text-ink"
     style={{
       display: 'grid',
       gridTemplateColumns: '228px minmax(0, 1fr) 300px',
@@ -68,7 +68,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
       onOpenSettings={onOpenSettings}
     />
 
-    <main className="overflow-y-auto bg-[#F8F7F4]" style={{ gridRow: '2', gridColumn: '2' }}>
+    <main className="overflow-y-auto bg-paper" style={{ gridRow: '2', gridColumn: '2' }}>
       <div className="max-w-3xl mx-auto w-full px-6 py-4">
         {children}
         <AppFooter showDisclaimer={activeTab === 'tetapan'} />

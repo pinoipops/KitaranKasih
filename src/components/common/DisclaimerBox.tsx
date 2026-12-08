@@ -25,7 +25,7 @@ export const DisclaimerBox: React.FC<DisclaimerBoxProps> = ({
         {showTechnicalPrivacy && (
           <div className="p-3 rounded-2xl bg-[#F7F4EF] border border-[#E5DDD2] text-xs text-[#5C554E] leading-relaxed space-y-2 shadow-sm">
             <div className="flex items-center gap-1.5 font-semibold text-[#3D3732]">
-              <Shield className="w-3.5 h-3.5 text-[#8C4A5E]" />
+              <Shield className="w-3.5 h-3.5 text-plum" />
               <span>Nota Teknikal Privasi & Had Laluan Ujian Rangkaian</span>
             </div>
             <p>
@@ -37,12 +37,12 @@ export const DisclaimerBox: React.FC<DisclaimerBoxProps> = ({
             <p className="text-xs text-[#7A726A]">
               Ujian ini tidak membuktikan tingkah laku bagi semua skrin, fungsi eksport/import atau semua keadaan aplikasi di luar laluan yang diuji.
             </p>
-            <div className="pt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#8C4A5E]">
+            <div className="pt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-plum">
               <a
                 href="https://developers.google.com/fonts/faq/privacy"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline hover:text-[#753B4D]"
+                className="underline hover:text-plum-dark"
               >
                 Soalan Lazim Privasi Google Fonts
               </a>
@@ -51,7 +51,7 @@ export const DisclaimerBox: React.FC<DisclaimerBoxProps> = ({
                 href="https://fonts.google.com/about"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline hover:text-[#753B4D]"
+                className="underline hover:text-plum-dark"
               >
                 Google Fonts — Tentang Perkhidmatan
               </a>
@@ -63,8 +63,8 @@ export const DisclaimerBox: React.FC<DisclaimerBoxProps> = ({
   }
 
   return (
-    <div className={`tk-card-elevated p-4 rounded-2xl bg-[#EEF1EC] border border-[#EBE1D5] text-[#6E5A4E] text-xs leading-relaxed flex items-start gap-3 ${className}`}>
-      <div className="p-1 rounded-full bg-[#F7EDF0] text-[#7A5A43] shrink-0 mt-0.5">
+    <div className={`tk-card-elevated p-4 rounded-2xl bg-mist border border-[#EBE1D5] text-[#6E5A4E] text-xs leading-relaxed flex items-start gap-3 ${className}`}>
+      <div className="p-1 rounded-full bg-plum-soft text-[#7A5A43] shrink-0 mt-0.5">
         <Info className="w-3.5 h-3.5" />
       </div>
       <div>

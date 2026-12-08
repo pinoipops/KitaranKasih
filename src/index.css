@@ -1,5 +1,22 @@
 @import "tailwindcss";
 
+/* Core palette as Tailwind colours: bg-plum, text-ink-3, border-line and so on. */
+@theme {
+  --color-plum: #8c4a5e;
+  --color-plum-dark: #753b4d;
+  --color-plum-soft: #f7edf0;
+  --color-plum-line: #e3c7d0;
+  --color-ink: #262422;
+  --color-ink-2: #4a443f;
+  --color-ink-3: #5c564f;
+  --color-ink-4: #6b645d;
+  --color-mist: #eef1ec;
+  --color-paper: #f8f7f4;
+  --color-line: #e2e5de;
+  --color-line-2: #d3d8ce;
+}
+
+
 @layer base {
   :root {
     /* Type system: Lobster Two (bold) = wordmark only, DM Serif Display = headings, DM Sans (variable) = everything else */
@@ -32,6 +49,7 @@
   }
 
   body {
+    text-wrap: pretty;
     font-family: var(--font-sans);
     background-color: var(--bg-app);
     color: var(--text-primary);

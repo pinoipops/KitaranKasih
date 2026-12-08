@@ -13,7 +13,7 @@ interface PartnerNotesScreenProps {
 }
 
 const fieldClass =
-  'w-full mt-1.5 px-3.5 py-3 bg-[#F8F7F4] rounded-xl border border-[#D3D8CE] text-base sm:text-sm text-[#262422] placeholder:text-[#8A837E] focus:outline-hidden focus:border-[#8C4A5E] focus:ring-2 focus:ring-[#8C4A5E]/20';
+  'w-full mt-1.5 px-3.5 py-3 bg-paper rounded-xl border border-line-2 text-base sm:text-sm text-ink placeholder:text-[#8A837E] focus:outline-hidden focus:border-plum focus:ring-2 focus:ring-plum/20';
 
 export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
   notes,
@@ -68,21 +68,21 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
   return (
     <div className="space-y-5 pb-4 px-4 pt-3">
       <section className="tk-card-elevated p-5 bg-white" aria-labelledby="pn-title">
-        <h2 id="pn-title" className="text-2xl font-serif text-[#262422] leading-tight lg:sr-only">
+        <h2 id="pn-title" className="text-2xl font-serif text-ink leading-tight lg:sr-only">
           Catatan Kasih Pasangan
         </h2>
-        <p className="text-[13px] text-[#5C564F] mt-1.5 leading-relaxed">
+        <p className="text-[13px] text-ink-3 mt-1.5 leading-relaxed">
           Ruang untuk menulis penghargaan, keperluan harian atau luahan hati. Catatan disimpan di peranti ini, dan sesiapa yang guna pelayar yang sama mungkin boleh melihatnya.
         </p>
 
-        <div className="mt-5 pt-5 border-t border-[#EEF1EC]">
+        <div className="mt-5 pt-5 border-t border-mist">
           <span id="pn-author" className="block text-xs font-medium text-[#4D4742] mb-1.5">
             Sedang menulis sebagai
           </span>
           <div
             role="group"
             aria-labelledby="pn-author"
-            className="grid grid-cols-2 gap-1 bg-[#F8F7F4] p-1 rounded-xl border border-[#D3D8CE]"
+            className="grid grid-cols-2 gap-1 bg-paper p-1 rounded-xl border border-line-2"
           >
             {(
               [
@@ -96,7 +96,7 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
                 aria-pressed={activeAuthorView === id}
                 onClick={() => setActiveAuthorView(id)}
                 className={`min-h-10 px-3 rounded-lg text-[13px] font-medium truncate transition-colors ${
-                  activeAuthorView === id ? 'bg-[#8C4A5E] text-white' : 'text-[#5C564F] hover:bg-[#EEF1EC]'
+                  activeAuthorView === id ? 'bg-plum text-white' : 'text-ink-3 hover:bg-mist'
                 }`}
               >
                 {name}
@@ -111,7 +111,7 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
           <div className="flex items-start gap-3">
             <span
               className={`w-9 h-9 shrink-0 flex items-center justify-center rounded-lg ${
-                consent ? 'bg-[#F2F7F4] text-[#2E4C3E]' : 'bg-[#F7EDF0] text-[#8C4A5E]'
+                consent ? 'bg-[#F2F7F4] text-[#2E4C3E]' : 'bg-plum-soft text-plum'
               }`}
             >
               {consent ? (
@@ -121,10 +121,10 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
               )}
             </span>
             <div>
-              <h3 id="pn-consent" className="font-serif text-xl leading-tight text-[#262422]">
+              <h3 id="pn-consent" className="font-serif text-xl leading-tight text-ink">
                 Kebenaran perkongsian
               </h3>
-              <p className="text-xs text-[#5C564F] mt-1">
+              <p className="text-xs text-ink-3 mt-1">
                 {consent
                   ? 'Dikongsi. Nota bertanda Dikongsi boleh dibaca pasangan.'
                   : 'Tidak dikongsi. Semua catatan hanya anda yang boleh lihat.'}
@@ -139,7 +139,7 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
             aria-labelledby="pn-consent"
             onClick={() => onToggleConsent(!consent)}
             className={`relative shrink-0 mt-1 w-12 h-7 rounded-full transition-colors ${
-              consent ? 'bg-[#8C4A5E]' : 'bg-[#C9C1B7]'
+              consent ? 'bg-plum' : 'bg-[#C9C1B7]'
             }`}
           >
             <span
@@ -150,15 +150,15 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
           </button>
         </div>
 
-        <ul className="border-t border-[#EEF1EC] pt-4 space-y-2.5 text-[13px] text-[#4A443F] leading-snug">
+        <ul className="border-t border-mist pt-4 space-y-2.5 text-[13px] text-ink-2 leading-snug">
           <li className="flex items-start gap-2.5">
-            <Lock className="w-4 h-4 mt-0.5 shrink-0 text-[#8C4A5E]" aria-hidden="true" />
+            <Lock className="w-4 h-4 mt-0.5 shrink-0 text-plum" aria-hidden="true" />
             <span>
               Nota hanya dipaparkan kepada pasangan jika penulis menanda &ldquo;Kongsi dengan pasangan&rdquo; dan kebenaran di atas dihidupkan.
             </span>
           </li>
           <li className="flex items-start gap-2.5">
-            <Smartphone className="w-4 h-4 mt-0.5 shrink-0 text-[#8C4A5E]" aria-hidden="true" />
+            <Smartphone className="w-4 h-4 mt-0.5 shrink-0 text-plum" aria-hidden="true" />
             <span>
               Perkongsian berlaku di peranti ini sahaja. Untuk berkongsi, kedua-duanya perlu guna peranti dan pelayar yang sama.
             </span>
@@ -168,13 +168,13 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
 
       <section className="tk-card p-5 space-y-3 bg-white" aria-labelledby="pn-notes">
         <div className="flex items-center justify-between gap-3">
-          <h3 id="pn-notes" className="font-serif text-xl leading-tight text-[#262422]">
+          <h3 id="pn-notes" className="font-serif text-xl leading-tight text-ink">
             Catatan ({visibleNotes.length})
           </h3>
           <button
             type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#8C4A5E] text-white text-[13px] font-semibold hover:bg-[#753B4D] transition-colors"
+            className="shrink-0 flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-plum text-white text-[13px] font-semibold hover:bg-plum-dark transition-colors"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
             <span>Tulis Catatan</span>
@@ -182,7 +182,7 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
         </div>
 
         {visibleNotes.length > 0 ? (
-          <ul className="divide-y divide-[#EEF1EC]">
+          <ul className="divide-y divide-mist">
             {visibleNotes.map((note) => {
               const isMine = note.author === activeAuthorView;
               const authorLabel = note.author === 'suami' ? husbandName : wifeName;
@@ -191,8 +191,8 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
                 <li key={note.id} className="py-4 first:pt-1 last:pb-1 space-y-2">
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <span className="text-sm font-semibold text-[#262422]">{authorLabel}</span>
-                      <span className="text-xs text-[#5C564F] block mt-0.5">
+                      <span className="text-sm font-semibold text-ink">{authorLabel}</span>
+                      <span className="text-xs text-ink-3 block mt-0.5">
                         {formatMalayDate(note.date)}
                       </span>
                     </div>
@@ -214,7 +214,7 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
                         <button
                           type="button"
                           onClick={() => setPendingDeleteId(note.id)}
-                          className="w-10 h-10 flex items-center justify-center rounded-lg text-[#94314C] hover:bg-[#F7EDF0] transition-colors"
+                          className="w-10 h-10 flex items-center justify-center rounded-lg text-[#94314C] hover:bg-plum-soft transition-colors"
                           title="Padam catatan"
                           aria-label="Padam catatan"
                         >
@@ -232,10 +232,10 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
             })}
           </ul>
         ) : (
-          <div className="py-8 px-4 text-center bg-[#F8F7F4] rounded-xl space-y-2">
+          <div className="py-8 px-4 text-center bg-paper rounded-xl space-y-2">
             <Heart className="w-6 h-6 mx-auto text-[#C97B8E]" aria-hidden="true" />
-            <p className="text-sm font-medium text-[#4A443F]">Belum ada catatan</p>
-            <p className="text-[13px] text-[#5C564F] max-w-xs mx-auto leading-snug">
+            <p className="text-sm font-medium text-ink-2">Belum ada catatan</p>
+            <p className="text-[13px] text-ink-3 max-w-xs mx-auto leading-snug">
               Mulakan dengan satu penghargaan ringkas untuk menceriakan hari pasangan.
             </p>
           </div>
@@ -286,7 +286,7 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
               type="checkbox"
               checked={isShared}
               onChange={(e) => setIsShared(e.target.checked)}
-              className="mt-0.5 w-4 h-4 rounded accent-[#8C4A5E]"
+              className="mt-0.5 w-4 h-4 rounded accent-plum"
             />
             <span className="text-[13px] text-[#4A3C32] leading-snug">
               <strong>Kongsi dengan pasangan.</strong> Pasangan boleh membaca catatan ini jika kebenaran perkongsian dihidupkan. Jika tidak ditanda, catatan kekal peribadi.
@@ -297,13 +297,13 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
             <button
               type="button"
               onClick={() => setIsAddModalOpen(false)}
-              className="py-3 px-5 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5650] hover:bg-[#EEF1EC] transition-colors"
+              className="py-3 px-5 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5650] hover:bg-mist transition-colors"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="flex-1 py-3 px-4 rounded-xl bg-[#8C4A5E] text-white text-sm font-semibold hover:bg-[#753B4D] transition-colors flex items-center justify-center gap-2"
+              className="flex-1 py-3 px-4 rounded-xl bg-plum text-white text-sm font-semibold hover:bg-plum-dark transition-colors flex items-center justify-center gap-2"
             >
               <Send className="w-4 h-4" aria-hidden="true" />
               <span>Simpan Catatan</span>
@@ -322,7 +322,7 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
           <button
             type="button"
             onClick={() => setPendingDeleteId(null)}
-            className="flex-1 py-3 px-4 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5650] hover:bg-[#EEF1EC] transition-colors"
+            className="flex-1 py-3 px-4 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5650] hover:bg-mist transition-colors"
           >
             Batal
           </button>

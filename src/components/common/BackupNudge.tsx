@@ -35,14 +35,14 @@ export const BackupNudge: React.FC<BackupNudgeProps> = ({ recordCount, isSampleD
       className="tk-card p-4 bg-[#FFFDFB] flex items-start gap-3"
       aria-labelledby="backup-nudge-title"
     >
-      <span className="w-9 h-9 shrink-0 flex items-center justify-center rounded-lg bg-[#EEF1EC] text-[#2E4C3E]">
+      <span className="w-9 h-9 shrink-0 flex items-center justify-center rounded-lg bg-mist text-[#2E4C3E]">
         <Download className="w-[18px] h-[18px]" aria-hidden="true" />
       </span>
       <div className="flex-1 min-w-0">
-        <h3 id="backup-nudge-title" className="font-serif text-lg leading-tight text-[#262422]">
+        <h3 id="backup-nudge-title" className="font-serif text-lg leading-tight text-ink">
           Simpan salinan data anda
         </h3>
-        <p className="text-[13px] text-[#4A443F] leading-snug mt-1">
+        <p className="text-[13px] text-ink-2 leading-snug mt-1">
           Data hanya ada dalam pelayar ini. Jika pelayar dibersihkan, rekod akan hilang.
         </p>
         <div className="flex flex-wrap gap-2 mt-3">
@@ -52,7 +52,7 @@ export const BackupNudge: React.FC<BackupNudgeProps> = ({ recordCount, isSampleD
               downloadBackup(today);
               setHidden(true);
             }}
-            className="min-h-10 px-4 rounded-xl bg-[#8C4A5E] text-white text-[13px] font-semibold hover:bg-[#753B4D] transition-colors"
+            className="min-h-10 px-4 rounded-xl bg-plum text-white text-[13px] font-semibold hover:bg-plum-dark transition-colors"
           >
             Eksport sekarang
           </button>
@@ -62,7 +62,7 @@ export const BackupNudge: React.FC<BackupNudgeProps> = ({ recordCount, isSampleD
               snoozeBackupNudge(addDays(today, BACKUP_SNOOZE_DAYS));
               setHidden(true);
             }}
-            className="min-h-10 px-4 rounded-xl text-[13px] font-medium text-[#5C564F] hover:bg-[#EEF1EC] transition-colors"
+            className="min-h-10 px-4 rounded-xl text-[13px] font-medium text-ink-3 hover:bg-mist transition-colors"
           >
             Nanti
           </button>

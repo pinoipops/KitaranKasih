@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
-import { CalendarPlus, Check, ChevronLeft, Download, HardDrive, Save, Trash2, Upload } from 'lucide-react';
-import { UserSettings } from '../../types/cycle';
+import { CalendarPlus, Check, ChevronLeft, Download, HardDrive, Link2, Save, Share2, Trash2, Upload } from 'lucide-react';
+import { PartnerNote, PeriodEntry, UserSettings } from '../../types/cycle';
+import { buildShareUrl, buildSnapshot } from '../../utils/shareLink';
 import { importDataFromJSON } from '../../utils/storage';
 import { downloadBackup } from '../../utils/backup';
 import { downloadDailyReminder } from '../../utils/reminderIcs';
@@ -9,6 +10,9 @@ import { Modal } from '../common/Modal';
 
 interface SettingsScreenProps {
   settings: UserSettings;
+  periods: PeriodEntry[];
+  partnerNotes: PartnerNote[];
+  today: string;
   isSampleData: boolean;
   onUpdateSettings: (newSettings: Partial<UserSettings>) => void;
   onLoadSampleData: () => void;
@@ -18,10 +22,10 @@ interface SettingsScreenProps {
 }
 
 const fieldClass =
-  'w-full mt-1.5 px-3.5 py-3 bg-[#F8F7F4] rounded-xl border border-[#D3D8CE] text-base sm:text-sm text-[#262422] focus:outline-hidden focus:border-[#8C4A5E] focus:ring-2 focus:ring-[#8C4A5E]/20';
+  'w-full mt-1.5 px-3.5 py-3 bg-paper rounded-xl border border-line-2 text-base sm:text-sm text-ink focus:outline-hidden focus:border-plum focus:ring-2 focus:ring-plum/20';
 
 const outlineBtn =
-  'min-h-11 px-3 rounded-xl border border-[#D3D8CE] text-[13px] font-medium text-[#4A443F] hover:bg-[#F8F7F4] transition-colors flex items-center justify-center gap-2';
+  'min-h-11 px-3 rounded-xl border border-line-2 text-[13px] font-medium text-ink-2 hover:bg-paper transition-colors flex items-center justify-center gap-2';
 
 interface ToggleRowProps {
   id: string;
@@ -34,10 +38,10 @@ interface ToggleRowProps {
 const ToggleRow: React.FC<ToggleRowProps> = ({ id, label, hint, checked, onChange }) => (
   <div className="flex items-center justify-between gap-4 py-3.5 first:pt-0 last:pb-0">
     <div>
-      <span id={id} className="text-sm font-medium text-[#262422] block">
+      <span id={id} className="text-sm font-medium text-ink block">
         {label}
       </span>
-      <span className="text-xs text-[#5C564F] block mt-0.5 leading-snug">{hint}</span>
+      <span className="text-xs text-ink-3 block mt-0.5 leading-snug">{hint}</span>
     </div>
     <button
       type="button"
@@ -45,8 +49,8 @@ const ToggleRow: React.FC<ToggleRowProps> = ({ id, label, hint, checked, onChang
       aria-checked={checked}
       aria-labelledby={id}
       onClick={() => onChange(!checked)}
-      className={`relative shrink-0 w-12 h-7 rounded-full transition-colors ${
-        checked ? 'bg-[#8C4A5E]' : 'bg-[#C9C1B7]'
+      className={`relative shrink-0 w-12 h-7 rounded-full transition-colors before:content-[''] before:absolute before:-inset-x-1 before:-inset-y-2 ${
+        checked ? 'bg-plum' : 'bg-[#C9C1B7]'
       }`}
     >
       <span
@@ -60,6 +64,9 @@ const ToggleRow: React.FC<ToggleRowProps> = ({ id, label, hint, checked, onChang
 
 export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   settings,
+  periods,
+  partnerNotes,
+  today,
   isSampleData,
   onUpdateSettings,
   onLoadSampleData,
@@ -80,6 +87,36 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   const [isSampleConfirmOpen, setIsSampleConfirmOpen] = useState(false);
   const [importError, setImportError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [shareStatus, setShareStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
+  const canNativeShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+
+  const makeShareUrl = () =>
+    buildShareUrl(
+      window.location.origin + window.location.pathname,
+      buildSnapshot(settings, periods, partnerNotes, today)
+    );
+
+  const handleCopyShareLink = async () => {
+    try {
+      await navigator.clipboard.writeText(makeShareUrl());
+      setShareStatus('copied');
+    } catch {
+      setShareStatus('failed');
+    }
+    setTimeout(() => setShareStatus('idle'), 2500);
+  };
+
+  const handleNativeShare = async () => {
+    try {
+      await navigator.share({
+        title: 'KitaranKasih',
+        text: `${settings.wifeName} berkongsi kitarannya dengan anda.`,
+        url: makeShareUrl(),
+      });
+    } catch {
+      /* the user closed the share sheet */
+    }
+  };
 
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
@@ -144,7 +181,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       <button
         type="button"
         onClick={onBack}
-        className="lg:hidden inline-flex items-center gap-1 min-h-10 text-[13px] text-[#5C564F] hover:text-[#262422] pr-3 -ml-1 pl-1 rounded-lg hover:bg-[#EEF1EC] transition-colors"
+        className="lg:hidden inline-flex items-center gap-1 min-h-10 text-[13px] text-ink-3 hover:text-ink pr-3 -ml-1 pl-1 rounded-lg hover:bg-mist transition-colors"
       >
         <ChevronLeft className="w-4 h-4" aria-hidden="true" />
         <span>Kembali</span>
@@ -152,14 +189,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
       <form onSubmit={handleSaveSettings} className="space-y-5">
         <section className="tk-card-elevated p-5 bg-white" aria-labelledby="st-title">
-          <h2 id="st-title" className="text-2xl font-serif text-[#262422] leading-tight lg:sr-only">
+          <h2 id="st-title" className="text-2xl font-serif text-ink leading-tight lg:sr-only">
             Tetapan &amp; Privasi
           </h2>
-          <p className="text-[13px] text-[#5C564F] mt-1.5 leading-relaxed">
+          <p className="text-[13px] text-ink-3 mt-1.5 leading-relaxed">
             Tekan Simpan selepas mengubah mana-mana tetapan di bawah.
           </p>
 
-          <div className="mt-5 pt-5 border-t border-[#EEF1EC] grid sm:grid-cols-2 gap-4">
+          <div className="mt-5 pt-5 border-t border-mist grid sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="st-wife" className="block text-xs font-medium text-[#4D4742]">
                 Panggilan isteri
@@ -190,10 +227,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         </section>
 
         <section className="tk-card p-5 bg-white" aria-labelledby="st-cycle-title">
-          <h3 id="st-cycle-title" className="font-serif text-xl leading-tight text-[#262422]">
+          <h3 id="st-cycle-title" className="font-serif text-xl leading-tight text-ink">
             Tetapan kitaran
           </h3>
-          <p className="text-xs text-[#5C564F] mt-1 leading-relaxed">
+          <p className="text-xs text-ink-3 mt-1 leading-relaxed">
             Digunakan sebagai asas sehingga 3 kitaran lengkap direkodkan.
           </p>
 
@@ -213,17 +250,17 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                   onChange={(e) => f.set(Number(e.target.value))}
                   className={fieldClass}
                 />
-                <span className="text-xs text-[#5C564F] mt-1 block">hari</span>
+                <span className="text-xs text-ink-3 mt-1 block">hari</span>
               </div>
             ))}
           </div>
         </section>
 
         <section className="tk-card p-5 bg-white" aria-labelledby="st-privacy-title">
-          <h3 id="st-privacy-title" className="font-serif text-xl leading-tight text-[#262422] mb-4">
+          <h3 id="st-privacy-title" className="font-serif text-xl leading-tight text-ink mb-4">
             Privasi &amp; perkongsian
           </h3>
-          <div className="divide-y divide-[#EEF1EC]">
+          <div className="divide-y divide-mist">
             <ToggleRow
               id="st-consent"
               label="Kebenaran perkongsian catatan"
@@ -244,17 +281,17 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             onClick={() => downloadDailyReminder(getTodayISO())}
             className={`${outlineBtn} w-full mt-4`}
           >
-            <CalendarPlus className="w-4 h-4 text-[#8C4A5E]" aria-hidden="true" />
+            <CalendarPlus className="w-4 h-4 text-plum" aria-hidden="true" />
             <span>Tambah peringatan harian ke kalendar telefon</span>
           </button>
-          <p className="text-xs text-[#5C564F] mt-2 leading-snug">
+          <p className="text-xs text-ink-3 mt-2 leading-snug">
             Memuat turun fail .ics (8 pagi setiap hari). Buka fail itu untuk menambahkannya ke kalendar telefon anda.
           </p>
         </section>
 
         <button
           type="submit"
-          className="w-full min-h-12 px-4 rounded-xl bg-[#8C4A5E] text-white text-sm font-semibold hover:bg-[#753B4D] transition-colors flex items-center justify-center gap-2"
+          className="w-full min-h-12 px-4 rounded-xl bg-plum text-white text-sm font-semibold hover:bg-plum-dark transition-colors flex items-center justify-center gap-2"
         >
           {savedSuccess ? (
             <>
@@ -273,13 +310,49 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         </span>
       </form>
 
+      <section className="tk-card p-5 bg-white" aria-labelledby="st-share-title">
+        <h3 id="st-share-title" className="font-serif text-xl leading-tight text-ink">
+          Kongsi dengan suami
+        </h3>
+        <p className="text-[13px] text-ink-2 leading-relaxed mt-2">
+          Hantar pautan supaya suami nampak fasa kitaran dan tindakan hari ini di telefonnya sendiri. Salinan baca sahaja, dan log harian anda tidak disertakan.
+          {settings.partnerSharingConsent
+            ? ' Nota yang anda tanda Dikongsi turut disertakan.'
+            : ' Nota tidak disertakan kerana perkongsian catatan dimatikan.'}
+        </p>
+        <div className="grid sm:grid-cols-2 gap-2 mt-4">
+          <button type="button" onClick={handleCopyShareLink} className={outlineBtn}>
+            {shareStatus === 'copied' ? (
+              <Check className="w-4 h-4 text-[#3E6B52]" aria-hidden="true" />
+            ) : (
+              <Link2 className="w-4 h-4 text-plum" aria-hidden="true" />
+            )}
+            <span>{shareStatus === 'copied' ? 'Pautan disalin' : 'Salin pautan kongsi'}</span>
+          </button>
+          {canNativeShare && (
+            <button type="button" onClick={handleNativeShare} className={outlineBtn}>
+              <Share2 className="w-4 h-4 text-[#4A6B5B]" aria-hidden="true" />
+              <span>Hantar melalui aplikasi lain</span>
+            </button>
+          )}
+        </div>
+        {shareStatus === 'failed' && (
+          <p role="alert" className="text-[13px] text-[#A8324E] mt-2">
+            Tidak dapat menyalin pautan. Cuba sekali lagi.
+          </p>
+        )}
+        <p className="text-xs text-ink-3 mt-3 leading-snug">
+          Sesiapa yang memegang pautan ini boleh melihat tarikh kitaran anda, jadi hantar kepada suami sahaja. Pautan tidak disimpan di mana-mana pelayan. Kongsi semula selepas anda mengemas kini tarikh haid.
+        </p>
+      </section>
+
       <section className="tk-card p-5 space-y-5 bg-white" aria-labelledby="st-data-title">
         <div>
-          <h3 id="st-data-title" className="font-serif text-xl leading-tight text-[#262422]">
+          <h3 id="st-data-title" className="font-serif text-xl leading-tight text-ink">
             Data anda
           </h3>
-          <p className="flex items-start gap-2 text-[13px] text-[#4A443F] leading-relaxed mt-2">
-            <HardDrive className="w-4 h-4 mt-0.5 shrink-0 text-[#6B645D]" aria-hidden="true" />
+          <p className="flex items-start gap-2 text-[13px] text-ink-2 leading-relaxed mt-2">
+            <HardDrive className="w-4 h-4 mt-0.5 shrink-0 text-ink-4" aria-hidden="true" />
             <span>
               Semua data disimpan dalam pelayar peranti ini sahaja. Tiada pelayan, penjejak atau awan. Eksport salinan JSON sekali-sekala sebagai sandaran.
             </span>
@@ -288,7 +361,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
         <div className="grid sm:grid-cols-2 gap-2">
           <button type="button" onClick={handleExportJSON} className={outlineBtn}>
-            <Download className="w-4 h-4 text-[#8C4A5E]" aria-hidden="true" />
+            <Download className="w-4 h-4 text-plum" aria-hidden="true" />
             <span>Eksport Data (JSON)</span>
           </button>
           <button type="button" onClick={handleImportClick} className={outlineBtn}>
@@ -310,10 +383,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           )}
         </div>
 
-        <div className="pt-5 border-t border-[#EEF1EC] flex items-center justify-between gap-4">
+        <div className="pt-5 border-t border-mist flex items-center justify-between gap-4">
           <div>
-            <span className="text-sm font-medium text-[#262422] block">Data contoh</span>
-            <span className="text-xs text-[#5C564F] block mt-0.5 leading-snug">
+            <span className="text-sm font-medium text-ink block">Data contoh</span>
+            <span className="text-xs text-ink-3 block mt-0.5 leading-snug">
               Muatkan 3 kitaran contoh untuk cuba graf dan ringkasan.
             </span>
           </div>
@@ -321,7 +394,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             <button
               type="button"
               onClick={onClearSampleData}
-              className="shrink-0 min-h-10 px-3.5 rounded-xl border border-[#E3C7D0] text-[13px] font-medium text-[#94314C] hover:bg-[#F7EDF0] transition-colors"
+              className="shrink-0 min-h-11 px-3.5 rounded-xl border border-plum-line text-[13px] font-medium text-[#94314C] hover:bg-plum-soft transition-colors"
             >
               Padam Contoh
             </button>
@@ -329,23 +402,23 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             <button
               type="button"
               onClick={() => setIsSampleConfirmOpen(true)}
-              className="shrink-0 min-h-10 px-3.5 rounded-xl bg-[#F7EDF0] text-[13px] font-medium text-[#8C4A5E] border border-[#E3C7D0] hover:bg-[#F5E1E8] transition-colors"
+              className="shrink-0 min-h-11 px-3.5 rounded-xl bg-plum-soft text-[13px] font-medium text-plum border border-plum-line hover:bg-[#F5E1E8] transition-colors"
             >
               Muat Contoh
             </button>
           )}
         </div>
 
-        <div className="pt-5 border-t border-[#EEF1EC]">
+        <div className="pt-5 border-t border-mist">
           <button
             type="button"
             onClick={() => setIsResetConfirmOpen(true)}
-            className="w-full min-h-11 px-3 rounded-xl border border-[#F0CCD4] text-[13px] text-[#A8324E] hover:bg-[#F7EDF0] transition-colors flex items-center justify-center gap-2 font-medium"
+            className="w-full min-h-11 px-3 rounded-xl border border-[#F0CCD4] text-[13px] text-[#A8324E] hover:bg-plum-soft transition-colors flex items-center justify-center gap-2 font-medium"
           >
             <Trash2 className="w-4 h-4" aria-hidden="true" />
             <span>Padam Semua Data</span>
           </button>
-          <p className="text-xs text-[#5C564F] mt-2 text-center">
+          <p className="text-xs text-ink-3 mt-2 text-center">
             Memadam semua rekod dan tetapan di peranti ini.
           </p>
         </div>
@@ -357,14 +430,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         title="Muat data contoh?"
         subtitle="Data sedia ada akan diganti."
       >
-        <p className="text-sm text-[#4A443F] leading-relaxed mb-4">
+        <p className="text-sm text-ink-2 leading-relaxed mb-4">
           Rekod, catatan dan tetapan anda sekarang akan diganti dengan data contoh. Eksport dahulu jika anda mahu menyimpannya.
         </p>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => setIsSampleConfirmOpen(false)}
-            className="flex-1 py-3 px-4 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5650] hover:bg-[#EEF1EC] transition-colors"
+            className="flex-1 py-3 px-4 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5650] hover:bg-mist transition-colors"
           >
             Batal
           </button>
@@ -374,7 +447,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               setIsSampleConfirmOpen(false);
               onLoadSampleData();
             }}
-            className="flex-1 py-3 px-4 rounded-xl bg-[#8C4A5E] text-white text-sm font-semibold hover:bg-[#753B4D] transition-colors"
+            className="flex-1 py-3 px-4 rounded-xl bg-plum text-white text-sm font-semibold hover:bg-plum-dark transition-colors"
           >
             Muat Contoh
           </button>
@@ -387,14 +460,14 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         title="Padam semua data?"
         subtitle="Tindakan ini tidak boleh diundur."
       >
-        <p className="text-sm text-[#4A443F] leading-relaxed mb-4">
+        <p className="text-sm text-ink-2 leading-relaxed mb-4">
           Semua rekod kitaran, catatan harian dan tetapan KitaranKasih pada peranti ini akan dipadam sepenuhnya. Eksport dahulu jika anda mahu menyimpan salinan.
         </p>
         <div className="flex gap-2">
           <button
             type="button"
             onClick={() => setIsResetConfirmOpen(false)}
-            className="flex-1 py-3 px-4 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5650] hover:bg-[#EEF1EC] transition-colors"
+            className="flex-1 py-3 px-4 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5650] hover:bg-mist transition-colors"
           >
             Batal
           </button>

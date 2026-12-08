@@ -154,7 +154,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
 
   const moodLabel = moodOptions.find((o) => o.id === mood)?.label ?? '';
   const inputClass =
-    'w-full px-3.5 py-3 bg-[#F8F7F4] rounded-xl border border-[#D3D8CE] text-base sm:text-sm text-[#262422] placeholder:text-[#8A837E] focus:outline-hidden focus:border-[#8C4A5E] focus:ring-2 focus:ring-[#8C4A5E]/20';
+    'w-full px-3.5 py-3 bg-paper rounded-xl border border-line-2 text-base sm:text-sm text-ink placeholder:text-[#8A837E] focus:outline-hidden focus:border-plum focus:ring-2 focus:ring-plum/20';
 
   return (
     <div className="space-y-4 pb-4 px-4 pt-3">
@@ -162,7 +162,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1 text-[13px] text-[#5C5650] hover:text-[#262422] min-h-10 px-2.5 -ml-2.5 rounded-lg hover:bg-[#EEF1EC] transition-colors"
+          className="inline-flex items-center gap-1 text-[13px] text-[#5C5650] hover:text-ink min-h-10 px-2.5 -ml-2.5 rounded-lg hover:bg-mist transition-colors"
         >
           <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           <span>Kembali</span>
@@ -172,7 +172,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
           <button
             type="button"
             onClick={handleDelete}
-            className="w-10 h-10 flex items-center justify-center rounded-lg text-[#94314C] hover:bg-[#F7EDF0] transition-colors"
+            className="w-10 h-10 flex items-center justify-center rounded-lg text-[#94314C] hover:bg-plum-soft transition-colors"
             title="Padam Catatan Hari Ini"
             aria-label="Padam catatan ini"
           >
@@ -182,13 +182,13 @@ export const LogScreen: React.FC<LogScreenProps> = ({
       </div>
 
       <div className="px-1">
-        <h2 className="text-2xl font-serif text-[#262422] leading-tight">
+        <h2 className="text-2xl font-serif text-ink leading-tight">
           {currentLog ? 'Kemaskini Catatan' : 'Catatan Pemerhatian'}
         </h2>
-        <p className="text-[13px] text-[#5C564F] mt-1">{formatMalayDate(selectedDate, true)}</p>
+        <p className="text-[13px] text-ink-3 mt-1">{formatMalayDate(selectedDate, true)}</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="tk-card bg-white divide-y divide-[#EEF1EC]">
+      <form onSubmit={handleSubmit} className="tk-card bg-white divide-y divide-mist">
         <section className="p-5 grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="log-date" className="block text-xs font-medium text-[#4D4742] mb-1.5">
@@ -211,7 +211,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
             <div
               role="group"
               aria-labelledby="log-author"
-              className="grid grid-cols-2 gap-1 bg-[#F8F7F4] p-1 rounded-xl border border-[#D3D8CE]"
+              className="grid grid-cols-2 gap-1 bg-paper p-1 rounded-xl border border-line-2"
             >
               {(
                 [
@@ -225,7 +225,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
                   aria-pressed={author === id}
                   onClick={() => handleAuthorChange(id)}
                   className={`min-h-10 px-3 rounded-lg text-[13px] font-medium truncate transition-colors ${
-                    author === id ? 'bg-[#8C4A5E] text-white' : 'text-[#5C564F] hover:bg-[#EEF1EC]'
+                    author === id ? 'bg-plum text-white' : 'text-ink-3 hover:bg-mist'
                   }`}
                 >
                   {name}
@@ -237,11 +237,11 @@ export const LogScreen: React.FC<LogScreenProps> = ({
 
         <section className="p-5 space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="font-serif text-lg text-[#262422] flex items-center gap-2">
-              <Smile className="w-[18px] h-[18px] text-[#8C4A5E]" aria-hidden="true" />
+            <h3 className="font-serif text-lg text-ink flex items-center gap-2">
+              <Smile className="w-[18px] h-[18px] text-plum" aria-hidden="true" />
               <span>Mood hari ini</span>
             </h3>
-            <span className="text-[13px] text-[#5C564F]" aria-live="polite">
+            <span className="text-[13px] text-ink-3" aria-live="polite">
               {moodLabel}
             </span>
           </div>
@@ -258,8 +258,8 @@ export const LogScreen: React.FC<LogScreenProps> = ({
                   onClick={() => setMood(opt.id)}
                   className={`min-h-16 py-2 px-1 rounded-xl text-center flex flex-col items-center justify-center gap-1.5 border transition-colors ${
                     isSelected
-                      ? 'bg-[#F7EDF0] border-[#8C4A5E] text-[#8C4A5E] font-semibold'
-                      : 'bg-[#F8F7F4] border-[#E2E5DE] text-[#5C564F] hover:bg-[#EEF1EC]'
+                      ? 'bg-plum-soft border-plum text-plum font-semibold'
+                      : 'bg-paper border-line text-ink-3 hover:bg-mist'
                   }`}
                 >
                   <Icon className="w-5 h-5" aria-hidden="true" />
@@ -272,7 +272,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
 
         <section className="p-5 space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <h3 id="log-energy-title" className="font-serif text-lg text-[#262422] flex items-center gap-2">
+            <h3 id="log-energy-title" className="font-serif text-lg text-ink flex items-center gap-2">
               <Zap className="w-[18px] h-[18px] text-[#965636]" aria-hidden="true" />
               <span>Tahap tenaga fizikal</span>
             </h3>
@@ -291,15 +291,15 @@ export const LogScreen: React.FC<LogScreenProps> = ({
             aria-valuetext={`${energyLevel} daripada 5`}
             className="w-full h-8 accent-[#965636] cursor-pointer"
           />
-          <div className="flex justify-between text-xs text-[#5C564F]">
+          <div className="flex justify-between text-xs text-ink-3">
             <span>1 · Sangat rendah</span>
             <span>5 · Cergas penuh</span>
           </div>
         </section>
 
         <section className="p-5 space-y-3">
-          <h3 className="font-serif text-lg text-[#262422] flex items-center gap-2">
-            <Activity className="w-[18px] h-[18px] text-[#8C4A5E]" aria-hidden="true" />
+          <h3 className="font-serif text-lg text-ink flex items-center gap-2">
+            <Activity className="w-[18px] h-[18px] text-plum" aria-hidden="true" />
             <span>Gejala fizikal</span>
           </h3>
 
@@ -314,8 +314,8 @@ export const LogScreen: React.FC<LogScreenProps> = ({
                   onClick={() => handleToggleSymptom(item.id)}
                   className={`text-[13px] min-h-10 px-3.5 rounded-full border transition-colors ${
                     isSelected
-                      ? 'bg-[#8C4A5E] text-white border-[#753B4D] font-medium'
-                      : 'bg-[#F8F7F4] text-[#4A443F] border-[#D3D8CE] hover:bg-[#EEF1EC]'
+                      ? 'bg-plum text-white border-plum-dark font-medium'
+                      : 'bg-paper text-ink-2 border-line-2 hover:bg-mist'
                   }`}
                 >
                   {item.label}
@@ -327,10 +327,10 @@ export const LogScreen: React.FC<LogScreenProps> = ({
           {physicalSymptoms.length > 0 && !physicalSymptoms.includes('tiada') && (
             <div className="pt-2 space-y-1">
               <div className="flex items-center justify-between text-[13px]">
-                <label htmlFor="log-severity" className="text-[#4A443F]">
+                <label htmlFor="log-severity" className="text-ink-2">
                   Keterukan gejala
                 </label>
-                <span className="font-semibold text-[#8C4A5E]">Tahap {symptomSeverity} / 5</span>
+                <span className="font-semibold text-plum">Tahap {symptomSeverity} / 5</span>
               </div>
               <input
                 id="log-severity"
@@ -340,7 +340,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
                 value={symptomSeverity}
                 onChange={(e) => setSymptomSeverity(Number(e.target.value))}
                 aria-valuetext={`Tahap ${symptomSeverity} daripada 5`}
-                className="w-full h-8 accent-[#8C4A5E] cursor-pointer"
+                className="w-full h-8 accent-plum cursor-pointer"
               />
             </div>
           )}
@@ -348,7 +348,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
 
         <section className="p-5 space-y-3">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="font-serif text-lg text-[#262422] flex items-center gap-2">
+            <h3 className="font-serif text-lg text-ink flex items-center gap-2">
               <Moon className="w-[18px] h-[18px] text-[#4A6B5B]" aria-hidden="true" />
               <span>Tempoh tidur semalam</span>
             </h3>
@@ -365,7 +365,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
                 className={`min-h-11 text-sm rounded-xl border transition-colors ${
                   sleepHours === hrs
                     ? 'bg-[#F2F7F4] border-[#4A6B5B] text-[#2E4C3E] font-semibold'
-                    : 'bg-[#F8F7F4] border-[#D3D8CE] text-[#5C564F] hover:bg-[#EEF1EC]'
+                    : 'bg-paper border-line-2 text-ink-3 hover:bg-mist'
                 }`}
               >
                 {hrs} j
@@ -375,8 +375,8 @@ export const LogScreen: React.FC<LogScreenProps> = ({
         </section>
 
         <section className="p-5 space-y-2">
-          <h3 id="log-notes-title" className="font-serif text-lg text-[#262422]">
-            Catatan peribadi ringkas <span className="font-ui text-xs text-[#5C564F]">(pilihan)</span>
+          <h3 id="log-notes-title" className="font-serif text-lg text-ink">
+            Catatan peribadi ringkas <span className="font-ui text-xs text-ink-3">(pilihan)</span>
           </h3>
           <textarea
             id="log-notes"
@@ -393,14 +393,14 @@ export const LogScreen: React.FC<LogScreenProps> = ({
           <button
             type="button"
             onClick={onBack}
-            className="py-3 px-5 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5650] hover:bg-[#EEF1EC] transition-colors"
+            className="py-3 px-5 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5650] hover:bg-mist transition-colors"
           >
             Batal
           </button>
 
           <button
             type="submit"
-            className="flex-1 py-3 px-4 rounded-xl bg-[#8C4A5E] text-white text-sm font-semibold hover:bg-[#753B4D] transition-colors flex items-center justify-center gap-2"
+            className="flex-1 py-3 px-4 rounded-xl bg-plum text-white text-sm font-semibold hover:bg-plum-dark transition-colors flex items-center justify-center gap-2"
           >
             <Check className="w-4 h-4" aria-hidden="true" />
             <span>Simpan Catatan Harian</span>
@@ -411,7 +411,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
       {showSavedToast && (
         <div
           role="status"
-          className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-[#262422] text-white text-[13px] px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 animate-in fade-in"
+          className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-ink text-white text-[13px] px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 animate-in fade-in"
         >
           <Check className="w-4 h-4 text-[#8CD1A6]" aria-hidden="true" />
           <span>Catatan berjaya disimpan</span>
@@ -428,7 +428,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
           <button
             type="button"
             onClick={() => setIsDeleteConfirmOpen(false)}
-            className="flex-1 py-3 px-4 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5650] hover:bg-[#EEF1EC] transition-colors"
+            className="flex-1 py-3 px-4 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5650] hover:bg-mist transition-colors"
           >
             Batal
           </button>

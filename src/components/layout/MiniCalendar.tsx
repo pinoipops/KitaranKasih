@@ -97,12 +97,12 @@ export const MiniCalendar: React.FC<MiniCalendarProps> = ({
     <div className="space-y-1">
       {/* Month header */}
       <div className="flex items-center justify-between mb-2.5">
-        <span className="font-serif text-[13px] font-semibold text-[#262422]">
+        <span className="font-serif text-[13px] font-semibold text-ink">
           {MONTHS_MALAY[tm - 1]} {ty}
         </span>
         <button
           onClick={onNavigateToCalendar}
-          className="text-xs font-semibold text-[#8C4A5E] hover:text-[#753B4D] transition-colors bg-transparent border-0 cursor-pointer p-0"
+          className="text-xs font-semibold text-plum hover:text-plum-dark transition-colors bg-transparent border-0 cursor-pointer p-0"
         >
           Buka →
         </button>

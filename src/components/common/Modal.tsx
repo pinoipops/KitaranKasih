@@ -46,17 +46,17 @@ export const Modal: React.FC<ModalProps> = ({
       <div
         role="dialog"
         aria-modal="true"
-        className={`relative w-full ${maxWidth} bg-[#FFFFFF] rounded-t-2xl sm:rounded-2xl border border-[#E2E5DE] shadow-2xl overflow-hidden max-h-[90vh] flex flex-col z-10 animate-in slide-in-from-bottom-2 duration-200`}
+        className={`relative w-full ${maxWidth} bg-[#FFFFFF] rounded-t-2xl sm:rounded-2xl border border-line shadow-2xl overflow-hidden max-h-[90vh] flex flex-col z-10 animate-in slide-in-from-bottom-2 duration-200`}
       >
         {/* Header */}
         <div className="flex items-start justify-between p-4 sm:p-5 border-b border-[#F0EAE2] bg-[#FFFDFB]">
           <div>
-            <h3 className="text-lg font-serif font-medium text-[#262422]">{title}</h3>
+            <h3 className="text-lg font-serif font-medium text-ink">{title}</h3>
             {subtitle && <p className="text-xs text-[#7A746E] mt-0.5">{subtitle}</p>}
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl text-[#8C847D] hover:text-[#262422] hover:bg-[#EEF1EC] transition-colors focus:outline-hidden"
+            className="p-1.5 rounded-xl text-[#8C847D] hover:text-ink hover:bg-mist transition-colors focus:outline-hidden"
             aria-label="Tutup"
           >
             <X className="w-5 h-5" />

@@ -101,7 +101,7 @@ export const CycleTimelineChart: React.FC<CycleTimelineChartProps> = ({ timeline
           x={labelX}
           y={12}
           textAnchor={anchor}
-          fontSize={11.5}
+          fontSize={13.5}
           fontWeight={600}
           fill="#262422"
           style={{ fontFamily: 'var(--font-ui)' }}
@@ -116,7 +116,7 @@ export const CycleTimelineChart: React.FC<CycleTimelineChartProps> = ({ timeline
             x={day === 1 ? PAD_X : W - PAD_X}
             y={BAR_Y + BAR_H + 18}
             textAnchor={day === 1 ? 'start' : 'end'}
-            fontSize={10.5}
+            fontSize={13.5}
             fill="#6B645D"
             style={{ fontFamily: 'var(--font-ui)' }}
           >
@@ -133,7 +133,7 @@ export const CycleTimelineChart: React.FC<CycleTimelineChartProps> = ({ timeline
             <li
               key={seg.phase}
               className={`flex items-center gap-1.5 text-xs ${
-                isNow ? 'font-semibold text-[#262422]' : 'text-[#5C564F]'
+                isNow ? 'font-semibold text-ink' : 'text-ink-3'
               }`}
             >
               <span
@@ -143,7 +143,7 @@ export const CycleTimelineChart: React.FC<CycleTimelineChartProps> = ({ timeline
               />
               <span>
                 {phaseLabel(seg.phase)}
-                <span className="text-[#6B645D] font-normal">
+                <span className="text-ink-4 font-normal">
                   {' '}
                   H{seg.startDay}
                   {seg.endDay > seg.startDay ? `–${seg.endDay}` : ''}

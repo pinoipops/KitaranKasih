@@ -2,6 +2,7 @@ import React from 'react';
 import { Calendar, Plus, Settings } from 'lucide-react';
 import { UserSettings } from '../../types/cycle';
 import { formatMalayDate, getTodayISO } from '../../utils/dateUtils';
+import { TAB_TITLES } from './tabTitles';
 import { ActiveTab } from './BottomNav';
 
 interface TopBarProps {
@@ -13,18 +14,6 @@ interface TopBarProps {
   onOpenSettings: () => void;
 }
 
-const TAB_TITLES: Record<ActiveTab, string> = {
-  'hari-ini':     'Hari Ini',
-  'kalender':     'Kalendar',
-  'graf':         'Graf Gejala',
-  // 'catat' is the daily journal (Jurnal), matching the header button
-  'panduan':      'Panduan Empati Suami',
-  'catat':        'Jurnal Harian',
-  'ringkasan':    'Ringkasan Kitaran',
-  'perbandingan': 'Perbandingan Kitaran',
-  'pasangan':     'Catatan Pasangan',
-  'tetapan':      'Tetapan & Privasi',
-};
 
 export const TopBar: React.FC<TopBarProps> = ({
   activeTab,

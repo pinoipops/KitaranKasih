@@ -1,4 +1,4 @@
-﻿import React, { useState } from 'react';
+﻿import React, { lazy, Suspense, useEffect, useState } from 'react';
 import {
   CalculatedCycleStatus,
   DailyLog,
@@ -26,19 +26,29 @@ import { Header } from './components/layout/Header';
 import { ActiveTab, BottomNav } from './components/layout/BottomNav';
 import { DesktopShell } from './components/layout/DesktopShell';
 import { AppFooter } from './components/layout/AppFooter';
+import { TAB_TITLES } from './components/layout/tabTitles';
 import { ViewportFrame } from './components/layout/ViewportFrame';
 import { useBreakpoint } from './hooks/useBreakpoint';
 import { useToday } from './hooks/useToday';
 import { OnboardingModal } from './components/screens/OnboardingModal';
 import { DashboardScreen } from './components/screens/DashboardScreen';
-import { CalendarScreen } from './components/screens/CalendarScreen';
-import { SummaryScreen } from './components/screens/SummaryScreen';
-import { ChartsScreen } from './components/screens/ChartsScreen';
-import { GuideScreen } from './components/screens/GuideScreen';
 import { LogScreen } from './components/screens/LogScreen';
-import { ComparisonScreen } from './components/screens/ComparisonScreen';
 import { PartnerNotesScreen } from './components/screens/PartnerNotesScreen';
 import { SettingsScreen } from './components/screens/SettingsScreen';
+import { SharedView } from './components/screens/SharedView';
+import { parseShareHash } from './utils/shareLink';
+
+const CalendarScreen = lazy(() => import('./components/screens/CalendarScreen').then((m) => ({ default: m.CalendarScreen })));
+const SummaryScreen = lazy(() => import('./components/screens/SummaryScreen').then((m) => ({ default: m.SummaryScreen })));
+const ChartsScreen = lazy(() => import('./components/screens/ChartsScreen').then((m) => ({ default: m.ChartsScreen })));
+const GuideScreen = lazy(() => import('./components/screens/GuideScreen').then((m) => ({ default: m.GuideScreen })));
+const ComparisonScreen = lazy(() => import('./components/screens/ComparisonScreen').then((m) => ({ default: m.ComparisonScreen })));
+
+const ScreenFallback = () => (
+  <div className="p-8 text-center text-sm text-ink-3" role="status">
+    Memuatkan...
+  </div>
+);
 
 export function App() {
   const [settings, setSettings] = useState<UserSettings>(getStoredSettings);
@@ -58,6 +68,18 @@ export function App() {
   const { isDesktop } = useBreakpoint();
 
   const today = useToday();
+
+  // A link from the wife ("#kongsi=...") opens a read-only view and never touches this device's own data.
+  const [shared, setShared] = useState(() => parseShareHash(window.location.hash));
+  useEffect(() => {
+    const onHashChange = () => setShared(parseShareHash(window.location.hash));
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+  const closeSharedView = () => {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    setShared(null);
+  };
   const status: CalculatedCycleStatus = calculateCycleStatus(periods, settings, today);
   const todayLog =
     dailyLogs.find((l) => l.date === today && l.author === 'isteri') ||
@@ -168,13 +190,15 @@ export function App() {
   };
 
   const renderActiveScreen = () => (
-    <>
+    <Suspense fallback={<ScreenFallback />}>
+      <h1 className="sr-only">{TAB_TITLES[activeTab]}</h1>
       {activeTab === 'hari-ini' && (
         <DashboardScreen
           status={status}
           settings={settings}
           todayLog={todayLog}
           periods={periods}
+          partnerNotes={partnerNotes}
           onSaveLog={handleSaveDailyLog}
           onNavigateToGuide={() => setActiveTab('panduan')}
           onNavigateToSummary={() => setActiveTab('ringkasan')}
@@ -256,6 +280,9 @@ export function App() {
       {activeTab === 'tetapan' && (
         <SettingsScreen
           settings={settings}
+          periods={periods}
+          partnerNotes={partnerNotes}
+          today={today}
           isSampleData={isSampleData}
           onUpdateSettings={handleUpdateSettings}
           onLoadSampleData={handleLoadSampleData}
@@ -264,8 +291,12 @@ export function App() {
           onBack={() => setActiveTab('hari-ini')}
         />
       )}
-    </>
+    </Suspense>
   );
+
+  if (shared) {
+    return <SharedView snapshot={shared} today={today} onClose={closeSharedView} />;
+  }
 
   if (isOnboardingOpen) {
     return (
@@ -308,8 +339,8 @@ export function App() {
       />
 
       {(activeTab === 'graf' || activeTab === 'ringkasan' || activeTab === 'perbandingan') && (
-        <div className="bg-[#F8F7F4] border-b border-[#E2E5DE] px-4 py-2 sticky top-[66px] z-20">
-          <div role="tablist" aria-label="Analitik" className="flex bg-[#EEF1EC] p-1 rounded-xl text-[13px] font-medium">
+        <div className="bg-paper border-b border-line px-4 py-2 sticky top-[66px] z-20">
+          <div role="tablist" aria-label="Analitik" className="flex bg-mist p-1 rounded-xl text-[13px] font-medium">
             {(
               [
                 ['graf', 'Graf Gejala'],
@@ -325,8 +356,8 @@ export function App() {
                 onClick={() => setActiveTab(id)}
                 className={`flex-1 min-h-10 rounded-lg text-center transition-all ${
                   activeTab === id
-                    ? 'bg-white text-[#8C4A5E] shadow-xs font-semibold'
-                    : 'text-[#5C564F] hover:text-[#262422]'
+                    ? 'bg-white text-plum shadow-xs font-semibold'
+                    : 'text-ink-3 hover:text-ink'
                 }`}
               >
                 {label}
