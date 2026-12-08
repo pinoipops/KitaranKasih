@@ -330,12 +330,12 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
       {/* Sample Data Disclaimer Banner */}
       {isSampleData && (
         <div className="p-3.5 rounded-xl bg-[#FFF6EB] border border-[#F0DCB8] text-[13px] text-[#8A561E] flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Sparkles className="w-4 h-4 text-[#C47D2B] shrink-0" />
+          <div className="flex items-start gap-2">
+            <Sparkles className="w-4 h-4 text-[#C47D2B] shrink-0" aria-hidden="true" />
             <div>
-              <strong className="font-semibold">Mod Data Contoh (Ilustrasi Ujian)</strong>
+              <strong className="font-semibold">Data contoh</strong>
               <p className="text-xs text-[#7A5020]">
-                Data simulasi bagi tujuan penilaian visual graf prototaip.
+                Rekaan sahaja, supaya anda nampak bagaimana graf berfungsi. Padam bila mula merekod.
               </p>
             </div>
           </div>
@@ -403,10 +403,10 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
           <button
             onClick={() => setSelectedCycleIndex(Math.min(safeCycleIndex + 1, sortedPeriods.length - 1))}
             disabled={safeCycleIndex >= sortedPeriods.length - 1}
-            className="w-10 h-10 flex items-center justify-center rounded-lg text-plum hover:bg-plum-soft disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="w-11 h-11 flex items-center justify-center rounded-lg text-plum hover:bg-plum-soft disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             aria-label="Kitaran sebelum"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           </button>
 
           <div className="text-center">
@@ -423,10 +423,10 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
           <button
             onClick={() => setSelectedCycleIndex(Math.max(safeCycleIndex - 1, 0))}
             disabled={safeCycleIndex <= 0}
-            className="w-10 h-10 flex items-center justify-center rounded-lg text-plum hover:bg-plum-soft disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+            className="w-11 h-11 flex items-center justify-center rounded-lg text-plum hover:bg-plum-soft disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
             aria-label="Kitaran selepas"
           >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       )}
@@ -445,14 +445,14 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
             </h3>
             <p className="text-xs text-ink-4 mt-0.5">
               {hasPeriodOnset
-                ? `Penjajaran relatif hari D1 (${formatShortMalayDate(d1Date!)})`
+                ? `Ikut hari pertama haid (D1: ${formatShortMalayDate(d1Date!)})`
                 : 'Paparan hari kalendar terkini'}
             </p>
           </div>
 
           <div className="text-right">
-            <span className="text-xs text-ink-4 block">
-              Pemerhatian Direkod: <strong>{recordedObservationsCount}</strong> / {dataPoints.length}
+            <span className="text-xs text-ink-4 block whitespace-nowrap">
+              Direkod: <strong>{recordedObservationsCount}</strong> / {dataPoints.length}
             </span>
           </div>
         </div>
@@ -492,7 +492,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
                 4: 'Kuat',
                 3: 'Sedang',
                 2: 'Ringan',
-                1: 'Min',
+                1: 'Sedikit',
                 0: 'Tiada',
               };
               // Sleep is normalised: (sleepHours/10)*5, so level 5 ≈ 10h, level 1 ≈ 2h
@@ -648,7 +648,7 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
 
         {/* Zero Data Fabrication Guarantee Note */}
         <div className="p-3 rounded-xl bg-paper text-xs text-ink-3 leading-relaxed">
-          <span>Titik menandakan nilai yang direkodkan. Hari tanpa catatan ditandakan &apos;Tiada rekod&apos;. Jalur fasa di bawah ialah jangkaan berdasarkan kalendar*.</span>
+          <span>D1 ialah hari pertama haid; D-7 ialah tujuh hari sebelumnya. Titik menandakan nilai yang direkodkan. Hari tanpa catatan ditandakan &apos;Tiada rekod&apos;. Jalur fasa di bawah ialah jangkaan berdasarkan kalendar*.</span>
         </div>
       </div>
     </div>
