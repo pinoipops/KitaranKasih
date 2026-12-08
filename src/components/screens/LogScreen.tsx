@@ -162,7 +162,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
         <button
           type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1 text-[13px] text-[#5C5650] hover:text-ink min-h-10 px-2.5 -ml-2.5 rounded-lg hover:bg-mist transition-colors"
+          className="inline-flex items-center gap-1 text-[13px] text-ink-3 hover:text-ink min-h-11 px-2.5 -ml-2.5 rounded-lg hover:bg-mist transition-colors"
         >
           <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           <span>Kembali</span>
@@ -172,8 +172,8 @@ export const LogScreen: React.FC<LogScreenProps> = ({
           <button
             type="button"
             onClick={handleDelete}
-            className="w-10 h-10 flex items-center justify-center rounded-lg text-[#94314C] hover:bg-plum-soft transition-colors"
-            title="Padam Catatan Hari Ini"
+            className="w-11 h-11 flex items-center justify-center rounded-lg text-[#94314C] hover:bg-plum-soft transition-colors"
+            title="Padam catatan ini"
             aria-label="Padam catatan ini"
           >
             <Trash2 className="w-4 h-4" aria-hidden="true" />
@@ -183,15 +183,16 @@ export const LogScreen: React.FC<LogScreenProps> = ({
 
       <div className="px-1">
         <h2 className="text-2xl font-serif text-ink leading-tight">
-          {currentLog ? 'Kemaskini Catatan' : 'Catatan Pemerhatian'}
+          {currentLog ? 'Kemaskini Jurnal' : 'Catat Jurnal'}
         </h2>
         <p className="text-[13px] text-ink-3 mt-1">{formatMalayDate(selectedDate, true)}</p>
+        <p className="text-xs text-ink-3 mt-1">Disimpan dalam peranti ini sahaja dan tidak masuk dalam pautan kongsi.</p>
       </div>
 
       <form onSubmit={handleSubmit} className="tk-card bg-white divide-y divide-mist">
         <section className="p-5 grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="log-date" className="block text-xs font-medium text-[#4D4742] mb-1.5">
+            <label htmlFor="log-date" className="block text-xs font-medium text-ink-2 mb-1.5">
               Tarikh catatan
             </label>
             <input
@@ -205,7 +206,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
           </div>
 
           <div>
-            <span id="log-author" className="block text-xs font-medium text-[#4D4742] mb-1.5">
+            <span id="log-author" className="block text-xs font-medium text-ink-2 mb-1.5">
               Penulis catatan
             </span>
             <div
@@ -224,7 +225,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
                   type="button"
                   aria-pressed={author === id}
                   onClick={() => handleAuthorChange(id)}
-                  className={`min-h-10 px-3 rounded-lg text-[13px] font-medium truncate transition-colors ${
+                  className={`min-h-11 px-3 rounded-lg text-[13px] font-medium truncate transition-colors ${
                     author === id ? 'bg-plum text-white' : 'text-ink-3 hover:bg-mist'
                   }`}
                 >
@@ -312,7 +313,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
                   type="button"
                   aria-pressed={isSelected}
                   onClick={() => handleToggleSymptom(item.id)}
-                  className={`text-[13px] min-h-10 px-3.5 rounded-full border transition-colors ${
+                  className={`text-[13px] min-h-11 px-3.5 rounded-full border transition-colors ${
                     isSelected
                       ? 'bg-plum text-white border-plum-dark font-medium'
                       : 'bg-paper text-ink-2 border-line-2 hover:bg-mist'
@@ -342,6 +343,10 @@ export const LogScreen: React.FC<LogScreenProps> = ({
                 aria-valuetext={`Tahap ${symptomSeverity} daripada 5`}
                 className="w-full h-8 accent-plum cursor-pointer"
               />
+              <div className="flex justify-between text-xs text-ink-3">
+                <span>1 · Ringan</span>
+                <span>5 · Sangat teruk</span>
+              </div>
             </div>
           )}
         </section>
@@ -393,7 +398,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
           <button
             type="button"
             onClick={onBack}
-            className="py-3 px-5 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5650] hover:bg-mist transition-colors"
+            className="py-3 px-5 min-h-11 rounded-xl border border-[#D5C7B8] text-sm text-ink-3 hover:bg-mist transition-colors"
           >
             Batal
           </button>
@@ -428,7 +433,7 @@ export const LogScreen: React.FC<LogScreenProps> = ({
           <button
             type="button"
             onClick={() => setIsDeleteConfirmOpen(false)}
-            className="flex-1 py-3 px-4 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5650] hover:bg-mist transition-colors"
+            className="flex-1 py-3 px-4 min-h-11 rounded-xl border border-[#D5C7B8] text-sm text-ink-3 hover:bg-mist transition-colors"
           >
             Batal
           </button>
