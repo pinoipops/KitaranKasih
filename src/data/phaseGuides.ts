@@ -40,6 +40,14 @@ export const PHASE_GUIDES: Record<CyclePhase, PhaseGuide> = {
       'Ambil alih kerja rumah seperti basuh pinggan atau urus pakaian.',
       'Beri dia masa berehat tanpa membuatnya rasa bersalah.',
       'Tanya sama ada dia mahu tuam suam atau ubat yang biasa dia guna.',
+      'Uruskan makan malam hari ini, atau beli makanan yang dia suka.',
+      'Jaga anak atau uruskan keperluan rumah supaya dia boleh tidur lebih awal.',
+      'Tanya dengan lembut, "Hari ini macam mana badan awak?", dan terima jawapannya tanpa menilai.',
+      'Isi botol air panas atau siapkan selimut tebal sebelum dia perlu meminta.',
+      'Batalkan atau tangguhkan rancangan yang meletihkan, dan beritahu dia tidak mengapa.',
+      'Picit bahu atau belakangnya sebentar jika dia selesa, dan berhenti bila dia mahu.',
+      'Pastikan stok pembalut, ubat yang dia biasa guna dan makanan ringan mencukupi di rumah.',
+      'Hantar mesej ringkas tengah hari: "Fikir pasal awak. Jangan lupa makan."',
     ],
     supportActions: [
       {
@@ -93,6 +101,14 @@ export const PHASE_GUIDES: Record<CyclePhase, PhaseGuide> = {
       'Rancang aktiviti santai berdua atau makan di luar.',
       'Beri kata semangat untuk apa yang sedang dia usahakan.',
       'Ajak dia berbual tentang rancangan minggu ini.',
+      'Ajak berjalan petang berdua, tanpa telefon.',
+      'Tanya apa yang dia sedang minat atau belajar, dan dengar sampai habis.',
+      'Tawarkan diri menjaga anak atau menguruskan rumah supaya dia ada masa untuk hobinya.',
+      'Cadangkan satu aktiviti baharu hujung minggu ini dan biar dia yang pilih.',
+      'Kongsi satu perkara yang anda kagum tentang usahanya minggu ini.',
+      'Bincang satu rancangan bersama, seperti cuti, simpanan atau menu minggu ini.',
+      'Masak atau sediakan sarapan bersama-sama.',
+      'Tanya, "Ada apa-apa yang saya boleh bantu supaya minggu awak lebih lancar?"',
     ],
     supportActions: [
       {
@@ -146,6 +162,13 @@ export const PHASE_GUIDES: Record<CyclePhase, PhaseGuide> = {
       'Berbual santai tanpa telefon di tangan.',
       'Dengar ceritanya dengan minat dan sokongan.',
       'Puji sesuatu yang anda perasan tentang dia hari ini.',
+      'Tulis nota pendek berterima kasih dan letak di tempat yang dia akan jumpa.',
+      'Ajak makan malam berdua, atau minum teh petang di rumah tanpa gajet.',
+      'Sebut satu perkara kecil yang dia lakukan dan anda hargai, dengan contoh yang jelas.',
+      'Tanya pendapatnya tentang sesuatu yang penting untuk keluarga, dan hormati jawapannya.',
+      'Kenang satu saat manis kamu berdua dan ceritakan kepadanya.',
+      'Beri hadiah kecil tanpa sebab khas, seperti bunga atau kuih kegemarannya.',
+      'Pandang matanya semasa dia bercerita dan jangan potong.',
     ],
     supportActions: [
       {
@@ -198,6 +221,14 @@ export const PHASE_GUIDES: Record<CyclePhase, PhaseGuide> = {
       'Jika perbualan mula tegang, berhenti sekejap dan sambung bila kedua-duanya sudah tenang.',
       'Sediakan snek kegemarannya atau tolong uruskan makan malam.',
       'Tangguhkan teguran yang tidak mendesak.',
+      'Tanya dia mahu ditemani atau mahu bersendirian sekejap, dan hormati pilihannya.',
+      'Siapkan minuman suam atau makanan yang dia gemar sebelum petang.',
+      'Kurangkan bunyi dan gangguan di rumah malam ini supaya dia dapat tidur lena.',
+      'Ambil alih satu tugasan rumah tanpa diminta dan jangan sebut-sebut selepas itu.',
+      'Jika dia nampak penat, ajak dia berehat dan uruskan baki kerja hari ini.',
+      'Beri pelukan atau sentuhan lembut hanya jika dia selesa, dan biar dia yang menentukan.',
+      'Dengar tanpa cuba menyelesaikan masalah, kecuali dia minta pendapat anda.',
+      'Hantar mesej: "Saya ada kalau awak perlukan apa-apa hari ini."',
     ],
     supportActions: [
       {
