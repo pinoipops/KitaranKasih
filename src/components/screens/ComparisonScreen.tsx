@@ -132,7 +132,7 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
             </div>
           ) : (
             <p className="text-[13px] text-ink-3 italic p-3.5 bg-paper rounded-xl">
-              Belum ada gejala fizikal yang direkod secara konsisten dalam 2 kitaran.
+              Belum ada gejala fizikal yang direkod berulang antara kitaran yang dibandingkan.
             </p>
           )
         ) : (
@@ -149,7 +149,7 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
             <button
               type="button"
               onClick={onNavigateToCalendar}
-              className="text-[13px] text-plum font-medium hover:underline py-1"
+              className="text-[13px] text-plum font-medium hover:underline min-h-11 inline-flex items-center"
             >
               Buka Kalendar →
             </button>
@@ -205,7 +205,7 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
                           key={sym}
                           className="px-2.5 py-1 rounded-lg bg-paper border border-line text-xs text-ink-2"
                         >
-                          {symptomMalayLabels[sym] || sym} ({c.recurringSymptoms[sym]}x)
+                          {symptomMalayLabels[sym] || sym} ({c.recurringSymptoms[sym]} kali)
                         </li>
                       ))}
                     </ul>
@@ -223,7 +223,7 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
             <button
               type="button"
               onClick={onNavigateToCalendar}
-              className="text-[13px] text-plum font-medium hover:underline py-1"
+              className="text-[13px] text-plum font-medium hover:underline min-h-11 inline-flex items-center"
             >
               Masukkan rekod haid di Kalendar →
             </button>
