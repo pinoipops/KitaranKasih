@@ -56,8 +56,8 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
       </section>
 
       <section className="tk-card-elevated p-5 bg-white" aria-labelledby="summary-title">
-        <h2 id="summary-title" className="text-2xl font-serif text-ink leading-tight lg:sr-only">
-          Ringkasan Kitaran
+        <h2 id="summary-title" className="text-2xl font-serif text-ink leading-tight">
+          Rekod anda
         </h2>
         <p className="text-[13px] text-ink-3 mt-1.5 leading-relaxed">
           Dikira daripada tarikh haid yang direkodkan. Tarikh jangkaan ditanda *.
