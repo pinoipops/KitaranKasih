@@ -4,6 +4,8 @@ import { CyclePhase, UserSettings } from '../../types/cycle';
 import { PHASE_CONFIG } from '../../utils/cycleCalculator';
 import { PhaseBadge } from '../common/PhaseBadge';
 import { GENERIC_TIP, PHASE_GUIDES, PHASE_ORDER } from '../../data/phaseGuides';
+import { useToday } from '../../hooks/useToday';
+import { pickForDay } from '../../utils/dailyPick';
 
 interface GuideScreenProps {
   currentPhase: CyclePhase | null;
@@ -18,10 +20,17 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
   const [selectedPhase, setSelectedPhase] = useState<CyclePhase>(currentPhase || 'haid');
   const [doneActions, setDoneActions] = useState<Record<string, boolean>>({});
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [showAllActions, setShowAllActions] = useState(false);
+  const today = useToday();
 
   const activeGuide = PHASE_GUIDES[selectedPhase];
   const todayGuide = currentPhase ? PHASE_GUIDES[currentPhase] : null;
   const todayItems = todayGuide?.todayActions ?? [];
+  const pickedAction = pickForDay(todayItems, today);
+  const pickedIndex = pickedAction ? todayItems.indexOf(pickedAction) : -1;
+  const visibleIndexes = todayItems
+    .map((_, i) => i)
+    .filter((i) => showAllActions || i === pickedIndex);
   const doneCount = todayItems.filter((_, i) => doneActions[`${currentPhase}-${i}`]).length;
 
   const toggleAction = (key: string) => {
@@ -69,13 +78,18 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
         {todayGuide && (
           <div>
             <div className="flex items-center justify-between text-[13px] pb-1">
-              <span className="font-medium text-[#4A443E]">Senarai semak</span>
-              <span className="text-xs text-ink-4" aria-live="polite">
-                {doneCount} daripada {todayItems.length} selesai
+              <span className="font-medium text-[#4A443E]">
+                {showAllActions ? 'Semua cadangan fasa ini' : 'Pilihan hari ini'}
               </span>
+              {showAllActions && (
+                <span className="text-xs text-ink-4" aria-live="polite">
+                  {doneCount} daripada {todayItems.length} selesai
+                </span>
+              )}
             </div>
             <div className="divide-y divide-mist">
-              {todayItems.map((text, i) => {
+              {visibleIndexes.map((i) => {
+                const text = todayItems[i];
                 const key = `${currentPhase}-${i}`;
                 const checked = !!doneActions[key];
                 return (
@@ -84,7 +98,7 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
                     type="button"
                     aria-pressed={checked}
                     onClick={() => toggleAction(key)}
-                    className={`w-full text-left px-1 py-3 rounded-lg transition-colors flex items-start gap-3 ${
+                    className={`w-full text-left px-1 py-3 min-h-11 rounded-lg transition-colors flex items-start gap-3 ${
                       checked ? 'text-[#2E4C3E]' : 'text-ink-2 hover:bg-paper'
                     }`}
                   >
@@ -102,6 +116,16 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
                 );
               })}
             </div>
+            {todayItems.length > 1 && (
+              <button
+                type="button"
+                aria-expanded={showAllActions}
+                onClick={() => setShowAllActions((v) => !v)}
+                className="mt-1 min-h-11 text-[13px] text-plum font-medium hover:underline"
+              >
+                {showAllActions ? 'Tunjuk pilihan hari ini sahaja' : `Lihat ${todayItems.length - 1} cadangan lain`}
+              </button>
+            )}
           </div>
         )}
       </section>
