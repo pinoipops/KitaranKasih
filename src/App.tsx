@@ -354,7 +354,7 @@ export function App() {
                 role="tab"
                 aria-selected={activeTab === id}
                 onClick={() => setActiveTab(id)}
-                className={`flex-1 min-h-10 rounded-lg text-center transition-all ${
+                className={`flex-1 min-h-11 rounded-lg text-center transition-all ${
                   activeTab === id
                     ? 'bg-white text-plum shadow-xs font-semibold'
                     : 'text-ink-3 hover:text-ink'

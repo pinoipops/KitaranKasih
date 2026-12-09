@@ -206,7 +206,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                   />
                 </div>
                 <span
-                  className={`text-[11px] sm:text-xs mt-0.5 tracking-tight font-medium ${
+                  className={`text-xs mt-0.5 tracking-tight font-medium ${
                     isTabActive ? 'font-semibold text-plum' : ''
                   }`}
                 >

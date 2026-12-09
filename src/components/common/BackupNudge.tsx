@@ -52,7 +52,7 @@ export const BackupNudge: React.FC<BackupNudgeProps> = ({ recordCount, isSampleD
               downloadBackup(today);
               setHidden(true);
             }}
-            className="min-h-10 px-4 rounded-xl bg-plum text-white text-[13px] font-semibold hover:bg-plum-dark transition-colors"
+            className="min-h-11 px-4 rounded-xl bg-plum text-white text-[13px] font-semibold hover:bg-plum-dark transition-colors"
           >
             Eksport sekarang
           </button>
@@ -62,7 +62,7 @@ export const BackupNudge: React.FC<BackupNudgeProps> = ({ recordCount, isSampleD
               snoozeBackupNudge(addDays(today, BACKUP_SNOOZE_DAYS));
               setHidden(true);
             }}
-            className="min-h-10 px-4 rounded-xl text-[13px] font-medium text-ink-3 hover:bg-mist transition-colors"
+            className="min-h-11 px-4 rounded-xl text-[13px] font-medium text-ink-3 hover:bg-mist transition-colors"
           >
             Nanti
           </button>
