@@ -282,7 +282,7 @@ function SidebarNavItem({
         textAlign: 'left',
         transition: 'all .15s',
       }}
-      className={`group transition-all duration-150 ${!isActive ? 'hover:!bg-[#E5EAE1] hover:!text-[#262422]' : ''}`}
+      className={`group transition-all duration-150 ${!isActive ? 'hover:!bg-[#E5EAE1] hover:!text-ink' : ''}`}
     >
       <Icon
         style={{

@@ -1,10 +1,16 @@
 import React, { useState } from 'react';
 import {
   Activity,
+  BatteryLow,
   Check,
   ChevronLeft,
+  Cloud,
+  CloudRain,
+  Feather,
+  Leaf,
   Moon,
   Smile,
+  Sparkles,
   Trash2,
   Zap,
 } from 'lucide-react';
@@ -125,14 +131,14 @@ export const LogScreen: React.FC<LogScreenProps> = ({
     onBack();
   };
 
-  const moodOptions: Array<{ id: DailyLog['mood']; label: string; emoji: string }> = [
-    { id: 'tenang', label: 'Tenang', emoji: '🌿' },
-    { id: 'gembira', label: 'Ceria', emoji: '✨' },
-    { id: 'bersemangat', label: 'Bersemangat', emoji: '⚡' },
-    { id: 'neutral', label: 'Biasa', emoji: '☁️' },
-    { id: 'sensitif', label: 'Sensitif', emoji: '🕊️' },
-    { id: 'letih', label: 'Letih', emoji: '🥀' },
-    { id: 'cemas', label: 'Gelisah', emoji: '🌧️' },
+  const moodOptions: Array<{ id: NonNullable<DailyLog['mood']>; label: string; icon: React.ElementType }> = [
+    { id: 'tenang', label: 'Tenang', icon: Leaf },
+    { id: 'gembira', label: 'Ceria', icon: Sparkles },
+    { id: 'bersemangat', label: 'Bersemangat', icon: Zap },
+    { id: 'neutral', label: 'Biasa', icon: Cloud },
+    { id: 'sensitif', label: 'Sensitif', icon: Feather },
+    { id: 'letih', label: 'Letih', icon: BatteryLow },
+    { id: 'cemas', label: 'Gelisah', icon: CloudRain },
   ];
 
   const symptomList = [
@@ -146,157 +152,171 @@ export const LogScreen: React.FC<LogScreenProps> = ({
     { id: 'jerawat', label: 'Perubahan Kulit' },
   ];
 
+  const moodLabel = moodOptions.find((o) => o.id === mood)?.label ?? '';
+  const inputClass =
+    'w-full px-3.5 py-3 bg-paper rounded-xl border border-line-2 text-base sm:text-sm text-ink placeholder:text-[#8A837E] focus:outline-hidden focus:border-plum focus:ring-2 focus:ring-plum/20';
+
   return (
     <div className="space-y-4 pb-4 px-4 pt-3">
       <div className="flex items-center justify-between">
         <button
+          type="button"
           onClick={onBack}
-          className="inline-flex items-center gap-1 text-xs text-[#5C5650] hover:text-[#262422] py-1 px-2 rounded-lg hover:bg-[#EEF1EC] transition-colors"
+          className="inline-flex items-center gap-1 text-[13px] text-ink-3 hover:text-ink min-h-11 px-2.5 -ml-2.5 rounded-lg hover:bg-mist transition-colors"
         >
-          <ChevronLeft className="w-4 h-4" />
+          <ChevronLeft className="w-4 h-4" aria-hidden="true" />
           <span>Kembali</span>
         </button>
-
-        <span className="text-xs font-serif font-bold text-[#8C4A5E]">
-          {currentLog ? 'Kemaskini Catatan' : 'Catatan Pemerhatian'}
-        </span>
 
         {currentLog && (
           <button
             type="button"
             onClick={handleDelete}
-            className="p-1.5 rounded-lg text-[#94314C] hover:bg-[#F7EDF0] transition-colors"
-            title="Padam Catatan Hari Ini"
+            className="w-11 h-11 flex items-center justify-center rounded-lg text-[#94314C] hover:bg-plum-soft transition-colors"
+            title="Padam catatan ini"
+            aria-label="Padam catatan ini"
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="tk-card p-4 space-y-3 bg-white">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <label className="block text-xs font-medium text-[#4D4742]">Tarikh Catatan</label>
-              <input
-                type="date"
-                value={selectedDate}
-                max={getTodayISO()}
-                onChange={(e) => handleDateChange(e.target.value)}
-                className="mt-1 px-3 py-1.5 bg-[#F8F7F4] rounded-xl border border-[#DDD5CB] text-xs text-[#262422] focus:outline-hidden focus:border-[#8C4A5E]"
-              />
-            </div>
+      <div className="px-1">
+        <h2 className="text-2xl font-serif text-ink leading-tight">
+          {currentLog ? 'Kemaskini Jurnal' : 'Catat Jurnal'}
+        </h2>
+        <p className="text-[13px] text-ink-3 mt-1">{formatMalayDate(selectedDate, true)}</p>
+        <p className="text-xs text-ink-3 mt-1">Disimpan dalam peranti ini sahaja dan tidak masuk dalam pautan kongsi.</p>
+      </div>
 
-            <div>
-              <label className="block text-xs font-medium text-[#4D4742]">Penulis Catatan</label>
-              <div className="flex items-center gap-1 mt-1 bg-[#F8F7F4] p-0.5 rounded-xl border border-[#DDD5CB]">
-                <button
-                  type="button"
-                  onClick={() => handleAuthorChange('isteri')}
-                  className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
-                    author === 'isteri'
-                      ? 'bg-[#8C4A5E] text-white shadow-xs'
-                      : 'text-[#696159] hover:bg-[#EEF1EC]'
-                  }`}
-                >
-                  {settings.wifeName || 'Pasangan A'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleAuthorChange('suami')}
-                  className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
-                    author === 'suami'
-                      ? 'bg-[#8C4A5E] text-white shadow-xs'
-                      : 'text-[#696159] hover:bg-[#EEF1EC]'
-                  }`}
-                >
-                  {settings.husbandName || 'Pasangan B'}
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="tk-card p-4 space-y-3 bg-white">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#262422] flex items-center gap-1.5">
-              <Smile className="w-4 h-4 text-[#8C4A5E]" />
-              <span>Mood Hari Ini</span>
-            </span>
-            <span className="text-[11px] text-[#80776F] capitalize">
-              {mood}
-            </span>
+      <form onSubmit={handleSubmit} className="tk-card bg-white divide-y divide-mist">
+        <section className="p-5 grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="log-date" className="block text-xs font-medium text-ink-2 mb-1.5">
+              Tarikh catatan
+            </label>
+            <input
+              id="log-date"
+              type="date"
+              value={selectedDate}
+              max={getTodayISO()}
+              onChange={(e) => handleDateChange(e.target.value)}
+              className={inputClass}
+            />
           </div>
 
-          <div className="grid grid-cols-4 sm:grid-cols-7 gap-1.5">
+          <div>
+            <span id="log-author" className="block text-xs font-medium text-ink-2 mb-1.5">
+              Penulis catatan
+            </span>
+            <div
+              role="group"
+              aria-labelledby="log-author"
+              className="grid grid-cols-2 gap-1 bg-paper p-1 rounded-xl border border-line-2"
+            >
+              {(
+                [
+                  ['isteri', settings.wifeName || 'Pasangan A'],
+                  ['suami', settings.husbandName || 'Pasangan B'],
+                ] as Array<['isteri' | 'suami', string]>
+              ).map(([id, name]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={author === id}
+                  onClick={() => handleAuthorChange(id)}
+                  className={`min-h-11 px-3 rounded-lg text-[13px] font-medium truncate transition-colors ${
+                    author === id ? 'bg-plum text-white' : 'text-ink-3 hover:bg-mist'
+                  }`}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="p-5 space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="font-serif text-lg text-ink flex items-center gap-2">
+              <Smile className="w-[18px] h-[18px] text-plum" aria-hidden="true" />
+              <span>Mood hari ini</span>
+            </h3>
+            <span className="text-[13px] text-ink-3" aria-live="polite">
+              {moodLabel}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
             {moodOptions.map((opt) => {
               const isSelected = mood === opt.id;
+              const Icon = opt.icon;
               return (
                 <button
                   key={opt.id}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => setMood(opt.id)}
-                  className={`py-2 px-1 rounded-xl text-center flex flex-col items-center gap-1 border transition-all ${
+                  className={`min-h-16 py-2 px-1 rounded-xl text-center flex flex-col items-center justify-center gap-1.5 border transition-colors ${
                     isSelected
-                      ? 'bg-[#F7EDF0] border-[#8C4A5E] text-[#8C4A5E] font-semibold'
-                      : 'bg-[#F8F7F4] border-[#E2E5DE] text-[#5C5650] hover:bg-[#EEF1EC]'
+                      ? 'bg-plum-soft border-plum text-plum font-semibold'
+                      : 'bg-paper border-line text-ink-3 hover:bg-mist'
                   }`}
                 >
-                  <span className="text-base">{opt.emoji}</span>
-                  <span className="text-[10px]">{opt.label}</span>
+                  <Icon className="w-5 h-5" aria-hidden="true" />
+                  <span className="text-xs leading-none">{opt.label}</span>
                 </button>
               );
             })}
           </div>
-        </div>
+        </section>
 
-        <div className="tk-card p-4 space-y-3 bg-white">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#262422] flex items-center gap-1.5">
-              <Zap className="w-4 h-4 text-[#965636]" />
-              <span>Tahap Tenaga Fizikal</span>
-            </span>
-            <span className="text-xs font-bold text-[#965636]">
-              {energyLevel} / 5
-            </span>
+        <section className="p-5 space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h3 id="log-energy-title" className="font-serif text-lg text-ink flex items-center gap-2">
+              <Zap className="w-[18px] h-[18px] text-[#965636]" aria-hidden="true" />
+              <span>Tahap tenaga fizikal</span>
+            </h3>
+            <span className="text-sm font-semibold text-[#965636]">{energyLevel} / 5</span>
           </div>
 
-          <div className="space-y-1">
-            <input
-              type="range"
-              min="1"
-              max="5"
-              step="1"
-              value={energyLevel}
-              onChange={(e) => setEnergyLevel(Number(e.target.value))}
-              className="w-full accent-[#965636] cursor-pointer"
-            />
-            <div className="flex justify-between text-[10px] text-[#8C847D]">
-              <span>1 - Sangat Rendah</span>
-              <span>3 - Sederhana</span>
-              <span>5 - Cergas Penuh</span>
-            </div>
+          <input
+            id="log-energy"
+            aria-labelledby="log-energy-title"
+            type="range"
+            min="1"
+            max="5"
+            step="1"
+            value={energyLevel}
+            onChange={(e) => setEnergyLevel(Number(e.target.value))}
+            aria-valuetext={`${energyLevel} daripada 5`}
+            className="w-full h-8 accent-[#965636] cursor-pointer"
+          />
+          <div className="flex justify-between text-xs text-ink-3">
+            <span>1 · Sangat rendah</span>
+            <span>5 · Cergas penuh</span>
           </div>
-        </div>
+        </section>
 
-        <div className="tk-card p-4 space-y-3 bg-white">
-          <span className="text-xs font-semibold text-[#262422] flex items-center gap-1.5">
-            <Activity className="w-4 h-4 text-[#8C4A5E]" />
-            <span>Pemerhatian Gejala Fizikal</span>
-          </span>
+        <section className="p-5 space-y-3">
+          <h3 className="font-serif text-lg text-ink flex items-center gap-2">
+            <Activity className="w-[18px] h-[18px] text-plum" aria-hidden="true" />
+            <span>Gejala fizikal</span>
+          </h3>
 
-          <div className="flex flex-wrap gap-1.5">
+          <div className="flex flex-wrap gap-2">
             {symptomList.map((item) => {
               const isSelected = physicalSymptoms.includes(item.id);
               return (
                 <button
                   key={item.id}
                   type="button"
+                  aria-pressed={isSelected}
                   onClick={() => handleToggleSymptom(item.id)}
-                  className={`text-xs py-1.5 px-3 rounded-full border transition-all ${
+                  className={`text-[13px] min-h-11 px-3.5 rounded-full border transition-colors ${
                     isSelected
-                      ? 'bg-[#8C4A5E] text-white border-[#753B4D] font-medium'
-                      : 'bg-[#F8F7F4] text-[#5C5650] border-[#E0D7CC] hover:bg-[#EEF1EC]'
+                      ? 'bg-plum text-white border-plum-dark font-medium'
+                      : 'bg-paper text-ink-2 border-line-2 hover:bg-mist'
                   }`}
                 >
                   {item.label}
@@ -306,90 +326,100 @@ export const LogScreen: React.FC<LogScreenProps> = ({
           </div>
 
           {physicalSymptoms.length > 0 && !physicalSymptoms.includes('tiada') && (
-            <div className="pt-2 border-t border-[#F0EAE2] space-y-1">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-[#696159]">Keterukan Gejala:</span>
-                <span className="font-semibold text-[#8C4A5E]">
-                  Tahap {symptomSeverity} / 5
-                </span>
+            <div className="pt-2 space-y-1">
+              <div className="flex items-center justify-between text-[13px]">
+                <label htmlFor="log-severity" className="text-ink-2">
+                  Keterukan gejala
+                </label>
+                <span className="font-semibold text-plum">Tahap {symptomSeverity} / 5</span>
               </div>
               <input
+                id="log-severity"
                 type="range"
                 min="1"
                 max="5"
                 value={symptomSeverity}
                 onChange={(e) => setSymptomSeverity(Number(e.target.value))}
-                className="w-full accent-[#8C4A5E] cursor-pointer"
+                aria-valuetext={`Tahap ${symptomSeverity} daripada 5`}
+                className="w-full h-8 accent-plum cursor-pointer"
               />
+              <div className="flex justify-between text-xs text-ink-3">
+                <span>1 · Ringan</span>
+                <span>5 · Sangat teruk</span>
+              </div>
             </div>
           )}
-        </div>
+        </section>
 
-        <div className="tk-card p-4 space-y-2 bg-white">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#262422] flex items-center gap-1.5">
-              <Moon className="w-4 h-4 text-[#4A6B5B]" />
-              <span>Tempoh Tidur Semalam</span>
-            </span>
-            <span className="text-xs font-bold text-[#4A6B5B]">
-              {sleepHours} jam
-            </span>
+        <section className="p-5 space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="font-serif text-lg text-ink flex items-center gap-2">
+              <Moon className="w-[18px] h-[18px] text-[#4A6B5B]" aria-hidden="true" />
+              <span>Tempoh tidur semalam</span>
+            </h3>
+            <span className="text-sm font-semibold text-[#3E5F4F]">{sleepHours} jam</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="grid grid-cols-5 gap-2">
             {[5, 6, 7, 8, 9].map((hrs) => (
               <button
                 key={hrs}
                 type="button"
+                aria-pressed={sleepHours === hrs}
                 onClick={() => setSleepHours(hrs)}
-                className={`flex-1 py-1 text-xs rounded-lg border transition-colors ${
+                className={`min-h-11 text-sm rounded-xl border transition-colors ${
                   sleepHours === hrs
-                    ? 'bg-[#F2F7F4] border-[#CADDCF] text-[#2E4C3E] font-bold'
-                    : 'bg-[#F8F7F4] border-[#E2D9CE] text-[#696159]'
+                    ? 'bg-[#F2F7F4] border-[#4A6B5B] text-[#2E4C3E] font-semibold'
+                    : 'bg-paper border-line-2 text-ink-3 hover:bg-mist'
                 }`}
               >
-                {hrs}j
+                {hrs} j
               </button>
             ))}
           </div>
-        </div>
+        </section>
 
-        <div className="tk-card p-4 space-y-2 bg-white">
-          <label className="block text-xs font-semibold text-[#262422]">
-            Catatan Peribadi Ringkas (Pilihan)
-          </label>
+        <section className="p-5 space-y-2">
+          <h3 id="log-notes-title" className="font-serif text-lg text-ink">
+            Catatan peribadi ringkas <span className="font-ui text-xs text-ink-3">(pilihan)</span>
+          </h3>
           <textarea
-            rows={2}
+            id="log-notes"
+            aria-labelledby="log-notes-title"
+            rows={3}
             value={personalNotes}
             onChange={(e) => setPersonalNotes(e.target.value)}
             placeholder="cth. Rasa lenguh selepas kerja petang, minum susu suam sebelum tidur."
-            className="w-full px-3 py-2 bg-[#F8F7F4] rounded-xl border border-[#DDD5CB] text-xs text-[#262422] focus:outline-hidden focus:border-[#8C4A5E]"
+            className={`${inputClass} resize-none`}
           />
-        </div>
+        </section>
 
-        <div className="flex gap-2 pt-1">
+        <div className="p-5 flex gap-2">
           <button
             type="button"
             onClick={onBack}
-            className="py-3 px-4 rounded-xl border border-[#D5C7B8] text-xs text-[#5C5650] hover:bg-[#EEF1EC] transition-colors"
+            className="py-3 px-5 min-h-11 rounded-xl border border-[#D5C7B8] text-sm text-ink-3 hover:bg-mist transition-colors"
           >
             Batal
           </button>
 
           <button
             type="submit"
-            className="flex-1 py-3 px-4 rounded-xl bg-[#8C4A5E] text-white text-sm font-medium hover:bg-[#753B4D] transition-colors flex items-center justify-center gap-2 shadow-xs"
+            className="flex-1 py-3 px-4 rounded-xl bg-plum text-white text-sm font-semibold hover:bg-plum-dark transition-colors flex items-center justify-center gap-2"
           >
-            <Check className="w-4 h-4" />
+            <Check className="w-4 h-4" aria-hidden="true" />
             <span>Simpan Catatan Harian</span>
           </button>
         </div>
       </form>
 
       {showSavedToast && (
-        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-[#262422] text-white text-xs px-4 py-2 rounded-xl shadow-lg flex items-center gap-2 animate-in fade-in">
-          <Check className="w-4 h-4 text-[#8CD1A6]" />
-          <span>Catatan berjaya disimpan!</span>
+        <div
+          role="status"
+          className="fixed bottom-24 left-1/2 -translate-x-1/2 z-50 bg-ink text-white text-[13px] px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2 animate-in fade-in"
+        >
+          <Check className="w-4 h-4 text-[#8CD1A6]" aria-hidden="true" />
+          <span>Catatan berjaya disimpan</span>
         </div>
       )}
 
@@ -403,16 +433,16 @@ export const LogScreen: React.FC<LogScreenProps> = ({
           <button
             type="button"
             onClick={() => setIsDeleteConfirmOpen(false)}
-            className="flex-1 py-2.5 px-4 rounded-xl border border-[#D5C7B8] text-xs text-[#5C5650] hover:bg-[#EEF1EC] transition-colors"
+            className="flex-1 py-3 px-4 min-h-11 rounded-xl border border-[#D5C7B8] text-sm text-ink-3 hover:bg-mist transition-colors"
           >
             Batal
           </button>
           <button
             type="button"
             onClick={handleConfirmDelete}
-            className="flex-1 py-2.5 px-4 rounded-xl bg-[#A8324E] text-white text-xs font-medium hover:bg-[#8C1F3A] transition-colors flex items-center justify-center gap-1.5"
+            className="flex-1 py-3 px-4 rounded-xl bg-[#A8324E] text-white text-sm font-semibold hover:bg-[#8C1F3A] transition-colors flex items-center justify-center gap-1.5"
           >
-            <Trash2 className="w-4 h-4" />
+            <Trash2 className="w-4 h-4" aria-hidden="true" />
             <span>Padam</span>
           </button>
         </div>

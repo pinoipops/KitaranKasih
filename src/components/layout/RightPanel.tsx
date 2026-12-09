@@ -52,8 +52,8 @@ const SYMPTOM_LABEL: Record<string, string> = {
   jerawat: 'Perubahan kulit',
 };
 
-const card = 'bg-white rounded-2xl border border-[#E2E5DE] p-3.5';
-const cardTitle = 'font-serif text-[13px] font-semibold text-[#262422]';
+const card = 'bg-white rounded-2xl border border-line p-3.5';
+const cardTitle = 'font-serif text-[13px] font-semibold text-ink';
 
 export const RightPanel: React.FC<RightPanelProps> = ({
   periods,
@@ -117,11 +117,11 @@ export const RightPanel: React.FC<RightPanelProps> = ({
               <span className="text-lg" aria-hidden="true">
                 {todayLog.mood ? (MOOD_EMOJI[todayLog.mood] ?? '🌿') : '🌿'}
               </span>
-              <span className="text-[13px] font-medium text-[#262422]">
+              <span className="text-[13px] font-medium text-ink">
                 {todayLog.mood ? (MOOD_LABEL[todayLog.mood] ?? todayLog.mood) : 'Mood tidak dicatat'}
               </span>
             </div>
-            <div className="flex items-center justify-between text-[11px] text-[#5C5854]">
+            <div className="flex items-center justify-between text-xs text-[#5C5854]">
               <span className="flex items-center gap-1.5">
                 Tenaga
                 <span
@@ -144,7 +144,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
               {todayLog.physicalSymptoms.map((s) => (
                 <span
                   key={s}
-                  className="text-[10.5px] px-2 py-0.5 rounded-full bg-[#FEF2F5] text-[#8C4A5E] border border-[#E3C7D0]"
+                  className="text-[10.5px] px-2 py-0.5 rounded-full bg-[#FEF2F5] text-plum border border-plum-line"
                 >
                   {SYMPTOM_LABEL[s] ?? s}
                 </span>
@@ -156,7 +156,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
             <p className="text-[12px] text-[#7A726A] mb-2">Belum ada catatan hari ini</p>
             <button
               onClick={onOpenQuickLog}
-              className="text-[12px] font-semibold text-[#8C4A5E] hover:text-[#753B4D] bg-transparent border-0 cursor-pointer"
+              className="text-[12px] font-semibold text-plum hover:text-plum-dark bg-transparent border-0 cursor-pointer"
             >
               Catat Sekarang →
             </button>
@@ -176,13 +176,13 @@ export const RightPanel: React.FC<RightPanelProps> = ({
               return (
                 <li key={n.id} className="flex gap-2">
                   <span
-                    className="w-6 h-6 shrink-0 rounded-full bg-[#8C4A5E] text-white text-[11px] font-bold flex items-center justify-center"
+                    className="w-6 h-6 shrink-0 rounded-full bg-plum text-white text-xs font-bold flex items-center justify-center"
                     aria-hidden="true"
                   >
                     {(name || '?').charAt(0).toUpperCase()}
                   </span>
                   <div className="min-w-0">
-                    <div className="text-[11px] text-[#7A726A]">
+                    <div className="text-xs text-[#7A726A]">
                       {name} · {formatShortMalayDate(n.date)}
                     </div>
                     <p className="text-[12px] italic text-[#4A4440] line-clamp-2">{n.content}</p>
@@ -199,14 +199,14 @@ export const RightPanel: React.FC<RightPanelProps> = ({
         <h3 className={`${cardTitle} mb-2.5`}>Statistik Kitaran</h3>
         <div className="grid grid-cols-2 gap-2">
           {stats.map((s) => (
-            <div key={s.label} className="rounded-xl bg-[#F8F7F4] border border-[#E2E5DE] p-2.5">
-              <div className="text-[10px] text-[#7A726A]">{s.label}</div>
-              <div className="text-[13px] font-semibold text-[#262422]">{s.value}</div>
+            <div key={s.label} className="rounded-xl bg-paper border border-line p-2.5">
+              <div className="text-xs text-[#7A726A]">{s.label}</div>
+              <div className="text-[13px] font-semibold text-ink">{s.value}</div>
             </div>
           ))}
         </div>
         {!hasAverage && (
-          <p className="text-[10px] text-[#7A726A] mt-2">
+          <p className="text-xs text-[#7A726A] mt-2">
             * Purata belum tersedia (&lt; 3 kitaran) — menggunakan tetapan rujukan.
           </p>
         )}

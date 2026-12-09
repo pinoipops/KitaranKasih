@@ -1,15 +1,5 @@
 import React, { useState } from 'react';
-import {
-  Eye,
-  EyeOff,
-  Heart,
-  HeartHandshake,
-  Lock,
-  Plus,
-  Send,
-  Trash2,
-  Unlock,
-} from 'lucide-react';
+import { Eye, EyeOff, Heart, Lock, Plus, Send, Smartphone, Trash2, Unlock } from 'lucide-react';
 import { PartnerNote, UserSettings } from '../../types/cycle';
 import { formatMalayDate, getTodayISO } from '../../utils/dateUtils';
 import { Modal } from '../common/Modal';
@@ -22,6 +12,9 @@ interface PartnerNotesScreenProps {
   onToggleConsent: (consent: boolean) => void;
 }
 
+const fieldClass =
+  'w-full mt-1.5 px-3.5 py-3 bg-paper rounded-xl border border-line-2 text-base sm:text-sm text-ink placeholder:text-[#8A837E] focus:outline-hidden focus:border-plum focus:ring-2 focus:ring-plum/20';
+
 export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
   notes,
   settings,
@@ -31,6 +24,7 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
 }) => {
   const [activeAuthorView, setActiveAuthorView] = useState<'suami' | 'isteri'>('suami');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
 
   const [noteContent, setNoteContent] = useState('');
   const [noteCategory, setNoteCategory] = useState<PartnerNote['category']>('penghargaan');
@@ -57,169 +51,196 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
     setIsAddModalOpen(false);
   };
 
+  const confirmDelete = () => {
+    if (pendingDeleteId) onDeleteNote(pendingDeleteId);
+    setPendingDeleteId(null);
+  };
+
   const wifeName = settings.wifeName || 'Pasangan A';
   const husbandName = settings.husbandName || 'Pasangan B';
+  const consent = settings.partnerSharingConsent;
 
   const visibleNotes = notes.filter((n) => {
-    if (activeAuthorView === 'suami') {
-      if (n.author === 'suami') return true;
-      return settings.partnerSharingConsent && n.isSharedWithPartner;
-    } else {
-      if (n.author === 'isteri') return true;
-      return settings.partnerSharingConsent && n.isSharedWithPartner;
-    }
+    if (n.author === activeAuthorView) return true;
+    return consent && n.isSharedWithPartner;
   });
 
   return (
-    <div className="space-y-4 pb-4 px-4 pt-3">
-      <div className="tk-card-elevated p-5 bg-gradient-to-br from-[#FFFDFB] to-[#EEF1EC] border-[#EAE2D6]">
-        <div className="flex items-center gap-2 text-[#8C4A5E] mb-1">
-          <HeartHandshake className="w-5 h-5" />
-          <span className="text-xs font-semibold uppercase tracking-wider">
-            Ruang Refleksi & Penghargaan
-          </span>
-        </div>
-        <h2 className="text-xl font-serif font-bold text-[#262422]">
+    <div className="space-y-5 pb-4 px-4 pt-3">
+      <section className="tk-card-elevated p-5 bg-white" aria-labelledby="pn-title">
+        <h2 id="pn-title" className="text-2xl font-serif text-ink leading-tight lg:sr-only">
           Catatan Kasih Pasangan
         </h2>
-        <p className="text-xs text-[#6B645D] mt-1 leading-relaxed">
-          Ruang untuk menulis penghargaan, keperluan harian atau catatan peribadi. Catatan disimpan secara setempat pada peranti ini. Sesiapa yang boleh membuka profil pelayar yang sama pada peranti ini mungkin dapat melihat catatan yang disimpan.
+        <p className="text-[13px] text-ink-3 mt-1.5 leading-relaxed">
+          Ruang untuk menulis penghargaan, keperluan harian atau luahan hati. Catatan disimpan di peranti ini, dan sesiapa yang guna pelayar yang sama mungkin boleh melihatnya.
         </p>
 
-        <div className="mt-4 flex items-center justify-between pt-3 border-t border-[#E2E5DE]">
-          <span className="text-xs text-[#7A726A]">Sedang menulis sebagai:</span>
-          <div className="flex items-center gap-1 bg-white p-0.5 rounded-xl border border-[#DDD5CB]">
-            <button
-              onClick={() => setActiveAuthorView('suami')}
-              className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
-                activeAuthorView === 'suami'
-                  ? 'bg-[#8C4A5E] text-white shadow-xs'
-                  : 'text-[#696159] hover:bg-[#EEF1EC]'
-              }`}
-            >
-              {husbandName}
-            </button>
-            <button
-              onClick={() => setActiveAuthorView('isteri')}
-              className={`px-3 py-1 rounded-lg text-xs font-medium transition-all ${
-                activeAuthorView === 'isteri'
-                  ? 'bg-[#8C4A5E] text-white shadow-xs'
-                  : 'text-[#696159] hover:bg-[#EEF1EC]'
-              }`}
-            >
-              {wifeName}
-            </button>
+        <div className="mt-5 pt-5 border-t border-mist">
+          <span id="pn-author" className="block text-xs font-medium text-ink-2 mb-1.5">
+            Sedang menulis sebagai
+          </span>
+          <div
+            role="group"
+            aria-labelledby="pn-author"
+            className="grid grid-cols-2 gap-1 bg-paper p-1 rounded-xl border border-line-2"
+          >
+            {(
+              [
+                ['suami', husbandName],
+                ['isteri', wifeName],
+              ] as Array<['suami' | 'isteri', string]>
+            ).map(([id, name]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={activeAuthorView === id}
+                onClick={() => setActiveAuthorView(id)}
+                className={`min-h-11 px-3 rounded-lg text-[13px] font-medium truncate transition-colors ${
+                  activeAuthorView === id ? 'bg-plum text-white' : 'text-ink-3 hover:bg-mist'
+                }`}
+              >
+                {name}
+              </button>
+            ))}
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="tk-card p-4 space-y-3 bg-white">
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-2">
-            <div className={`p-1.5 rounded-lg ${settings.partnerSharingConsent ? 'bg-[#F2F7F4] text-[#2E4C3E]' : 'bg-[#F7EDF0] text-[#8C4A5E]'}`}>
-              {settings.partnerSharingConsent ? <Unlock className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
-            </div>
-            <div>
-              <h3 className="font-serif text-sm font-semibold text-[#262422]">
-                Kebenaran Perkongsian Pasangan
-              </h3>
-              <p className="text-[11px] text-[#7A726A]">
-                {settings.partnerSharingConsent ? 'Perkongsian aktif (nota bertanda kongsi boleh dilihat)' : 'Perkongsian dimatikan (semua catatan sulit)'}
-              </p>
-            </div>
-          </div>
-
-          <label className="relative inline-flex items-center cursor-pointer">
-            <input
-              type="checkbox"
-              checked={settings.partnerSharingConsent}
-              onChange={(e) => onToggleConsent(e.target.checked)}
-              className="sr-only peer"
-            />
-            <div className="w-9 h-5 bg-[#DDD5CB] peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-[#DDD5CB] after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#8C4A5E]"></div>
-          </label>
-        </div>
-
-        <p className="text-[11px] text-[#80776F] leading-relaxed border-t border-[#F0EAE2] pt-2">
-          🔒 Nota peribadi tidak akan dipaparkan kepada pasangan melainkan kedua-dua syarat dipenuhi: penulis menandakan "Kongsi Bersama Pasangan" dan kebenaran perkongsian di atas diaktifkan.
-        </p>
-      </div>
-
-      <div className="tk-card p-4 space-y-3 bg-white">
-        <div className="flex items-center justify-between">
-          <h3 className="font-serif text-sm font-semibold text-[#262422]">
+      <section className="tk-card p-5 space-y-3 bg-white" aria-labelledby="pn-notes">
+        <div className="flex items-center justify-between gap-3">
+          <h3 id="pn-notes" className="font-serif text-xl leading-tight text-ink">
             Catatan ({visibleNotes.length})
           </h3>
           <button
+            type="button"
             onClick={() => setIsAddModalOpen(true)}
-            className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#8C4A5E] text-white text-xs font-medium hover:bg-[#753B4D] transition-colors"
+            className="shrink-0 flex items-center gap-1.5 px-3.5 min-h-11 rounded-xl bg-plum text-white text-[13px] font-semibold hover:bg-plum-dark transition-colors"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Tulis Catatan Baharu</span>
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            <span>Tulis Catatan</span>
           </button>
         </div>
 
         {visibleNotes.length > 0 ? (
-          <div className="space-y-2.5">
+          <ul className="divide-y divide-mist">
             {visibleNotes.map((note) => {
               const isMine = note.author === activeAuthorView;
               const authorLabel = note.author === 'suami' ? husbandName : wifeName;
 
               return (
-                <div
-                  key={note.id}
-                  className="p-3.5 rounded-xl bg-[#F8F7F4] border border-[#EAE2D6] space-y-2 text-xs hover:shadow-sm transition-all duration-150"
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-bold text-[#262422]">{authorLabel}</span>
-                      <span className="text-[11px] text-[#8A837E]">
-                        • {formatMalayDate(note.date)}
+                <li key={note.id} className="py-4 first:pt-1 last:pb-1 space-y-2">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <span className="text-sm font-semibold text-ink">{authorLabel}</span>
+                      <span className="text-xs text-ink-3 block mt-0.5">
+                        {formatMalayDate(note.date)}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       {note.isSharedWithPartner ? (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#F2F7F4] text-[#2E4C3E] border border-[#CADDCF] font-medium flex items-center gap-1">
-                          <Eye className="w-3 h-3" />
+                        <span className="text-xs px-2.5 py-1 rounded-full bg-[#F2F7F4] text-[#2E4C3E] border border-[#CADDCF] font-medium flex items-center gap-1">
+                          <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                           <span>Dikongsi</span>
                         </span>
                       ) : (
-                        <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#FAF3EE] text-[#7A4B2A] border border-[#ECD4C4] font-medium flex items-center gap-1">
-                          <EyeOff className="w-3 h-3" />
-                          <span>Peribadi (Sulit)</span>
+                        <span className="text-xs px-2.5 py-1 rounded-full bg-[#FAF3EE] text-[#7A4B2A] border border-[#ECD4C4] font-medium flex items-center gap-1">
+                          <EyeOff className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Peribadi</span>
                         </span>
                       )}
 
                       {isMine && (
                         <button
-                          onClick={() => onDeleteNote(note.id)}
-                          className="text-[#9E324E] hover:text-[#8C4A5E] p-1 rounded"
+                          type="button"
+                          onClick={() => setPendingDeleteId(note.id)}
+                          className="w-11 h-11 flex items-center justify-center rounded-lg text-[#94314C] hover:bg-plum-soft transition-colors"
                           title="Padam catatan"
+                          aria-label="Padam catatan"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" aria-hidden="true" />
                         </button>
                       )}
                     </div>
                   </div>
 
-                  <p className="text-xs text-[#3E3A36] leading-relaxed whitespace-pre-wrap">
+                  <p className="text-sm text-[#3E3A36] leading-relaxed whitespace-pre-wrap">
                     {note.content}
                   </p>
-                </div>
+                </li>
               );
             })}
-          </div>
+          </ul>
         ) : (
-          <div className="py-8 text-center text-xs text-[#8A837E] bg-[#FEFCFA] rounded-xl border border-[#E5DDD2] space-y-2">
-            <Heart className="w-6 h-6 mx-auto text-[#B8ADA2]" />
-            <p className="font-medium text-[#59524C]">Belum ada catatan yang ditulis atau dikongsi</p>
-            <p className="text-[11px] text-[#8A837E] max-w-xs mx-auto">
-              Tulis penghargaan ringkas untuk menceriakan hari pasangan.
+          <div className="py-8 px-4 text-center bg-paper rounded-xl space-y-2">
+            <Heart className="w-6 h-6 mx-auto text-[#C97B8E]" aria-hidden="true" />
+            <p className="text-sm font-medium text-ink-2">Belum ada catatan</p>
+            <p className="text-[13px] text-ink-3 max-w-xs mx-auto leading-snug">
+              Mulakan dengan satu penghargaan ringkas untuk menceriakan hari pasangan.
             </p>
           </div>
         )}
-      </div>
+      </section>
+
+      <section className="tk-card p-5 space-y-4 bg-white" aria-labelledby="pn-consent">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <span
+              className={`w-9 h-9 shrink-0 flex items-center justify-center rounded-lg ${
+                consent ? 'bg-[#F2F7F4] text-[#2E4C3E]' : 'bg-plum-soft text-plum'
+              }`}
+            >
+              {consent ? (
+                <Unlock className="w-[18px] h-[18px]" aria-hidden="true" />
+              ) : (
+                <Lock className="w-[18px] h-[18px]" aria-hidden="true" />
+              )}
+            </span>
+            <div>
+              <h3 id="pn-consent" className="font-serif text-xl leading-tight text-ink">
+                Kebenaran perkongsian
+              </h3>
+              <p className="text-xs text-ink-3 mt-1">
+                {consent
+                  ? 'Dikongsi. Nota bertanda Dikongsi boleh dibaca pasangan.'
+                  : 'Tidak dikongsi. Semua catatan hanya anda yang boleh lihat.'}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            role="switch"
+            aria-checked={consent}
+            aria-labelledby="pn-consent"
+            onClick={() => onToggleConsent(!consent)}
+            className={`relative shrink-0 mt-1 w-12 h-7 rounded-full transition-colors before:absolute before:-inset-2 before:content-[''] ${
+              consent ? 'bg-plum' : 'bg-[#C9C1B7]'
+            }`}
+          >
+            <span
+              className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white shadow-sm transition-transform ${
+                consent ? 'translate-x-5' : ''
+              }`}
+            />
+          </button>
+        </div>
+
+        <ul className="border-t border-mist pt-4 space-y-2.5 text-[13px] text-ink-2 leading-snug">
+          <li className="flex items-start gap-2.5">
+            <Lock className="w-4 h-4 mt-0.5 shrink-0 text-plum" aria-hidden="true" />
+            <span>
+              Nota hanya dipaparkan kepada pasangan jika penulis menanda &ldquo;Kongsi dengan pasangan&rdquo; dan kebenaran di atas dihidupkan.
+            </span>
+          </li>
+          <li className="flex items-start gap-2.5">
+            <Smartphone className="w-4 h-4 mt-0.5 shrink-0 text-plum" aria-hidden="true" />
+            <span>
+              Nota yang dikongsi turut masuk dalam pautan kongsi di Tetapan, supaya suami boleh membacanya di telefonnya sendiri. Log harian tidak dimasukkan.
+            </span>
+          </li>
+        </ul>
+      </section>
 
       <Modal
         isOpen={isAddModalOpen}
@@ -229,11 +250,14 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
       >
         <form onSubmit={handleAddNote} className="space-y-4">
           <div>
-            <label className="block text-xs font-medium text-[#4D4742]">Kategori</label>
+            <label htmlFor="pn-category" className="block text-xs font-medium text-ink-2">
+              Kategori
+            </label>
             <select
+              id="pn-category"
               value={noteCategory}
               onChange={(e) => setNoteCategory(e.target.value as PartnerNote['category'])}
-              className="w-full mt-1.5 px-3 py-2 bg-[#F8F7F4] rounded-xl border border-[#DDD5CB] text-xs text-[#262422] focus:outline-hidden focus:border-[#8C4A5E]"
+              className={fieldClass}
             >
               <option value="penghargaan">Penghargaan & Terima Kasih</option>
               <option value="keperluan_hari_ini">Keperluan & Bantuan Hari Ini</option>
@@ -243,48 +267,74 @@ export const PartnerNotesScreen: React.FC<PartnerNotesScreenProps> = ({
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-[#4D4742]">Isi Catatan</label>
+            <label htmlFor="pn-content" className="block text-xs font-medium text-ink-2">
+              Isi catatan
+            </label>
             <textarea
+              id="pn-content"
               required
               rows={4}
               value={noteContent}
               onChange={(e) => setNoteContent(e.target.value)}
               placeholder="Tulis kata-kata yang menenangkan atau keperluan hari ini..."
-              className="w-full mt-1.5 px-3 py-2 bg-[#F8F7F4] rounded-xl border border-[#DDD5CB] text-xs text-[#262422] focus:outline-hidden focus:border-[#8C4A5E]"
+              className={`${fieldClass} resize-none`}
             />
           </div>
 
-          <div className="p-3 rounded-xl bg-[#FAF3EE] border border-[#ECD9C5]">
-            <label className="flex items-start gap-2.5 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={isShared}
-                onChange={(e) => setIsShared(e.target.checked)}
-                className="mt-0.5 rounded text-[#8C4A5E] focus:ring-[#8C4A5E]"
-              />
-              <span className="text-xs text-[#4A3C32] leading-snug">
-                <strong>Kongsi dengan pasangan:</strong> Izinkan pasangan membaca catatan ini apabila kebenaran perkongsian diaktifkan. (Jika tidak ditanda, catatan kekal peribadi untuk penulis sahaja).
-              </span>
-            </label>
-          </div>
+          <label className="flex items-start gap-3 cursor-pointer p-3.5 rounded-xl bg-[#FAF3EE]">
+            <input
+              type="checkbox"
+              checked={isShared}
+              onChange={(e) => setIsShared(e.target.checked)}
+              className="mt-0.5 w-4 h-4 rounded accent-plum"
+            />
+            <span className="text-[13px] text-[#4A3C32] leading-snug">
+              <strong>Kongsi dengan pasangan.</strong> Pasangan boleh membaca catatan ini jika kebenaran perkongsian dihidupkan. Jika tidak ditanda, catatan kekal peribadi.
+            </span>
+          </label>
 
-          <div className="flex gap-2 pt-2">
+          <div className="flex gap-2 pt-1">
             <button
               type="button"
               onClick={() => setIsAddModalOpen(false)}
-              className="py-2.5 px-4 rounded-xl border border-[#D5C7B8] text-xs text-[#5C5650] hover:bg-[#EEF1EC] transition-colors"
+              className="py-3 px-5 min-h-11 rounded-xl border border-[#D5C7B8] text-sm text-ink-3 hover:bg-mist transition-colors"
             >
               Batal
             </button>
             <button
               type="submit"
-              className="flex-1 py-2.5 px-4 rounded-xl bg-[#8C4A5E] text-white text-xs font-medium hover:bg-[#753B4D] transition-colors flex items-center justify-center gap-1.5"
+              className="flex-1 py-3 px-4 rounded-xl bg-plum text-white text-sm font-semibold hover:bg-plum-dark transition-colors flex items-center justify-center gap-2"
             >
-              <Send className="w-3.5 h-3.5" />
+              <Send className="w-4 h-4" aria-hidden="true" />
               <span>Simpan Catatan</span>
             </button>
           </div>
         </form>
+      </Modal>
+
+      <Modal
+        isOpen={pendingDeleteId !== null}
+        onClose={() => setPendingDeleteId(null)}
+        title="Padam catatan ini?"
+        subtitle="Catatan yang dipadam tidak boleh dipulihkan."
+      >
+        <div className="flex gap-2 pt-2">
+          <button
+            type="button"
+            onClick={() => setPendingDeleteId(null)}
+            className="flex-1 py-3 px-4 min-h-11 rounded-xl border border-[#D5C7B8] text-sm text-ink-3 hover:bg-mist transition-colors"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            onClick={confirmDelete}
+            className="flex-1 py-3 px-4 rounded-xl bg-[#A8324E] text-white text-sm font-semibold hover:bg-[#8C1F3A] transition-colors flex items-center justify-center gap-1.5"
+          >
+            <Trash2 className="w-4 h-4" aria-hidden="true" />
+            <span>Padam</span>
+          </button>
+        </div>
       </Modal>
     </div>
   );

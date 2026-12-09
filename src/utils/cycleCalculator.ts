@@ -6,7 +6,7 @@ export const PHASE_CONFIG: Record<CyclePhase, PhaseDetails> = {
     key: 'haid',
     label: 'Fasa Haid',
     shortLabel: 'Haid',
-    description: 'Badan sedang melepaskan lapisan rahim. Tahap tenaga lazimnya lebih rendah dan memerlukan lebih rehat serta kehangatan.',
+    description: 'Mungkin ada senggugut, badan lenguh dan rasa letih, jadi dia perlukan lebih rehat dan kehangatan.',
     partnerTip: 'Sediakan minuman hangat, ringankan kerja rumah tanpa diminta, dan berikan ruang rehat yang tenang.',
     accentColor: '#9E324E',
     bgColor: '#FCF3F5',
@@ -17,7 +17,7 @@ export const PHASE_CONFIG: Record<CyclePhase, PhaseDetails> = {
     key: 'folikular',
     label: 'Fasa Folikular',
     shortLabel: 'Folikular',
-    description: 'Selepas haid berakhir, badan mula memulihkan tenaga secara beransur-ansur. Mood dan fokus selalunya meningkat.',
+    description: 'Tenaga mula pulih, dan mood serta fokus biasanya makin baik.',
     partnerTip: 'Masa yang baik untuk berbincang rancangan santai bersama, aktiviti luar ringan, atau meluangkan masa berkualiti.',
     accentColor: '#4A6B5B',
     bgColor: '#F2F7F4',
@@ -28,7 +28,7 @@ export const PHASE_CONFIG: Record<CyclePhase, PhaseDetails> = {
     key: 'ovulasi_anggaran',
     label: 'Fasa Ovulasi (Anggaran)',
     shortLabel: 'Ovulasi (Anggaran)',
-    description: 'Zon pertengahan kitaran secara anggaran kalendar statistik. Tahap keyakinan dan komunikasi biasanya berada pada tahap positif.',
+    description: 'Dia mungkin rasa lebih yakin dan mudah berbual, dan ada yang rasa senak di perut bawah.',
     partnerTip: 'Puji usahanya, dengar dengan minat, dan nikmati perbualan mendalam tanpa gangguan gajet.',
     accentColor: '#6B5282',
     bgColor: '#F6F3F9',
@@ -39,7 +39,7 @@ export const PHASE_CONFIG: Record<CyclePhase, PhaseDetails> = {
     key: 'luteal',
     label: 'Fasa Luteal',
     shortLabel: 'Luteal',
-    description: 'Fasa sebelum kitaran seterusnya. Badan mungkin lebih sensitif terhadap tekanan, perubahan emosi, atau rasa letih.',
+    description: 'Mungkin lebih sensitif, mudah letih, kembung atau sakit kepala, dan emosi pun boleh berubah.',
     partnerTip: 'Amalkan kesabaran ekstra, elakkan membesarkan perkara remeh, dan tanyakan: "Ada apa-apa yang boleh dibantu ringankan hari ini?"',
     accentColor: '#965636',
     bgColor: '#FAF3EE',
@@ -136,6 +136,94 @@ export function calculateCycleHistory(
   };
 }
 
+export interface PhaseSegment {
+  phase: CyclePhase;
+  startDay: number;
+  endDay: number;
+}
+
+/**
+ * Day ranges for each phase in one cycle. Mirrors resolvePhaseForDay so the chart
+ * and the phase badge always agree.
+ */
+export function getPhaseSegments(
+  periodDuration: number,
+  cycleLength: number,
+  lutealLength: number
+): PhaseSegment[] {
+  const ovDay = Math.max(periodDuration + 2, cycleLength - lutealLength);
+  const raw: PhaseSegment[] = [
+    { phase: 'haid', startDay: 1, endDay: periodDuration },
+    { phase: 'folikular', startDay: periodDuration + 1, endDay: ovDay - 2 },
+    { phase: 'ovulasi_anggaran', startDay: ovDay - 1, endDay: ovDay + 1 },
+    { phase: 'luteal', startDay: ovDay + 2, endDay: cycleLength },
+  ];
+  return raw
+    .map((seg) => ({ ...seg, endDay: Math.min(seg.endDay, cycleLength) }))
+    .filter((seg) => seg.startDay <= seg.endDay);
+}
+
+export interface CycleTimeline {
+  cycleLength: number;
+  todayDay: number;
+  todayDate: string;
+  segments: PhaseSegment[];
+  currentPhase: CyclePhase;
+  nextPhase: { phase: CyclePhase; startDay: number; startDate: string; daysUntil: number } | null;
+  nextPeriodDate: string;
+  daysUntilNextPeriod: number;
+}
+
+/**
+ * Everything the Hari Ini chart needs: where today sits in the cycle, when the next
+ * phase begins and when the next period may start. Null when there is not enough data.
+ */
+export function buildCycleTimeline(
+  status: CalculatedCycleStatus,
+  periodDuration: number,
+  lutealLength: number
+): CycleTimeline | null {
+  if (
+    status.currentDayInCycle === null ||
+    status.currentPhase === null ||
+    status.lastPeriodStart === null ||
+    status.estimatedNextPeriodStart === null ||
+    status.daysUntilNextPeriod === null
+  ) {
+    return null;
+  }
+
+  const cycleLength = diffDays(status.estimatedNextPeriodStart, status.lastPeriodStart);
+  if (cycleLength < 1) return null;
+
+  const segments = getPhaseSegments(
+    Math.min(periodDuration, cycleLength),
+    cycleLength,
+    lutealLength
+  );
+  const currentIndex = segments.findIndex((seg) => seg.phase === status.currentPhase);
+  const upcoming = currentIndex >= 0 ? segments[currentIndex + 1] : undefined;
+  const todayDay = status.currentDayInCycle;
+
+  return {
+    cycleLength,
+    todayDay,
+    todayDate: addDays(status.lastPeriodStart, todayDay - 1),
+    segments,
+    currentPhase: status.currentPhase,
+    nextPhase: upcoming
+      ? {
+          phase: upcoming.phase,
+          startDay: upcoming.startDay,
+          startDate: addDays(status.lastPeriodStart, upcoming.startDay - 1),
+          daysUntil: upcoming.startDay - todayDay,
+        }
+      : null,
+    nextPeriodDate: status.estimatedNextPeriodStart,
+    daysUntilNextPeriod: status.daysUntilNextPeriod,
+  };
+}
+
 function resolvePhaseForDay(
   cycleDay: number,
   periodDuration: number,
@@ -205,11 +293,11 @@ export function calculateCycleStatus(
   if (!history.canShowAverage) {
     isEstimateUncertain = true;
     uncertaintyReason =
-      'Purata 3-kitaran belum mencukupi (< 3 kitaran lengkap). Unjuran menggunakan tetapan rujukan.';
+      'Purata 3-kitaran belum mencukupi (kurang 3 kitaran lengkap), jadi tarikh ini guna tetapan asas.';
   } else if (daysSinceStart > effectiveCycleLength + 14) {
     isEstimateUncertain = true;
     uncertaintyReason =
-      'Tempoh sejak haid terakhir melebihi panjang kitaran lazim. Kemaskini tarikh haid baharu untuk ketepatan.';
+      'Tempoh sejak haid terakhir sudah melebihi panjang kitaran biasa. Kemas kini tarikh haid baharu supaya tarikh ini lebih tepat.';
   }
 
   return {

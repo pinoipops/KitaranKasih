@@ -1,3 +1,4 @@
+import { calculateCycleHistory } from '../utils/cycleCalculator';
 import { beforeEach, describe, expect, it } from 'vitest';
 
 class LocalStorageMock {
@@ -45,7 +46,14 @@ describe('Teman Kitaran — Privacy & Storage Persistence', () => {
     expect(sample.settings.partnerSharingConsent).toBe(false);
     expect(sample.settings.wifeName).toBe('Pasangan A');
     expect(sample.settings.husbandName).toBe('Pasangan B');
-    expect(sample.periods).toHaveLength(3);
+    expect(sample.periods).toHaveLength(4);
+  });
+
+  it('sample data has 3 complete cycles so the average can be shown', () => {
+    const sample = loadSampleEvaluationData();
+    const history = calculateCycleHistory(sample.periods, sample.settings.defaultPeriodDuration);
+    expect(history.cycles).toHaveLength(3);
+    expect(history.canShowAverage).toBe(true);
   });
 
   it('persists period entries, daily logs, and partner notes correctly in localStorage', () => {

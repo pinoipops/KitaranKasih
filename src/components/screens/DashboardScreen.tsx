@@ -1,280 +1,288 @@
 import React, { useState } from 'react';
-import {
-  AlertCircle,
-  ArrowRight,
-  Calendar,
-  CheckCircle2,
-  Circle,
-  Clock,
-  HelpCircle,
-  Lightbulb,
-  Sparkles,
-} from 'lucide-react';
-import { CalculatedCycleStatus, DailyLog, PeriodEntry, PhaseDetails, UserSettings } from '../../types/cycle';
+import { AlertCircle, ArrowRight, Check, HelpCircle } from 'lucide-react';
+import { CalculatedCycleStatus, DailyLog, PartnerNote, PeriodEntry, UserSettings } from '../../types/cycle';
+import { HusbandTodayCard } from '../common/HusbandTodayCard';
 import { PhaseBadge } from '../common/PhaseBadge';
-import { formatMalayDate } from '../../utils/dateUtils';
+import { BackupNudge } from '../common/BackupNudge';
+import { describeConfidence } from '../../utils/confidence';
+import { CycleTimelineChart } from '../common/CycleTimelineChart';
+import { buildCycleTimeline, calculateCycleHistory, PHASE_CONFIG } from '../../utils/cycleCalculator';
+import { formatMalayDate, formatShortMalayDate, getTodayISO } from '../../utils/dateUtils';
 
 interface DashboardScreenProps {
   status: CalculatedCycleStatus;
   settings: UserSettings;
   todayLog?: DailyLog;
   periods: PeriodEntry[];
-  onOpenQuickLog: () => void;
-  onNavigateToCalendar: () => void;
+  partnerNotes: PartnerNote[];
+  onSaveLog: (log: DailyLog) => void;
   onNavigateToGuide: () => void;
   onNavigateToSummary: () => void;
+  onNavigateToCalendar: () => void;
+  today: string;
+  isSampleData: boolean;
+  recordCount: number;
 }
 
-const getPhasePartnerTip = (phase: PhaseDetails | null): string => {
-  if (!phase) {
-    return 'Tanyakan khabar dengan lemah-lembut, dengarkan tanpa terburu-buru memberi penyelesaian, dan tunjukkan kehadiran anda.';
-  }
-  if (phase.key === 'luteal') {
-    return 'Dengar dengan tenang tanpa defensif, elakkan membuat andaian tentang perasaannya, dan tanyakan: "Apa khabar hari ini? Ada apa-apa yang boleh dibantu ringankan?"';
-  }
-  return phase.partnerTip;
+/** "Fasa Ovulasi (Anggaran)" → "Fasa Ovulasi*": the footnote carries the caveat. */
+const markedPhaseLabel = (label: string) => `${label.replace(/\s*\(Anggaran\)/, '')}*`;
+
+const daysLabel = (days: number) =>
+  days > 0 ? `${days} hari lagi` : days === 0 ? 'Hari ini' : `Lewat ${Math.abs(days)} hari`;
+
+interface QuickNoteProps {
+  todayLog?: DailyLog;
+  onSaveLog: (log: DailyLog) => void;
+}
+
+/** A single field for jotting something down today. It adds to today's log without touching the rest of it. */
+const QuickNote: React.FC<QuickNoteProps> = ({ todayLog, onSaveLog }) => {
+  const [text, setText] = useState(todayLog?.personalNotes ?? '');
+  const hasSavedNote = !!todayLog?.personalNotes;
+  const unchanged = text.trim() === (todayLog?.personalNotes ?? '').trim();
+
+  const save = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = text.trim();
+    if (!trimmed && !hasSavedNote) return;
+    onSaveLog({
+      physicalSymptoms: [],
+      ...todayLog,
+      date: todayLog?.date ?? getTodayISO(),
+      author: todayLog?.author ?? 'isteri',
+      personalNotes: trimmed || undefined,
+      updatedAt: new Date().toISOString(),
+    });
+  };
+
+  return (
+    <form onSubmit={save} className="tk-card p-5 bg-white space-y-3" aria-labelledby="quick-note">
+      <div>
+        <h3 id="quick-note" className="font-serif text-xl leading-tight text-ink">
+          Ada apa-apa nak dicatat?
+        </h3>
+        <p className="text-xs text-ink-3 mt-1">Disimpan di peranti ini sahaja.</p>
+      </div>
+
+      <label htmlFor="quick-note-text" className="sr-only">
+        Catatan hari ini
+      </label>
+      <textarea
+        id="quick-note-text"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        rows={3}
+        maxLength={500}
+        placeholder="cth. Rasa penat petang tadi, tidur lewat semalam"
+        className="w-full px-3.5 py-3 bg-paper rounded-xl border border-line-2 text-base sm:text-sm text-ink placeholder:text-[#8A837E] resize-none focus:outline-hidden focus:border-plum focus:ring-2 focus:ring-plum/20"
+      />
+
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-xs text-ink-3" aria-live="polite">
+          {hasSavedNote && unchanged ? (
+            <span className="inline-flex items-center gap-1 text-[#2E5A43] font-medium">
+              <Check className="w-3.5 h-3.5" aria-hidden="true" /> Disimpan
+            </span>
+          ) : (
+            `${text.length}/500`
+          )}
+        </span>
+        <button
+          type="submit"
+          disabled={unchanged}
+          className="text-[13px] font-semibold px-4 py-2.5 rounded-xl bg-plum text-white hover:bg-plum-dark disabled:bg-[#D9C3CA] disabled:cursor-not-allowed transition-colors"
+        >
+          {hasSavedNote ? 'Kemas kini' : 'Simpan'}
+        </button>
+      </div>
+    </form>
+  );
 };
 
 export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   status,
   settings,
   todayLog,
-  periods: _periods,
-  onOpenQuickLog,
-  onNavigateToCalendar,
+  periods,
+  partnerNotes,
+  onSaveLog,
   onNavigateToGuide,
   onNavigateToSummary,
+  onNavigateToCalendar,
+  today,
+  isSampleData,
+  recordCount,
 }) => {
-  const [completedActions, setCompletedActions] = useState<Record<string, boolean>>({});
+  const latestPeriod = status.lastPeriodStart
+    ? periods.find((p) => p.startDate === status.lastPeriodStart)
+    : undefined;
+  const periodDuration = latestPeriod?.durationDays || settings.defaultPeriodDuration;
+  const timeline = buildCycleTimeline(status, periodDuration, settings.estimatedLutealLength);
 
-  const toggleAction = (id: string) => {
-    setCompletedActions((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+  const completedCycles = calculateCycleHistory(periods, settings.defaultPeriodDuration).cycles.length;
+  const confidence = describeConfidence(completedCycles);
 
-  const getPhaseChecklist = () => {
-    switch (status.currentPhase) {
-      case 'haid':
-        return [
-          { id: 'h1', text: 'Sediakan air suam atau minuman hangat yang menenangkan.' },
-          { id: 'h2', text: 'Ambil alih kerja rumah (basuh pinggan / urus kain) tanpa disuruh.' },
-          { id: 'h3', text: 'Beri ruang rehat fizikal tanpa sebarang rasa bersalah.' },
-        ];
-      case 'folikular':
-        return [
-          { id: 'f1', text: 'Tanya khabar hari ini dengan senyuman dan fokus sepenuhnya.' },
-          { id: 'f2', text: 'Rancang aktiviti santai bersama atau makan di luar.' },
-          { id: 'f3', text: 'Beri kata semangat terhadap apa yang sedang diusahakan.' },
-        ];
-      case 'ovulasi_anggaran':
-        return [
-          { id: 'o1', text: 'Ucapkan kata penghargaan ikhlas atas peranan dalam keluarga.' },
-          { id: 'o2', text: 'Luangkan masa berbual santai tanpa gajet di tangan.' },
-          { id: 'o3', text: 'Dengar cerita dengan minat dan sokongan padu.' },
-        ];
-      case 'luteal':
-      default:
-        return [
-          { id: 'l1', text: 'Tanya dengan lembut: "Apa khabar hari ini? Ada apa-apa yang boleh dibantu ringankan?"' },
-          { id: 'l2', text: 'Jika perbualan mula tegang, berhenti seketika dan sambung apabila kedua-duanya bersedia.' },
-          { id: 'l3', text: 'Sediakan snek kegemaran atau bantu uruskan makan malam.' },
-        ];
-    }
-  };
+  // What she asked for today, shown only when she chose to share it.
+  const needText = settings.partnerSharingConsent
+    ? partnerNotes.find(
+        (n) =>
+          n.date === today &&
+          n.author === 'isteri' &&
+          n.category === 'keperluan_hari_ini' &&
+          n.isSharedWithPartner
+      )?.content
+    : undefined;
 
-  const checklistItems = getPhaseChecklist();
-  const completedCount = checklistItems.filter((i) => completedActions[i.id]).length;
+  const nextPhase =
+    timeline?.nextPhase && timeline.nextPhase.phase !== 'haid' ? timeline.nextPhase : null;
 
   return (
-    <div className="space-y-4 pb-4 px-4 pt-3">
-      <div className="tk-card-elevated p-6 bg-gradient-to-br from-[#FFFDFB] to-[#EEF1EC] border-[#EAE1D5] relative overflow-hidden">
-        <div className="flex items-start justify-between">
-          <div>
-            <span className="text-[11px] font-medium uppercase tracking-wider text-[#8A7968]">
-              {settings.wifeName ? `Kitaran ${settings.wifeName}` : 'Status Kitaran'}
-            </span>
-            <div className="flex items-center gap-2 mt-1">
-              <h2 className="text-2xl font-serif font-bold text-[#262422]">
-                {status.currentDayInCycle !== null
-                  ? `Hari ke-${status.currentDayInCycle}`
-                  : 'Belum Direkod'}
-              </h2>
-              {status.currentPhase && (
-                <PhaseBadge phase={status.currentPhase} size="md" />
-              )}
-            </div>
-          </div>
+    <div className="space-y-5 pb-4 px-4 pt-3">
+      <HusbandTodayCard
+        phase={status.currentPhase}
+        wifeName={settings.wifeName}
+        needText={needText}
+        today={today}
+        contextLine={
+          status.currentDayInCycle !== null && status.phaseDetails
+            ? `Hari ke-${status.currentDayInCycle} · ${markedPhaseLabel(status.phaseDetails.label)}`
+            : undefined
+        }
+        onOpenGuide={onNavigateToGuide}
+      />
 
-          <button
-            onClick={onNavigateToCalendar}
-            className="p-2 rounded-xl bg-white border border-[#E3D9CC] text-[#6E6459] hover:text-[#8C4A5E] hover:border-[#D9B5C0] transition-colors"
-            title="Lihat Kalendar"
-          >
-            <Calendar className="w-4 h-4" />
-          </button>
-        </div>
-
-        <div className="mt-4 pt-3 border-t border-[#E2E5DE] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          {status.daysUntilNextPeriod !== null ? (
-            <div className="flex items-center gap-2 text-xs">
-              <Clock className="w-4 h-4 text-[#8C4A5E]" />
-              <span className="text-[#59524C]">
-                Anggaran haid seterusnya:{' '}
-                <strong className="text-[#262422]">
-                  {status.daysUntilNextPeriod > 0
-                    ? `${status.daysUntilNextPeriod} hari lagi`
-                    : status.daysUntilNextPeriod === 0
-                    ? 'Hari ini (anggaran)'
-                    : `Melebihi anggaran ${Math.abs(status.daysUntilNextPeriod)} hari`}
-                </strong>
-                {status.estimatedNextPeriodStart && (
-                  <span className="text-[#877E75]"> ({formatMalayDate(status.estimatedNextPeriodStart)})</span>
-                )}
-              </span>
-            </div>
-          ) : (
-            <div className="flex items-center gap-2 text-xs text-[#8A7968]">
-              <AlertCircle className="w-4 h-4 text-[#B58B57]" />
-              <span>Belum cukup data untuk anggaran tarikh haid seterusnya.</span>
+      <section className="tk-card-elevated p-5 sm:p-6 bg-white" aria-labelledby="cycle-today">
+        <div className="min-w-0">
+          <p className="text-sm text-ink-3 mb-1.5">
+            {settings.wifeName ? `Kitaran ${settings.wifeName}` : 'Status Kitaran'}
+          </p>
+          <h2 id="cycle-today" className="text-4xl font-serif text-ink leading-none">
+            {status.currentDayInCycle !== null ? `Hari ke-${status.currentDayInCycle}` : 'Belum Direkod'}
+          </h2>
+          {status.currentPhase && status.phaseDetails && (
+            <div className="mt-3 flex flex-wrap items-start gap-x-3 gap-y-2">
+              <PhaseBadge
+                phase={status.currentPhase}
+                size="md"
+                label={markedPhaseLabel(status.phaseDetails.label)}
+                className="shrink-0"
+              />
+              <p className="flex-1 min-w-[14rem] text-[13px] text-ink-2 leading-snug">
+                {status.phaseDetails.description}
+              </p>
             </div>
           )}
-
-          <button
-            onClick={onNavigateToSummary}
-            className="text-xs text-[#8C4A5E] font-medium hover:underline flex items-center gap-1 self-start sm:self-auto"
-          >
-            <span>Ringkasan kitaran</span>
-            <ArrowRight className="w-3 h-3" />
-          </button>
         </div>
 
+        {timeline ? (
+          <>
+            <div className="mt-6">
+              <CycleTimelineChart timeline={timeline} />
+            </div>
+
+            <div
+              className={`mt-5 pt-5 border-t border-mist grid gap-5 ${
+                nextPhase ? 'sm:grid-cols-2 sm:divide-x sm:divide-mist' : ''
+              }`}
+            >
+              {nextPhase && (
+                <div className="sm:pr-5">
+                  <p className="text-sm text-ink-3">Fasa seterusnya</p>
+                  <p className="font-serif text-2xl leading-tight text-ink mt-1">
+                    {markedPhaseLabel(PHASE_CONFIG[nextPhase.phase].label)}
+                  </p>
+                  <p className="text-sm text-ink-3 mt-1.5">
+                    Bermula {formatShortMalayDate(nextPhase.startDate)}
+                    <span className="text-ink font-semibold">
+                      {' '}
+                      · {daysLabel(nextPhase.daysUntil)}
+                    </span>
+                  </p>
+                </div>
+              )}
+
+              <div className={nextPhase ? 'sm:pl-5' : ''}>
+                <p className="text-sm text-ink-3">
+                  Kitaran haid seterusnya mungkin bermula pada
+                </p>
+                <p className="font-serif text-2xl leading-tight text-ink mt-1">
+                  {formatMalayDate(timeline.nextPeriodDate)}*
+                </p>
+                <p className="text-sm text-ink font-semibold mt-1.5">
+                  {daysLabel(timeline.daysUntilNextPeriod)}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-ink-3">
+              <span
+                className={`px-2.5 py-1 rounded-full border font-medium ${
+                  confidence.tone === 'good'
+                    ? 'bg-[#F2F7F4] text-[#2E4C3E] border-[#C8DBD1]'
+                    : 'bg-[#FAF3EE] text-[#7A4B2A] border-[#ECD4C4]'
+                }`}
+              >
+                Keyakinan jangkaan: {confidence.label}
+              </span>
+              <span>{confidence.detail}</span>
+              {confidence.tone !== 'good' && (
+                <button
+                  type="button"
+                  onClick={onNavigateToCalendar}
+                  className="text-plum font-medium hover:underline py-1"
+                >
+                  Rekod haid di Kalendar
+                </button>
+              )}
+            </div>
+          </>
+        ) : (
+          <div className="mt-5 space-y-3">
+            <div className="flex items-start gap-2.5 text-sm text-ink-3">
+              <AlertCircle className="w-[18px] h-[18px] shrink-0 mt-0.5 text-[#B58B57]" aria-hidden="true" />
+              <span>Belum cukup data untuk menunjukkan kitaran. Catat tarikh mula haid terkini untuk bermula.</span>
+            </div>
+            <button
+              type="button"
+              onClick={onNavigateToCalendar}
+              className="min-h-11 px-4 rounded-xl bg-plum text-white text-sm font-semibold hover:bg-plum-dark transition-colors inline-flex items-center gap-2"
+            >
+              <span>Catat tarikh haid di Kalendar</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
         {status.isEstimateUncertain && status.uncertaintyReason && (
-          <div className="mt-3 p-2.5 rounded-2xl bg-[#FBF4EC] border border-[#ECD9C5] text-xs text-[#7A5A38] flex items-start gap-2">
-            <HelpCircle className="w-4 h-4 shrink-0 mt-0.5 text-[#B87A3E]" />
+          <div className="mt-5 p-3.5 rounded-xl bg-[#FBF4EC] text-[#7A5A38] flex items-start gap-2.5">
+            <HelpCircle className="w-[18px] h-[18px] shrink-0 mt-0.5 text-[#B87A3E]" aria-hidden="true" />
             <div>
-              <p className="font-medium text-[#6B4B27]">Makluman Anggaran</p>
-              <p className="text-[11px] leading-tight text-[#7D5B37] mt-0.5">
-                {status.uncertaintyReason}
-              </p>
+              <p className="text-sm font-semibold text-[#6B4B27]">Catatan*</p>
+              <p className="text-[13px] leading-snug text-[#6E4F2E] mt-0.5">{status.uncertaintyReason}</p>
             </div>
           </div>
         )}
-      </div>
 
-      <div className="tk-card p-4 space-y-3 shadow-sm">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="p-1.5 rounded-lg bg-[#F7EDF0] text-[#8C4A5E]">
-              <Sparkles className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="font-serif text-sm font-semibold text-[#262422]">
-                Kemungkinan Gejala & Tenaga
-              </h3>
-              <p className="text-[11px] text-[#827A73]">
-                Panduan Am — Pengalaman setiap individu berbeza
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <p className="text-xs text-[#524D48] leading-relaxed">
-          {status.phaseDetails
-            ? status.phaseDetails.description
-            : 'Setiap individu mempunyai ritma dan reaksi badan yang berbeza sepanjang kitaran. Rekod pemerhatian sebenar untuk memahami corak individu.'}
-        </p>
-
-        <p className="text-[11px] text-[#7A726A] bg-[#F8F7F4] p-2.5 rounded-xl border border-[#EBE3D8] leading-relaxed">
-          Fasa dalam kalendar ini ialah anggaran. Pengalaman setiap individu berbeza; tanyakan bagaimana keadaan hari ini.
-        </p>
-
-        <div className="pt-2 border-t border-[#F0EAE2] flex items-center justify-between">
-          {todayLog ? (
-            <div className="flex items-center gap-2 text-xs text-[#3E6B52]">
-              <CheckCircle2 className="w-4 h-4" />
-              <span>
-                Catatan hari ini direkodkan: Mood{' '}
-                <strong className="capitalize">{todayLog.mood || 'Stabil'}</strong>, Tenaga{' '}
-                <strong>{todayLog.energyLevel || 3}/5</strong>
-              </span>
-            </div>
-          ) : (
-            <div className="text-xs text-[#80776F] italic">
-              Belum ada catatan pemerhatian untuk hari ini.
-            </div>
-          )}
-
+        {timeline && (
           <button
-            onClick={onOpenQuickLog}
-            className="text-xs font-medium text-[#8C4A5E] bg-[#F7EDF0] hover:bg-[#F5E1E8] px-2.5 py-1 rounded-lg border border-[#E3C7D0] transition-colors"
+            type="button"
+            onClick={onNavigateToSummary}
+            className="mt-4 text-[13px] text-plum font-medium hover:underline inline-flex items-center gap-1 min-h-11"
           >
-            {todayLog ? 'Kemaskini' : '+ Catat Hari Ini'}
+            <span>Ringkasan kitaran</span>
+            <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
-        </div>
-      </div>
+        )}
+      </section>
 
-      <div className="tk-card p-4 space-y-3 bg-[#FFFDFB] shadow-sm">
-        <div className="flex items-center gap-2">
-          <div className="p-1.5 rounded-lg bg-[#FAF3EE] text-[#965636]">
-            <Lightbulb className="w-4 h-4" />
-          </div>
-          <div>
-            <h3 className="font-serif text-sm font-semibold text-[#262422]">
-              Tindakan Prihatin Suami Hari Ini
-            </h3>
-            <p className="text-[11px] text-[#80776F]">
-              Berdasarkan fasa anggaran & empati harian
-            </p>
-          </div>
-        </div>
+      <QuickNote key={todayLog?.personalNotes ?? 'none'} todayLog={todayLog} onSaveLog={onSaveLog} />
 
-        <div className="p-3 rounded-xl bg-[#FAF6F2] border border-[#EAE1D5] text-xs text-[#5E5147] leading-relaxed">
-          <p className="font-medium text-[#4A3C32]">
-            {getPhasePartnerTip(status.phaseDetails)}
-          </p>
-        </div>
+      <BackupNudge recordCount={recordCount} isSampleData={isSampleData} today={today} />
 
-        <div className="space-y-2 pt-1">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-medium text-[#4A443E]">
-              Senarai Semak Prihatin ({completedCount}/{checklistItems.length})
-            </span>
-            <button
-              onClick={onNavigateToGuide}
-              className="text-[#8C4A5E] text-[11px] hover:underline"
-            >
-              Lihat panduan frasa sokongan →
-            </button>
-          </div>
 
-          <div className="space-y-1.5">
-            {checklistItems.map((item) => {
-              const isChecked = !!completedActions[item.id];
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => toggleAction(item.id)}
-                  className={`w-full text-left p-2.5 rounded-xl border transition-all flex items-start gap-2.5 ${
-                    isChecked
-                      ? 'bg-[#F2F7F4] border-[#CADDCF] text-[#2E4C3E] shadow-sm'
-                      : 'bg-white border-[#E2E5DE] text-[#4A443F] hover:border-[#DDD4C7] hover:shadow-sm'
-                  }`}
-                >
-                  <div className="mt-0.5 shrink-0">
-                    {isChecked ? (
-                      <CheckCircle2 className="w-4 h-4 text-[#3E6B52]" />
-                    ) : (
-                      <Circle className="w-4 h-4 text-[#B5ADA4]" />
-                    )}
-                  </div>
-                  <span className={`text-xs ${isChecked ? 'line-through opacity-80' : ''}`}>
-                    {item.text}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </div>
+      <p className="text-xs text-ink-3 leading-relaxed px-1">
+        * Berdasarkan kalendar dan purata, bukan ujian. Setiap orang berbeza, jadi tanyalah khabarnya hari ini.
+      </p>
     </div>
   );
 };
