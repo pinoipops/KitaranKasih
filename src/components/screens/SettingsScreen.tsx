@@ -181,7 +181,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       <button
         type="button"
         onClick={onBack}
-        className="lg:hidden inline-flex items-center gap-1 min-h-10 text-[13px] text-ink-3 hover:text-ink pr-3 -ml-1 pl-1 rounded-lg hover:bg-mist transition-colors"
+        className="lg:hidden inline-flex items-center gap-1 min-h-11 text-[13px] text-ink-3 hover:text-ink pr-3 -ml-1 pl-1 rounded-lg hover:bg-mist transition-colors"
       >
         <ChevronLeft className="w-4 h-4" aria-hidden="true" />
         <span>Kembali</span>
@@ -198,7 +198,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
           <div className="mt-5 pt-5 border-t border-mist grid sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="st-wife" className="block text-xs font-medium text-[#4D4742]">
+              <label htmlFor="st-wife" className="block text-xs font-medium text-ink-2">
                 Panggilan isteri
               </label>
               <input
@@ -211,7 +211,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               />
             </div>
             <div>
-              <label htmlFor="st-husband" className="block text-xs font-medium text-[#4D4742]">
+              <label htmlFor="st-husband" className="block text-xs font-medium text-ink-2">
                 Panggilan suami
               </label>
               <input
@@ -226,6 +226,47 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </div>
         </section>
 
+        <section className="tk-card p-5 bg-white" aria-labelledby="st-share-title">
+          <h3 id="st-share-title" className="font-serif text-xl leading-tight text-ink">
+            Kongsi dengan suami
+          </h3>
+          <p className="text-[13px] text-ink-2 leading-relaxed mt-2">
+            Hantar pautan supaya suami nampak fasa kitaran dan tindakan hari ini di telefonnya sendiri. Salinan baca sahaja, dan log harian anda tidak disertakan.
+            {settings.partnerSharingConsent
+              ? ' Nota yang anda tanda Dikongsi turut disertakan.'
+              : ' Nota tidak disertakan kerana perkongsian catatan dimatikan.'}
+          </p>
+          <div className="grid sm:grid-cols-2 gap-2 mt-4">
+            <button type="button" onClick={handleCopyShareLink} className={outlineBtn}>
+              {shareStatus === 'copied' ? (
+                <Check className="w-4 h-4 text-[#3E6B52]" aria-hidden="true" />
+              ) : (
+                <Link2 className="w-4 h-4 text-plum" aria-hidden="true" />
+              )}
+              <span>{shareStatus === 'copied' ? 'Pautan disalin' : 'Salin pautan kongsi'}</span>
+            </button>
+            {canNativeShare && (
+              <button type="button" onClick={handleNativeShare} className={outlineBtn}>
+                <Share2 className="w-4 h-4 text-[#4A6B5B]" aria-hidden="true" />
+                <span>Hantar melalui aplikasi lain</span>
+              </button>
+            )}
+          </div>
+          {shareStatus === 'failed' && (
+            <p role="alert" className="text-[13px] text-[#A8324E] mt-2">
+              Tidak dapat menyalin pautan. Cuba sekali lagi.
+            </p>
+          )}
+          {(!settings.wifeName || settings.wifeName === 'Pasangan A') && (
+            <p className="text-xs text-[#6E4F2E] mt-3 leading-snug">
+              Tukar &ldquo;Panggilan isteri&rdquo; di atas dan tekan Simpan dahulu, supaya suami nampak nama anda dan bukan &ldquo;Pasangan A&rdquo;.
+            </p>
+          )}
+          <p className="text-xs text-ink-3 mt-3 leading-snug">
+            Sesiapa yang memegang pautan ini boleh melihat tarikh kitaran anda, jadi hantar kepada suami sahaja. Pautan tidak disimpan di mana-mana pelayan. Kongsi semula selepas anda mengemas kini tarikh haid.
+          </p>
+        </section>
+
         <section className="tk-card p-5 bg-white" aria-labelledby="st-cycle-title">
           <h3 id="st-cycle-title" className="font-serif text-xl leading-tight text-ink">
             Tetapan kitaran
@@ -237,7 +278,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <div className="grid grid-cols-3 gap-3 mt-4">
             {numberFields.map((f) => (
               <div key={f.id}>
-                <label htmlFor={f.id} className="block text-xs font-medium text-[#4D4742]">
+                <label htmlFor={f.id} className="block text-xs font-medium text-ink-2">
                   {f.label}
                 </label>
                 <input
@@ -309,42 +350,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           {savedSuccess ? 'Tetapan telah disimpan' : ''}
         </span>
       </form>
-
-      <section className="tk-card p-5 bg-white" aria-labelledby="st-share-title">
-        <h3 id="st-share-title" className="font-serif text-xl leading-tight text-ink">
-          Kongsi dengan suami
-        </h3>
-        <p className="text-[13px] text-ink-2 leading-relaxed mt-2">
-          Hantar pautan supaya suami nampak fasa kitaran dan tindakan hari ini di telefonnya sendiri. Salinan baca sahaja, dan log harian anda tidak disertakan.
-          {settings.partnerSharingConsent
-            ? ' Nota yang anda tanda Dikongsi turut disertakan.'
-            : ' Nota tidak disertakan kerana perkongsian catatan dimatikan.'}
-        </p>
-        <div className="grid sm:grid-cols-2 gap-2 mt-4">
-          <button type="button" onClick={handleCopyShareLink} className={outlineBtn}>
-            {shareStatus === 'copied' ? (
-              <Check className="w-4 h-4 text-[#3E6B52]" aria-hidden="true" />
-            ) : (
-              <Link2 className="w-4 h-4 text-plum" aria-hidden="true" />
-            )}
-            <span>{shareStatus === 'copied' ? 'Pautan disalin' : 'Salin pautan kongsi'}</span>
-          </button>
-          {canNativeShare && (
-            <button type="button" onClick={handleNativeShare} className={outlineBtn}>
-              <Share2 className="w-4 h-4 text-[#4A6B5B]" aria-hidden="true" />
-              <span>Hantar melalui aplikasi lain</span>
-            </button>
-          )}
-        </div>
-        {shareStatus === 'failed' && (
-          <p role="alert" className="text-[13px] text-[#A8324E] mt-2">
-            Tidak dapat menyalin pautan. Cuba sekali lagi.
-          </p>
-        )}
-        <p className="text-xs text-ink-3 mt-3 leading-snug">
-          Sesiapa yang memegang pautan ini boleh melihat tarikh kitaran anda, jadi hantar kepada suami sahaja. Pautan tidak disimpan di mana-mana pelayan. Kongsi semula selepas anda mengemas kini tarikh haid.
-        </p>
-      </section>
 
       <section className="tk-card p-5 space-y-5 bg-white" aria-labelledby="st-data-title">
         <div>
@@ -437,7 +442,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <button
             type="button"
             onClick={() => setIsSampleConfirmOpen(false)}
-            className="flex-1 py-3 px-4 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5650] hover:bg-mist transition-colors"
+            className="flex-1 py-3 px-4 min-h-11 rounded-xl border border-[#D5C7B8] text-sm text-ink-3 hover:bg-mist transition-colors"
           >
             Batal
           </button>
@@ -467,7 +472,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <button
             type="button"
             onClick={() => setIsResetConfirmOpen(false)}
-            className="flex-1 py-3 px-4 rounded-xl border border-[#D5C7B8] text-sm text-[#5C5650] hover:bg-mist transition-colors"
+            className="flex-1 py-3 px-4 min-h-11 rounded-xl border border-[#D5C7B8] text-sm text-ink-3 hover:bg-mist transition-colors"
           >
             Batal
           </button>
