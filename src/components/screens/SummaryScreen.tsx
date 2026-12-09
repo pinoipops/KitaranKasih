@@ -36,26 +36,48 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
 
   return (
     <div className="space-y-5 pb-4 px-4 pt-3">
+      <section className="tk-card p-5 space-y-2 bg-[#FFFDFB]" aria-labelledby="next-title">
+        <h3 id="next-title" className="font-serif text-xl leading-tight text-ink">
+          Kitaran haid seterusnya
+        </h3>
+        {status.estimatedNextPeriodStart ? (
+          <>
+            <p className="text-[13px] text-ink-2">Mungkin bermula pada</p>
+            <p className="font-serif text-2xl leading-tight text-plum">
+              {formatMalayDate(status.estimatedNextPeriodStart)}*
+            </p>
+            <p className="text-xs text-ink-3 leading-relaxed pt-1">{basis}</p>
+          </>
+        ) : (
+          <p className="text-[13px] text-ink-3">
+            Belum ada tarikh mula haid terkini untuk menentukan tarikh seterusnya.
+          </p>
+        )}
+      </section>
+
       <section className="tk-card-elevated p-5 bg-white" aria-labelledby="summary-title">
         <h2 id="summary-title" className="text-2xl font-serif text-ink leading-tight lg:sr-only">
           Ringkasan Kitaran
         </h2>
         <p className="text-[13px] text-ink-3 mt-1.5 leading-relaxed">
-          Dikira daripada tarikh haid yang anda rekodkan sahaja. Tarikh yang belum pasti tidak dipaparkan sebagai fakta.
+          Dikira daripada tarikh haid yang direkodkan. Tarikh jangkaan ditanda *.
         </p>
 
         <dl className="mt-5 pt-5 border-t border-mist grid grid-cols-2 divide-x divide-mist">
-          <div className="pr-4">
+          <div className="pr-4 flex flex-col-reverse">
+            <dt className="text-[13px] text-ink-3 mt-1.5">Kitaran direkod</dt>
             <dd className="text-3xl font-serif text-ink leading-none">
               {history.totalRecordedCycles}
             </dd>
-            <dt className="text-[13px] text-ink-3 mt-1.5">Kitaran direkod</dt>
           </div>
-          <div className="pl-5">
-            <dd className="text-3xl font-serif text-plum leading-none">{completed}</dd>
+          <div className="pl-5 flex flex-col-reverse">
             <dt className="text-[13px] text-ink-3 mt-1.5">Kitaran lengkap</dt>
+            <dd className="text-3xl font-serif text-plum leading-none">{completed}</dd>
           </div>
         </dl>
+        <p className="text-xs text-ink-3 mt-4 leading-snug">
+          Kitaran lengkap ialah kitaran yang sudah ada tarikh mula haid berikutnya.
+        </p>
       </section>
 
       <section className="tk-card p-5 space-y-4 bg-white" aria-labelledby="avg-title">
@@ -83,12 +105,12 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
                 ['Terpendek', history.shortestCycle, 'text-ink'],
                 ['Terpanjang', history.longestCycle, 'text-ink'],
               ].map(([label, value, color]) => (
-                <div key={label as string} className="px-2">
+                <div key={label as string} className="px-2 flex flex-col-reverse">
+                  <dt className="text-xs text-ink-3 mt-1.5">{label}</dt>
                   <dd className={`text-3xl font-serif leading-none ${color}`}>
                     {value}
                     <span className="text-sm font-sans text-ink-3 ml-1">hari</span>
                   </dd>
-                  <dt className="text-xs text-ink-3 mt-1.5">{label}</dt>
                 </div>
               ))}
             </dl>
@@ -171,25 +193,6 @@ export const SummaryScreen: React.FC<SummaryScreenProps> = ({
               Satu kitaran lengkap perlukan sekurang-kurangnya dua tarikh mula haid berturut-turut.
             </p>
           </div>
-        )}
-      </section>
-
-      <section className="tk-card p-5 space-y-2 bg-[#FFFDFB]" aria-labelledby="next-title">
-        <h3 id="next-title" className="font-serif text-xl leading-tight text-ink">
-          Kitaran haid seterusnya
-        </h3>
-        {status.estimatedNextPeriodStart ? (
-          <>
-            <p className="text-[13px] text-ink-2">Mungkin bermula pada</p>
-            <p className="font-serif text-2xl leading-tight text-plum">
-              {formatMalayDate(status.estimatedNextPeriodStart)}*
-            </p>
-            <p className="text-xs text-ink-3 leading-relaxed pt-1">{basis}</p>
-          </>
-        ) : (
-          <p className="text-[13px] text-ink-3">
-            Belum ada tarikh mula haid terkini untuk menentukan tarikh seterusnya.
-          </p>
         )}
       </section>
 
