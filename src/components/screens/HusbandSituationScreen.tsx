@@ -17,6 +17,7 @@ import {
   TAG_INFO,
 } from '../../content/situationGuidance';
 import { PhaseBadge } from '../common/PhaseBadge';
+import { analyzePatterns, describePattern } from '../../utils/patterns';
 
 interface HusbandSituationScreenProps {
   periods: PeriodEntry[];
@@ -95,6 +96,7 @@ export const HusbandSituationScreen: React.FC<HusbandSituationScreenProps> = ({
     () => [...notes].sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
     [notes]
   );
+  const patterns = useMemo(() => analyzePatterns(notes).slice(0, 4), [notes]);
   const shownNote = sortedNotes.find((n) => n.id === shownId) ?? null;
 
   const toggleTag = (tag: SituationTag) =>
@@ -224,6 +226,22 @@ export const HusbandSituationScreen: React.FC<HusbandSituationScreenProps> = ({
           </div>
           {shownSafety && <SafetyBox notice={shownSafety} />}
           <GuidanceView guidance={shownGuidance} />
+        </div>
+      )}
+
+      {patterns.length > 0 && (
+        <div className="tk-card p-4 bg-white space-y-2">
+          <h3 className="font-serif text-sm font-semibold text-[#262422]">Apa yang kerap dicatat</h3>
+          <ul className="space-y-1.5">
+            {patterns.map((p) => (
+              <li key={p.tag} className="text-xs text-[#423D39] leading-relaxed">
+                {describePattern(p)}
+              </li>
+            ))}
+          </ul>
+          <p className="text-[10.5px] text-[#80776F]">
+            Corak hanya disebut apabila ada sekurang-kurangnya tiga catatan pada hari berbeza dan kebanyakannya jatuh pada fasa yang sama.
+          </p>
         </div>
       )}
 
