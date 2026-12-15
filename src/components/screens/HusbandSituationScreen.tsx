@@ -134,12 +134,21 @@ export const HusbandSituationScreen: React.FC<HusbandSituationScreenProps> = ({
       </div>
       <p className="text-xs text-[#5A2323] leading-relaxed">{notice.message}</p>
       <ul className="text-xs text-[#5A2323] font-medium space-y-0.5">
-        {notice.contacts.map((c) => (
-          <li key={c} className="flex items-center gap-1.5">
-            <Phone className="w-3 h-3" aria-hidden="true" />
-            {c}
-          </li>
-        ))}
+        {notice.contacts.map((c) => {
+          const num = c.match(/\d[\d-]*\d/)?.[0].replace(/-/g, '');
+          return (
+            <li key={c} className="flex items-center gap-1.5">
+              <Phone className="w-3 h-3 shrink-0" aria-hidden="true" />
+              {num ? (
+                <a href={`tel:${num}`} className="underline underline-offset-2">
+                  {c}
+                </a>
+              ) : (
+                c
+              )}
+            </li>
+          );
+        })}
       </ul>
     </div>
   );
@@ -149,7 +158,7 @@ export const HusbandSituationScreen: React.FC<HusbandSituationScreenProps> = ({
       <div className="tk-card-elevated p-4 bg-[#FFFDFB] space-y-2">
         <div className="flex items-center gap-2 text-[#8C4A5E]">
           <MessageCircle className="w-4 h-4" aria-hidden="true" />
-          <span className="text-xs font-semibold uppercase tracking-wider">Situasi hari ini</span>
+          <span className="text-xs font-semibold uppercase tracking-wider">Catatan perjalanan</span>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <PhaseBadge phase={status.currentPhase} size="sm" />
@@ -224,8 +233,16 @@ export const HusbandSituationScreen: React.FC<HusbandSituationScreenProps> = ({
             <p className="text-[11px] text-[#78716A]">{formatMalayDate(shownNote.date, true)}</p>
             <p className="text-xs text-[#262422] mt-0.5">{shownNote.text}</p>
           </div>
-          {shownSafety && <SafetyBox notice={shownSafety} />}
-          <GuidanceView guidance={shownGuidance} />
+          {shownSafety ? (
+            <>
+              <SafetyBox notice={shownSafety} />
+              <p className="text-[10.5px] text-[#80776F]">
+                Panduan komunikasi biasa disembunyikan kerana perkara ini lebih penting.
+              </p>
+            </>
+          ) : (
+            <GuidanceView guidance={shownGuidance} />
+          )}
         </div>
       )}
 

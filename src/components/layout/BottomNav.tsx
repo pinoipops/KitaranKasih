@@ -13,7 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import type { UserRole } from '../../types/cycle';
-import { getNavigation } from '../../utils/navigation';
+import { getNavigation, getTabLabel } from '../../utils/navigation';
 import type { ActiveTab, PrimaryTab } from '../../utils/navigation';
 
 export type { ActiveTab };
@@ -71,7 +71,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
 
   const primaryTabs = navigation.primary.map((id) => ({
     id,
-    label: PRIMARY_META[id].label,
+    label: id === 'lagi' ? PRIMARY_META[id].label : getTabLabel(role, id, PRIMARY_META[id].label),
     icon: PRIMARY_META[id].icon,
   }));
 

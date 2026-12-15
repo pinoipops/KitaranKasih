@@ -31,6 +31,19 @@ const NAVIGATION: Record<UserRole, RoleNavigation> = {
   },
 };
 
+/** The husband's side is framed as a journey, so its tabs are named for it. */
+const HUSBAND_LABELS: Partial<Record<ActiveTab, string>> = {
+  'hari-ini': 'Perjalanan',
+  kalender: 'Peta',
+  situasi: 'Catatan',
+  panduan: 'Bekal',
+};
+
+/** Tab label for a role, or the given default when the role keeps the standard name. */
+export function getTabLabel(role: UserRole | undefined, tab: ActiveTab, fallback: string): string {
+  return resolveRole(role) === 'suami' ? HUSBAND_LABELS[tab] ?? fallback : fallback;
+}
+
 /** Legacy data (saved before roles existed) has no role; it was always written from the wife's side. */
 export function resolveRole(role: UserRole | undefined): UserRole {
   return role === 'suami' ? 'suami' : 'isteri';

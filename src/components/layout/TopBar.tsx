@@ -34,7 +34,14 @@ export const TopBar: React.FC<TopBarProps> = ({
   canLog = true,
 }) => {
   const todayStr = formatMalayDate(getTodayISO(), true);
-  const screenTitle = TAB_TITLES[activeTab] ?? 'KitaranKasih';
+  const husbandTitles: Partial<Record<ActiveTab, string>> = {
+    'hari-ini': 'Perjalanan Hari Ini',
+    kalender: 'Peta Kitaran',
+    situasi: 'Catatan Perjalanan',
+    panduan: 'Bekal Perjalanan',
+  };
+  const screenTitle =
+    (!canLog ? husbandTitles[activeTab] : undefined) ?? TAB_TITLES[activeTab] ?? 'KitaranKasih'; 
 
   return (
     <header
