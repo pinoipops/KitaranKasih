@@ -19,6 +19,7 @@ const TAB_TITLES: Record<ActiveTab, string> = {
   'graf':         'Graf Gejala',
   'panduan':      'Panduan Empati Suami',
   'catat':        'Jurnal Harian',
+  'situasi':      'Situasi Hari Ini',
   'ringkasan':    'Ringkasan Kitaran',
   'perbandingan': 'Perbandingan Kitaran',
   'tetapan':      'Tetapan & Privasi',

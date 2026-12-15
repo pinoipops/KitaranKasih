@@ -7,6 +7,7 @@ export type ActiveTab =
   | 'graf'
   | 'panduan'
   | 'catat'
+  | 'situasi'
   | 'perbandingan'
   | 'tetapan';
 
@@ -21,7 +22,7 @@ export interface RoleNavigation {
 
 const NAVIGATION: Record<UserRole, RoleNavigation> = {
   suami: {
-    primary: ['hari-ini', 'kalender', 'panduan', 'lagi'],
+    primary: ['hari-ini', 'kalender', 'situasi', 'panduan', 'lagi'],
     more: ['tetapan'],
   },
   isteri: {

@@ -1,4 +1,4 @@
-import { DailyLog, PartnerNote, PeriodEntry, UserRole, UserSettings } from '../types/cycle';
+import { DailyLog, HusbandNote, PartnerNote, PeriodEntry, UserRole, UserSettings } from '../types/cycle';
 import { addDays, getTodayISO, isValidISODate } from './dateUtils';
 
 const STORAGE_KEYS = {
@@ -6,6 +6,7 @@ const STORAGE_KEYS = {
   PERIODS: 'teman_kitaran_periods_v1',
   DAILY_LOGS: 'teman_kitaran_daily_logs_v1',
   PARTNER_NOTES: 'teman_kitaran_partner_notes_v1',
+  HUSBAND_NOTES: 'teman_kitaran_husband_notes_v1',
   IS_SAMPLE_DATA: 'teman_kitaran_is_sample_data_v1',
 };
 
@@ -125,6 +126,73 @@ export function savePartnerNotes(notes: PartnerNote[]): void {
   }
 }
 
+export const SITUATION_TAGS = [
+  'kerja_rumah',
+  'ditegur',
+  'kata_kata',
+  'masa_bersama',
+  'letih_sakit',
+  'senyap',
+] as const;
+
+export function sanitizeHusbandNotes(raw: unknown): HusbandNote[] | null {
+  if (!Array.isArray(raw)) return null;
+  const out: HusbandNote[] = [];
+  for (const item of raw) {
+    if (
+      !isPlainObject(item) ||
+      typeof item.id !== 'string' ||
+      !item.id.trim() ||
+      typeof item.date !== 'string' ||
+      !isValidISODate(item.date) ||
+      typeof item.text !== 'string'
+    ) {
+      return null;
+    }
+    const tags = Array.isArray(item.tags)
+      ? item.tags.filter((t): t is HusbandNote['tags'][number] =>
+          (SITUATION_TAGS as readonly unknown[]).includes(t)
+        )
+      : [];
+    const phase =
+      item.phase === 'haid' ||
+      item.phase === 'folikular' ||
+      item.phase === 'ovulasi_anggaran' ||
+      item.phase === 'luteal'
+        ? item.phase
+        : null;
+    out.push({
+      id: item.id.trim().slice(0, 100),
+      date: item.date,
+      text: item.text.slice(0, 2000),
+      tags: Array.from(new Set(tags)),
+      cycleDay: typeof item.cycleDay === 'number' && Number.isFinite(item.cycleDay) ? Math.round(item.cycleDay) : null,
+      phase,
+      createdAt: typeof item.createdAt === 'string' ? item.createdAt : new Date().toISOString(),
+    });
+  }
+  return out;
+}
+
+export function getStoredHusbandNotes(): HusbandNote[] {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.HUSBAND_NOTES);
+    if (!raw) return [];
+    return sanitizeHusbandNotes(JSON.parse(raw)) ?? [];
+  } catch (e) {
+    console.error('Failed to parse husband notes', e);
+    return [];
+  }
+}
+
+export function saveHusbandNotes(notes: HusbandNote[]): void {
+  try {
+    localStorage.setItem(STORAGE_KEYS.HUSBAND_NOTES, JSON.stringify(notes));
+  } catch (e) {
+    console.error('Failed to save husband notes', e);
+  }
+}
+
 export function isSampleDataActive(): boolean {
   return localStorage.getItem(STORAGE_KEYS.IS_SAMPLE_DATA) === 'true';
 }
@@ -141,6 +209,7 @@ export function clearAllLocalData(): void {
   localStorage.removeItem(STORAGE_KEYS.PERIODS);
   localStorage.removeItem(STORAGE_KEYS.DAILY_LOGS);
   localStorage.removeItem(STORAGE_KEYS.PARTNER_NOTES);
+  localStorage.removeItem(STORAGE_KEYS.HUSBAND_NOTES);
   localStorage.removeItem(STORAGE_KEYS.IS_SAMPLE_DATA);
 }
 
@@ -293,6 +362,7 @@ export function exportDataAsJSON(): string {
     periods: getStoredPeriods(),
     dailyLogs: getStoredDailyLogs(),
     partnerNotes: getStoredPartnerNotes(),
+    husbandNotes: getStoredHusbandNotes(),
   };
   return JSON.stringify(exportPayload, null, 2);
 }
@@ -463,10 +533,19 @@ export function importDataFromJSON(jsonString: string): { success: boolean; erro
       }
     }
 
+    let nextHusbandNotes: HusbandNote[] | null = null;
+    if (data.husbandNotes !== undefined) {
+      nextHusbandNotes = sanitizeHusbandNotes(data.husbandNotes);
+      if (!nextHusbandNotes) {
+        return { success: false, error: 'Struktur catatan situasi suami (husbandNotes) tidak sah.' };
+      }
+    }
+
     if (nextSettings) saveSettings(nextSettings);
     if (nextPeriods) savePeriods(nextPeriods);
     if (nextLogs) saveDailyLogs(nextLogs);
     if (nextNotes) savePartnerNotes(nextNotes);
+    if (nextHusbandNotes) saveHusbandNotes(nextHusbandNotes);
 
     setSampleDataActive(false);
     return { success: true };

@@ -56,6 +56,8 @@ describe('navigation by role', () => {
     expect(isTabAllowed('suami', 'graf')).toBe(false);
     expect(isTabAllowed('isteri', 'panduan')).toBe(false);
     expect(isTabAllowed('suami', 'panduan')).toBe(true);
+    expect(isTabAllowed('suami', 'situasi')).toBe(true);
+    expect(isTabAllowed('isteri', 'situasi')).toBe(false);
     expect(isTabAllowed('suami', 'kalender')).toBe(true);
   });
 

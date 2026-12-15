@@ -7,6 +7,7 @@ import {
   GitCompare,
   History,
   LayoutDashboard,
+  MessageCircle,
   Settings,
 } from 'lucide-react';
 import { UserRole, UserSettings } from '../../types/cycle';
@@ -33,7 +34,10 @@ const CALENDAR: NavItem = { id: 'kalender', label: 'Kalendar', icon: Calendar };
 
 const SECTIONS: Record<UserRole, Array<{ label: string; items: NavItem[] }>> = {
   suami: [
-    { label: 'UTAMA', items: [HOME, CALENDAR] },
+    {
+      label: 'UTAMA',
+      items: [HOME, CALENDAR, { id: 'situasi', label: 'Situasi', icon: MessageCircle }],
+    },
     { label: 'PANDUAN', items: [{ id: 'panduan', label: 'Panduan', icon: BookOpen }] },
   ],
   isteri: [
