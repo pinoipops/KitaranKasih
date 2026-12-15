@@ -1,4 +1,5 @@
-﻿import React, { useState } from 'react';
+﻿import { ArrowLeft } from 'lucide-react';
+import React, { useState } from 'react';
 import {
   CalculatedCycleStatus,
   DailyLog,
@@ -190,6 +191,19 @@ export function App() {
 
   const renderActiveScreen = () => (
     <>
+      {role === 'suami' && activeTab !== 'hari-ini' && (
+        <div className="px-4 pt-3">
+          <button
+            type="button"
+            onClick={() => setActiveTab('hari-ini')}
+            className="inline-flex items-center gap-1 text-xs font-medium text-[#8C4A5E] hover:underline"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+            Kembali ke Perjalanan
+          </button>
+        </div>
+      )}
+
       {activeTab === 'hari-ini' && role === 'suami' && (
         <HusbandHomeScreen
           status={status}
