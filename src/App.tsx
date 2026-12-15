@@ -2,6 +2,7 @@
 import {
   CalculatedCycleStatus,
   DailyLog,
+  HusbandNote,
   PeriodEntry,
   UserSettings,
 } from './types/cycle';
@@ -9,11 +10,13 @@ import {
   clearAllLocalData,
   DEFAULT_SETTINGS,
   getStoredDailyLogs,
+  getStoredHusbandNotes,
   getStoredPeriods,
   getStoredSettings,
   isSampleDataActive,
   loadSampleEvaluationData,
   saveDailyLogs,
+  saveHusbandNotes,
   savePeriods,
   saveSettings,
 } from './utils/storage';
@@ -32,6 +35,7 @@ import { CalendarScreen } from './components/screens/CalendarScreen';
 import { SummaryScreen } from './components/screens/SummaryScreen';
 import { ChartsScreen } from './components/screens/ChartsScreen';
 import { GuideScreen } from './components/screens/GuideScreen';
+import { HusbandSituationScreen } from './components/screens/HusbandSituationScreen';
 import { LogScreen } from './components/screens/LogScreen';
 import { ComparisonScreen } from './components/screens/ComparisonScreen';
 import { SettingsScreen } from './components/screens/SettingsScreen';
@@ -40,6 +44,7 @@ export function App() {
   const [settings, setSettings] = useState<UserSettings>(getStoredSettings);
   const [periods, setPeriods] = useState<PeriodEntry[]>(getStoredPeriods);
   const [dailyLogs, setDailyLogs] = useState<DailyLog[]>(getStoredDailyLogs);
+  const [husbandNotes, setHusbandNotes] = useState<HusbandNote[]>(getStoredHusbandNotes);
   const [isSampleData, setIsSampleData] = useState<boolean>(isSampleDataActive);
 
   const [requestedTab, setActiveTab] = useState<ActiveTab>('hari-ini');
@@ -105,6 +110,22 @@ export function App() {
     });
   };
 
+  const handleSaveHusbandNote = (note: HusbandNote) => {
+    setHusbandNotes((prev) => {
+      const updated = [note, ...prev.filter((n) => n.id !== note.id)];
+      saveHusbandNotes(updated);
+      return updated;
+    });
+  };
+
+  const handleDeleteHusbandNote = (id: string) => {
+    setHusbandNotes((prev) => {
+      const updated = prev.filter((n) => n.id !== id);
+      saveHusbandNotes(updated);
+      return updated;
+    });
+  };
+
   const handleUpdateSettings = (newSettings: Partial<UserSettings>) => {
     const merged = { ...settings, ...newSettings };
     setSettings(merged);
@@ -125,6 +146,7 @@ export function App() {
     setSettings(DEFAULT_SETTINGS);
     setPeriods([]);
     setDailyLogs([]);
+    setHusbandNotes([]);
     setIsSampleData(false);
   };
 
@@ -133,6 +155,7 @@ export function App() {
     setSettings(DEFAULT_SETTINGS);
     setPeriods([]);
     setDailyLogs([]);
+    setHusbandNotes([]);
     setIsSampleData(false);
     setActiveTab('hari-ini');
     setIsOnboardingOpen(true);
@@ -231,6 +254,17 @@ export function App() {
           onSaveLog={handleSaveDailyLog}
           onDeleteLog={handleDeleteDailyLog}
           onBack={() => setActiveTab('hari-ini')}
+        />
+      )}
+
+      {activeTab === 'situasi' && (
+        <HusbandSituationScreen
+          periods={periods}
+          settings={settings}
+          status={status}
+          notes={husbandNotes}
+          onSaveNote={handleSaveHusbandNote}
+          onDeleteNote={handleDeleteHusbandNote}
         />
       )}
 

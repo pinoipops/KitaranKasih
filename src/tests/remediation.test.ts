@@ -74,7 +74,7 @@ describe('Remediation TK-AUD-002 — Role-based navigation structure', () => {
 
   it('husband sees learning content and no symptom-logging tabs', () => {
     const nav = getNavigation('suami');
-    expect(nav.primary).toEqual(['hari-ini', 'kalender', 'panduan', 'lagi']);
+    expect(nav.primary).toEqual(['hari-ini', 'kalender', 'situasi', 'panduan', 'lagi']);
     expect(nav.more).toEqual(['tetapan']);
   });
 });

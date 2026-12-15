@@ -47,6 +47,25 @@ export interface PartnerNote {
 
 export type UserRole = 'suami' | 'isteri';
 
+export type SituationTag =
+  | 'kerja_rumah'
+  | 'ditegur'
+  | 'kata_kata'
+  | 'masa_bersama'
+  | 'letih_sakit'
+  | 'senyap';
+
+/** A situation the husband writes down, e.g. "haid hari ke 3, kena leteran pasal tandas kucing". */
+export interface HusbandNote {
+  id: string;
+  date: string; // YYYY-MM-DD
+  text: string;
+  tags: SituationTag[];
+  cycleDay: number | null;
+  phase: CyclePhase | null;
+  createdAt: string;
+}
+
 export interface UserSettings {
   role?: UserRole; // chosen in onboarding; legacy data without a role is treated as 'isteri'
   wifeName: string;
