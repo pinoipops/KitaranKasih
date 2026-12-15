@@ -7,14 +7,12 @@ import {
   Circle,
   Clock,
   HelpCircle,
-  Lightbulb,
   Sparkles,
   Heart,
 } from 'lucide-react';
-import { CalculatedCycleStatus, DailyLog, PeriodEntry, PhaseDetails, UserRole, UserSettings } from '../../types/cycle';
+import { CalculatedCycleStatus, DailyLog, PeriodEntry, UserSettings } from '../../types/cycle';
 import { PhaseBadge } from '../common/PhaseBadge';
 import { formatMalayDate } from '../../utils/dateUtils';
-import type { Reminder } from '../../utils/patterns';
 
 interface DashboardScreenProps {
   status: CalculatedCycleStatus;
@@ -23,22 +21,9 @@ interface DashboardScreenProps {
   periods: PeriodEntry[];
   onOpenQuickLog: () => void;
   canLog?: boolean;
-  role?: UserRole;
-  reminder?: Reminder | null;
   onNavigateToCalendar: () => void;
-  onNavigateToGuide: () => void;
   onNavigateToSummary: () => void;
 }
-
-const getPhasePartnerTip = (phase: PhaseDetails | null): string => {
-  if (!phase) {
-    return 'Tanyakan khabar dengan lemah-lembut, dengarkan tanpa terburu-buru memberi penyelesaian, dan tunjukkan kehadiran anda.';
-  }
-  if (phase.key === 'luteal') {
-    return 'Dengar dengan tenang tanpa defensif, elakkan membuat andaian tentang perasaannya, dan tanyakan: "Apa khabar hari ini? Ada apa-apa yang boleh dibantu ringankan?"';
-  }
-  return phase.partnerTip;
-};
 
 export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   status,
@@ -47,13 +32,9 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   periods: _periods,
   onOpenQuickLog,
   canLog = true,
-  role = 'isteri',
-  reminder = null,
   onNavigateToCalendar,
-  onNavigateToGuide,
   onNavigateToSummary,
 }) => {
-  const isHusband = role === 'suami';
   const [completedActions, setCompletedActions] = useState<Record<string, boolean>>({});
 
   const toggleAction = (id: string) => {
@@ -94,62 +75,16 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
     }
   };
 
-  const getPhaseChecklist = () => {
-    switch (status.currentPhase) {
-      case 'haid':
-        return [
-          { id: 'h1', text: 'Sediakan air suam atau minuman hangat yang menenangkan.' },
-          { id: 'h2', text: 'Ambil alih kerja rumah (basuh pinggan / urus kain) tanpa disuruh.' },
-          { id: 'h3', text: 'Beri ruang rehat fizikal tanpa sebarang rasa bersalah.' },
-        ];
-      case 'folikular':
-        return [
-          { id: 'f1', text: 'Tanya khabar hari ini dengan senyuman dan fokus sepenuhnya.' },
-          { id: 'f2', text: 'Rancang aktiviti santai bersama atau makan di luar.' },
-          { id: 'f3', text: 'Beri kata semangat terhadap apa yang sedang diusahakan.' },
-        ];
-      case 'ovulasi_anggaran':
-        return [
-          { id: 'o1', text: 'Ucapkan kata penghargaan ikhlas atas peranan dalam keluarga.' },
-          { id: 'o2', text: 'Luangkan masa berbual santai tanpa gajet di tangan.' },
-          { id: 'o3', text: 'Dengar cerita dengan minat dan sokongan padu.' },
-        ];
-      case 'luteal':
-      default:
-        return [
-          { id: 'l1', text: 'Tanya dengan lembut: "Apa khabar hari ini? Ada apa-apa yang boleh dibantu ringankan?"' },
-          { id: 'l2', text: 'Jika perbualan mula tegang, berhenti seketika dan sambung apabila kedua-duanya bersedia.' },
-          { id: 'l3', text: 'Sediakan snek kegemaran atau bantu uruskan makan malam.' },
-        ];
-    }
-  };
-
-  const checklistItems = isHusband ? getPhaseChecklist() : getSelfCareChecklist();
+  const checklistItems = getSelfCareChecklist();
   const completedCount = checklistItems.filter((i) => completedActions[i.id]).length;
 
   return (
     <div className="space-y-4 pb-4 px-4 pt-3">
-      {reminder && (
-        <div role="status" className="rounded-2xl border border-[#E3C7D0] bg-[#FEF2F5] p-4 space-y-1.5">
-          <h3 className="text-sm font-serif font-semibold text-[#5C2B3B]">{reminder.title}</h3>
-          <p className="text-xs text-[#5C2B3B] leading-relaxed">{reminder.message}</p>
-          {reminder.hints.length > 0 && (
-            <ul className="space-y-1">
-              {reminder.hints.map((h) => (
-                <li key={h} className="text-xs text-[#423D39] pl-3 relative before:content-['•'] before:absolute before:left-0">
-                  {h}
-                </li>
-              ))}
-            </ul>
-          )}
-          {reminder.caveat && <p className="text-[10.5px] text-[#80776F]">{reminder.caveat}</p>}
-        </div>
-      )}
       <div className="tk-card-elevated p-6 bg-gradient-to-br from-[#FFFDFB] to-[#EEF1EC] border-[#EAE1D5] relative overflow-hidden">
         <div className="flex items-start justify-between">
           <div>
             <span className="text-[11px] font-medium uppercase tracking-wider text-[#8A7968]">
-              {isHusband ? (settings.wifeName ? `Kitaran ${settings.wifeName}` : 'Status Kitaran') : 'Kitaran anda'}
+              Kitaran anda
             </span>
             <div className="flex items-center gap-2 mt-1">
               <h2 className="text-2xl font-serif font-bold text-[#262422]">
@@ -243,9 +178,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         </p>
 
         <p className="text-[11px] text-[#7A726A] bg-[#F8F7F4] p-2.5 rounded-xl border border-[#EBE3D8] leading-relaxed">
-          {isHusband
-            ? 'Fasa dalam kalendar ini ialah anggaran. Pengalaman setiap individu berbeza; tanyakan bagaimana keadaan hari ini.'
-            : 'Fasa dalam kalendar ini ialah anggaran. Pengalaman anda mungkin berbeza daripada gambaran umum ini.'}
+          Fasa dalam kalendar ini ialah anggaran. Pengalaman anda mungkin berbeza daripada gambaran umum ini.
         </p>
 
         {canLog && (
@@ -278,39 +211,24 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
       <div className="tk-card p-4 space-y-3 bg-[#FFFDFB] shadow-sm">
         <div className="flex items-center gap-2">
           <div className="p-1.5 rounded-lg bg-[#FAF3EE] text-[#965636]">
-            {isHusband ? <Lightbulb className="w-4 h-4" /> : <Heart className="w-4 h-4" />}
+            <Heart className="w-4 h-4" />
           </div>
           <div>
             <h3 className="font-serif text-sm font-semibold text-[#262422]">
-              {isHusband ? 'Tindakan Prihatin Suami Hari Ini' : 'Jaga Diri Hari Ini'}
+              Jaga Diri Hari Ini
             </h3>
             <p className="text-[11px] text-[#80776F]">
-              {isHusband ? 'Berdasarkan fasa anggaran & empati harian' : 'Berdasarkan fasa anggaran'}
+              Berdasarkan fasa anggaran
             </p>
           </div>
         </div>
 
-        {isHusband && (
-          <div className="p-3 rounded-xl bg-[#FAF6F2] border border-[#EAE1D5] text-xs text-[#5E5147] leading-relaxed">
-            <p className="font-medium text-[#4A3C32]">
-              {getPhasePartnerTip(status.phaseDetails)}
-            </p>
-          </div>
-        )}
-
         <div className="space-y-2 pt-1">
           <div className="flex items-center justify-between text-xs">
             <span className="font-medium text-[#4A443E]">
-              {isHusband ? 'Senarai Semak Prihatin' : 'Senarai Semak'} ({completedCount}/{checklistItems.length})
+              Senarai Semak ({completedCount}/{checklistItems.length})
             </span>
-            {isHusband ? (
-              <button
-                onClick={onNavigateToGuide}
-                className="text-[#8C4A5E] text-[11px] hover:underline"
-              >
-                Lihat panduan frasa sokongan →
-              </button>
-            ) : canLog ? (
+            {canLog ? (
               <button
                 onClick={onOpenQuickLog}
                 className="text-[#8C4A5E] text-[11px] hover:underline"

@@ -36,6 +36,7 @@ import { CalendarScreen } from './components/screens/CalendarScreen';
 import { SummaryScreen } from './components/screens/SummaryScreen';
 import { ChartsScreen } from './components/screens/ChartsScreen';
 import { GuideScreen } from './components/screens/GuideScreen';
+import { HusbandHomeScreen } from './components/screens/HusbandHomeScreen';
 import { HusbandSituationScreen } from './components/screens/HusbandSituationScreen';
 import { LogScreen } from './components/screens/LogScreen';
 import { ComparisonScreen } from './components/screens/ComparisonScreen';
@@ -189,7 +190,18 @@ export function App() {
 
   const renderActiveScreen = () => (
     <>
-      {activeTab === 'hari-ini' && (
+      {activeTab === 'hari-ini' && role === 'suami' && (
+        <HusbandHomeScreen
+          status={status}
+          settings={settings}
+          reminder={reminder}
+          onNavigateToCalendar={() => setActiveTab('kalender')}
+          onNavigateToSituation={() => setActiveTab('situasi')}
+          onNavigateToGuide={() => setActiveTab('panduan')}
+        />
+      )}
+
+      {activeTab === 'hari-ini' && role !== 'suami' && (
         <DashboardScreen
           status={status}
           settings={settings}
@@ -197,10 +209,7 @@ export function App() {
           periods={periods}
           onOpenQuickLog={() => openQuickLogForDate(today)}
           canLog={canLog}
-          role={role}
-          reminder={reminder}
           onNavigateToCalendar={() => setActiveTab('kalender')}
-          onNavigateToGuide={() => setActiveTab('panduan')}
           onNavigateToSummary={() => setActiveTab('ringkasan')}
         />
       )}

@@ -1,0 +1,241 @@
+import React, { useState } from 'react';
+import { ArrowRight, CalendarPlus, CheckCircle2, Circle, Clock, MessageCircle, Quote } from 'lucide-react';
+import { CalculatedCycleStatus, CyclePhase, UserSettings } from '../../types/cycle';
+import { HUSBAND_HOME, PHASE_ORDER } from '../../content/husbandHome';
+import { PHASE_CONFIG } from '../../utils/cycleCalculator';
+import { formatMalayDate } from '../../utils/dateUtils';
+import type { Reminder } from '../../utils/patterns';
+
+interface HusbandHomeScreenProps {
+  status: CalculatedCycleStatus;
+  settings: UserSettings;
+  reminder?: Reminder | null;
+  onNavigateToCalendar: () => void;
+  onNavigateToSituation: () => void;
+  onNavigateToGuide: () => void;
+}
+
+const DEFAULT_WIFE_NAMES = ['', 'Isteri', 'Pasangan A'];
+
+export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
+  status,
+  settings,
+  reminder = null,
+  onNavigateToCalendar,
+  onNavigateToSituation,
+  onNavigateToGuide,
+}) => {
+  const [done, setDone] = useState<Record<string, boolean>>({});
+  const toggle = (id: string) => setDone((p) => ({ ...p, [id]: !p[id] }));
+
+  const wifeName = (settings.wifeName ?? '').trim();
+  const who = DEFAULT_WIFE_NAMES.includes(wifeName) ? 'isteri anda' : wifeName;
+  const phase: CyclePhase | null = status.currentPhase;
+  const content = phase ? HUSBAND_HOME[phase] : null;
+  const cfg = phase ? PHASE_CONFIG[phase] : null;
+
+  // No period date yet: ask for it, nothing else makes sense.
+  if (!phase || !content || !cfg) {
+    return (
+      <div className="space-y-4 pb-4 px-4 pt-4">
+        <div className="tk-card-elevated p-6 text-center space-y-3 bg-[#FFFDFB]">
+          <div className="mx-auto w-11 h-11 rounded-full bg-[#F7EDF0] text-[#8C4A5E] flex items-center justify-center">
+            <CalendarPlus className="w-5 h-5" aria-hidden="true" />
+          </div>
+          <h2 className="font-serif text-xl font-bold text-[#262422]">Mulakan dengan satu tarikh</h2>
+          <p className="text-xs text-[#5C5652] leading-relaxed">
+            Masukkan tarikh mula haid terakhir {who}. Dengan itu aplikasi boleh menunjukkan fasa semasa dan apa yang
+            sesuai dilakukan hari ini. Jika tidak pasti, tanya terus kepadanya.
+          </p>
+          <button
+            type="button"
+            onClick={onNavigateToCalendar}
+            className="w-full py-2.5 rounded-xl bg-[#8C4A5E] text-white text-xs font-semibold hover:bg-[#753B4D]"
+          >
+            Masukkan tarikh di Kalendar
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  const days = status.daysUntilNextPeriod;
+  const nextText =
+    days === null
+      ? null
+      : days > 0
+        ? `Haid dijangka dalam ${days} hari`
+        : days === 0
+          ? 'Haid dijangka hari ini'
+          : `Haid lewat ${Math.abs(days)} hari daripada anggaran`;
+
+  const actions = [
+    { id: 'main', text: content.mainAction.title },
+    ...content.otherActions.map((t, i) => ({ id: 'o' + i, text: t })),
+  ];
+  const doneCount = actions.filter((a) => done[a.id]).length;
+
+  return (
+    <div className="space-y-4 pb-4 px-4 pt-3">
+      {reminder && (
+        <div role="status" className="rounded-2xl border border-[#E3C7D0] bg-[#FEF2F5] p-4 space-y-1.5">
+          <h3 className="text-sm font-serif font-semibold text-[#5C2B3B]">{reminder.title}</h3>
+          <p className="text-xs text-[#5C2B3B] leading-relaxed">{reminder.message}</p>
+          {reminder.hints.length > 0 && (
+            <ul className="space-y-1">
+              {reminder.hints.map((h) => (
+                <li key={h} className="text-xs text-[#423D39] pl-3 relative before:content-['•'] before:absolute before:left-0">
+                  {h}
+                </li>
+              ))}
+            </ul>
+          )}
+          {reminder.caveat && <p className="text-[10.5px] text-[#80776F]">{reminder.caveat}</p>}
+        </div>
+      )}
+
+      {/* Where she is now */}
+      <section
+        className="rounded-3xl p-5 border space-y-3"
+        style={{ background: cfg.bgColor, borderColor: cfg.borderColor }}
+        aria-label="Keadaan semasa"
+      >
+        <p className="text-[11px] font-medium uppercase tracking-wider" style={{ color: cfg.textColor }}>
+          Hari ini bersama {who}
+        </p>
+        <div>
+          <h2 className="text-2xl font-serif font-bold" style={{ color: cfg.textColor }}>
+            {cfg.shortLabel}
+          </h2>
+          <p className="text-xs mt-0.5" style={{ color: cfg.textColor }}>
+            Hari ke-{status.currentDayInCycle} kitaran
+          </p>
+        </div>
+        <p className="text-sm leading-relaxed text-[#262422]">{content.headline}</p>
+
+        <ol className="flex items-center gap-1" aria-label="Fasa kitaran">
+          {PHASE_ORDER.map((p) => {
+            const c = PHASE_CONFIG[p];
+            const current = p === phase;
+            return (
+              <li
+                key={p}
+                aria-current={current ? 'step' : undefined}
+                className={`flex-1 text-center rounded-full py-1 text-[10px] font-medium border ${
+                  current ? 'text-white' : 'bg-white/70 text-[#6E6760] border-[#E2E5DE]'
+                }`}
+                style={current ? { background: c.accentColor, borderColor: c.accentColor } : undefined}
+              >
+                {p === 'ovulasi_anggaran' ? 'Ovulasi' : c.shortLabel}
+              </li>
+            );
+          })}
+        </ol>
+
+        {nextText && (
+          <p className="flex items-center gap-1.5 text-xs text-[#4A443F]">
+            <Clock className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>
+              {nextText}
+              {status.estimatedNextPeriodStart ? ` (${formatMalayDate(status.estimatedNextPeriodStart)})` : ''}
+              {status.isEstimateUncertain ? ', anggaran sahaja' : ''}
+            </span>
+          </p>
+        )}
+      </section>
+
+      {/* What she may feel */}
+      <section className="tk-card p-4 bg-white space-y-2">
+        <h3 className="font-serif text-sm font-semibold text-[#262422]">Apa yang mungkin dirasainya</h3>
+        <ul className="space-y-1.5">
+          {content.feeling.map((f) => (
+            <li key={f} className="text-xs text-[#423D39] leading-relaxed pl-3 relative before:content-['•'] before:absolute before:left-0">
+              {f}
+            </li>
+          ))}
+        </ul>
+        <p className="text-[10.5px] text-[#80776F]">Fasa ini anggaran. Setiap wanita berbeza, jadi tanya dia.</p>
+      </section>
+
+      {/* One thing today */}
+      <section className="tk-card p-4 bg-[#FFFDFB] space-y-3">
+        <div className="rounded-2xl bg-[#F3F6F1] border border-[#DCE5D7] p-3">
+          <p className="text-[10.5px] font-semibold uppercase tracking-wider text-[#2F5A43]">Satu perkara hari ini</p>
+          <h3 className="font-serif text-base font-semibold text-[#262422] mt-0.5">{content.mainAction.title}</h3>
+          <p className="text-xs text-[#3E5A4A] leading-relaxed mt-1">{content.mainAction.detail}</p>
+        </div>
+
+        <div className="flex items-center justify-between text-xs">
+          <span className="font-medium text-[#4A443E]">
+            Senarai hari ini ({doneCount}/{actions.length})
+          </span>
+          <button type="button" onClick={onNavigateToGuide} className="text-[11px] text-[#8C4A5E] hover:underline">
+            Panduan penuh →
+          </button>
+        </div>
+        <ul className="space-y-1.5">
+          {actions.map((a) => {
+            const on = !!done[a.id];
+            return (
+              <li key={a.id}>
+                <button
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => toggle(a.id)}
+                  className={`w-full text-left p-2.5 rounded-xl border flex items-start gap-2.5 transition-colors ${
+                    on ? 'bg-[#F2F7F4] border-[#CADDCF] text-[#2E4C3E]' : 'bg-white border-[#E2E5DE] text-[#4A443F]'
+                  }`}
+                >
+                  {on ? (
+                    <CheckCircle2 className="w-4 h-4 mt-0.5 text-[#3E6B52] shrink-0" aria-hidden="true" />
+                  ) : (
+                    <Circle className="w-4 h-4 mt-0.5 text-[#B5ADA4] shrink-0" aria-hidden="true" />
+                  )}
+                  <span className={`text-xs ${on ? 'line-through opacity-80' : ''}`}>{a.text}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      {/* A sentence to use */}
+      <section className="tk-card p-4 bg-white space-y-2">
+        <div className="flex items-center gap-1.5 text-[#8C4A5E]">
+          <Quote className="w-4 h-4" aria-hidden="true" />
+          <h3 className="font-serif text-sm font-semibold text-[#262422]">Ayat untuk hari ini</h3>
+        </div>
+        <p className="text-sm italic text-[#5C2B3B] bg-[#F7EDF0] border border-[#E3C7D0] rounded-xl px-3 py-2.5 leading-relaxed">
+          "{content.phrase}"
+        </p>
+        <p className="text-[10.5px] text-[#80776F]">Ubah mengikut cara anda berdua bercakap.</p>
+      </section>
+
+      {/* Avoid */}
+      <section className="tk-card p-4 bg-white space-y-2">
+        <h3 className="font-serif text-sm font-semibold text-[#262422]">Elakkan hari ini</h3>
+        <ul className="space-y-1.5">
+          {content.avoid.map((a) => (
+            <li key={a} className="text-xs text-[#423D39] leading-relaxed pl-3 relative before:content-['•'] before:absolute before:left-0">
+              {a}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* Something happened */}
+      <button
+        type="button"
+        onClick={onNavigateToSituation}
+        className="w-full rounded-2xl bg-[#8C4A5E] text-white p-4 text-left flex items-center gap-3 hover:bg-[#753B4D] transition-colors"
+      >
+        <MessageCircle className="w-5 h-5 shrink-0" aria-hidden="true" />
+        <span className="flex-1">
+          <span className="block text-sm font-semibold">Ada sesuatu berlaku?</span>
+          <span className="block text-xs text-[#F2D7DE]">Tulis situasi dan dapatkan panduan cara menanganinya.</span>
+        </span>
+        <ArrowRight className="w-4 h-4 shrink-0" aria-hidden="true" />
+      </button>
+    </div>
+  );
+};
