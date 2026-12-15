@@ -130,12 +130,12 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
         <div className="tk-card p-4 space-y-3 bg-white">
           <h3 className="font-serif text-sm font-semibold text-[#262422] flex items-center gap-2">
             <Heart className="w-4 h-4 text-[#8C4A5E]" />
-            <span>Panggilan Pasangan</span>
+            <span>Nama panggilan</span>
           </h3>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] text-[#7A726A]">Nama / Panggilan Isteri</label>
+              <label className="block text-[11px] text-[#7A726A]">Nama / panggilan isteri</label>
               <input
                 type="text"
                 value={wifeName}
@@ -144,7 +144,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
               />
             </div>
             <div>
-              <label className="block text-[11px] text-[#7A726A]">Nama / Panggilan Suami</label>
+              <label className="block text-[11px] text-[#7A726A]">Nama / panggilan suami</label>
               <input
                 type="text"
                 value={husbandName}
@@ -281,7 +281,9 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
                 Peringatan sebelum haid
               </span>
               <span className="text-[10px] text-[#7A726A]">
-                Peringatan di skrin utama suami kira-kira 2 hari sebelum haid dijangka
+                {currentRole === 'suami'
+                  ? 'Peringatan di skrin Perjalanan kira-kira 2 hari sebelum haid dijangka'
+                  : 'Peringatan hanya dipaparkan dalam mod suami, kira-kira 2 hari sebelum haid dijangka'}
               </span>
             </div>
             <input
@@ -397,7 +399,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             className="w-full py-2.5 px-3 rounded-xl border border-[#F0CCD4] text-xs text-[#A8324E] hover:bg-[#F7EDF0] transition-colors flex items-center justify-center gap-1.5 font-medium"
           >
             <Trash2 className="w-3.5 h-3.5" />
-            <span>Padam Semua Data Peranti (Set Semula Prototaip)</span>
+            <span>Padam semua data dalam peranti ini</span>
           </button>
         </div>
       </div>
