@@ -34,7 +34,7 @@ const CALENDAR: NavItem = { id: 'kalender', label: 'Kalendar', icon: Calendar };
 const SECTIONS: Record<UserRole, Array<{ label: string; items: NavItem[] }>> = {
   suami: [
     { label: 'UTAMA', items: [HOME, CALENDAR] },
-    { label: 'BELAJAR', items: [{ id: 'panduan', label: 'Belajar', icon: BookOpen }] },
+    { label: 'PANDUAN', items: [{ id: 'panduan', label: 'Panduan', icon: BookOpen }] },
   ],
   isteri: [
     {

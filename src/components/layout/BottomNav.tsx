@@ -28,7 +28,7 @@ const PRIMARY_META: Record<PrimaryTab, { label: string; icon: React.ElementType 
   kalender: { label: 'Kalendar', icon: Calendar },
   catat: { label: 'Jurnal', icon: Edit2 },
   graf: { label: 'Graf', icon: BarChart3 },
-  panduan: { label: 'Belajar', icon: BookOpen },
+  panduan: { label: 'Panduan', icon: BookOpen },
   ringkasan: { label: 'Ringkasan', icon: History },
   perbandingan: { label: 'Perbandingan', icon: GitCompare },
   tetapan: { label: 'Tetapan', icon: Settings },
