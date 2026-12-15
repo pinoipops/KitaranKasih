@@ -25,6 +25,7 @@ interface CalendarScreenProps {
   onSavePeriod: (entry: PeriodEntry) => void;
   onDeletePeriod: (id: string) => void;
   onSelectDateToLog: (date: string) => void;
+  canLog?: boolean;
 }
 
 export const CalendarScreen: React.FC<CalendarScreenProps> = ({
@@ -34,6 +35,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
   onSavePeriod,
   onDeletePeriod,
   onSelectDateToLog,
+  canLog = true,
 }) => {
   const [currentYear, setCurrentYear] = useState(() => new Date().getFullYear());
   const [currentMonthIndex, setCurrentMonthIndex] = useState(() => new Date().getMonth());
@@ -343,6 +345,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
             </div>
           )}
 
+          {canLog && (
           <div className="pt-1.5 border-t border-[#E8DDD0] flex items-center justify-between">
             <span className="text-[#696159]">Pemerhatian & Gejala:</span>
             {selectedLog ? (
@@ -362,6 +365,7 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
               </button>
             )}
           </div>
+          )}
         </div>
       </div>
 

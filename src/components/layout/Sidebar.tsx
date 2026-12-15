@@ -1,21 +1,23 @@
 import React from 'react';
 import {
   Activity,
+  BookOpen,
   Calendar,
+  Edit2,
   GitCompare,
-  HeartHandshake,
   History,
   LayoutDashboard,
-  Lightbulb,
   Settings,
 } from 'lucide-react';
-import { UserSettings } from '../../types/cycle';
+import { UserRole, UserSettings } from '../../types/cycle';
+import { resolveRole } from '../../utils/navigation';
 import { ActiveTab } from './BottomNav';
 
 interface SidebarProps {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
   settings: UserSettings;
+  role?: UserRole;
   isSampleData: boolean;
   recordedCycleCount: number;
 }
@@ -26,26 +28,39 @@ interface NavItem {
   icon: React.ElementType;
 }
 
-const PRIMARY_NAV: NavItem[] = [
-  { id: 'hari-ini',  label: 'Hari Ini',    icon: LayoutDashboard },
-  { id: 'kalender',  label: 'Kalendar',    icon: Calendar },
-  { id: 'graf',      label: 'Graf Gejala', icon: Activity },
-];
+const HOME: NavItem = { id: 'hari-ini', label: 'Hari Ini', icon: LayoutDashboard };
+const CALENDAR: NavItem = { id: 'kalender', label: 'Kalendar', icon: Calendar };
 
-const SUPPORT_NAV: NavItem[] = [
-  { id: 'panduan',  label: 'Panduan Suami',    icon: Lightbulb },
-  { id: 'pasangan', label: 'Catatan Pasangan', icon: HeartHandshake },
-];
-
-const ANALYTICS_NAV: NavItem[] = [
-  { id: 'ringkasan',    label: 'Ringkasan Kitaran',    icon: History },
-  { id: 'perbandingan', label: 'Perbandingan Kitaran', icon: GitCompare },
-];
+const SECTIONS: Record<UserRole, Array<{ label: string; items: NavItem[] }>> = {
+  suami: [
+    { label: 'UTAMA', items: [HOME, CALENDAR] },
+    { label: 'PANDUAN', items: [{ id: 'panduan', label: 'Panduan', icon: BookOpen }] },
+  ],
+  isteri: [
+    {
+      label: 'UTAMA',
+      items: [
+        HOME,
+        CALENDAR,
+        { id: 'catat', label: 'Jurnal Harian', icon: Edit2 },
+        { id: 'graf', label: 'Graf Gejala', icon: Activity },
+      ],
+    },
+    {
+      label: 'ANALITIK',
+      items: [
+        { id: 'ringkasan', label: 'Ringkasan Kitaran', icon: History },
+        { id: 'perbandingan', label: 'Perbandingan Kitaran', icon: GitCompare },
+      ],
+    },
+  ],
+};
 
 export const Sidebar: React.FC<SidebarProps> = ({
   activeTab,
   onSelectTab,
   settings,
+  role,
   isSampleData,
   recordedCycleCount,
 }) => {
@@ -143,9 +158,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
           gap: '2px',
         }}
       >
-        <NavSection label="UTAMA" items={PRIMARY_NAV} activeTab={activeTab} onSelectTab={onSelectTab} />
-        <NavSection label="SOKONGAN" items={SUPPORT_NAV} activeTab={activeTab} onSelectTab={onSelectTab} />
-        <NavSection label="ANALITIK" items={ANALYTICS_NAV} activeTab={activeTab} onSelectTab={onSelectTab} />
+        {SECTIONS[resolveRole(role)].map((section) => (
+          <NavSection
+            key={section.label}
+            label={section.label}
+            items={section.items}
+            activeTab={activeTab}
+            onSelectTab={onSelectTab}
+          />
+        ))}
 
         {/* Tetapan at bottom of nav */}
         <div style={{ marginTop: '6px', borderTop: '1px solid #E2E5DE', paddingTop: '8px' }}>

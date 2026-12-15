@@ -2,7 +2,6 @@ import React from 'react';
 import {
   CalculatedCycleStatus,
   DailyLog,
-  PartnerNote,
   PeriodEntry,
   UserSettings,
 } from '../../types/cycle';
@@ -18,9 +17,9 @@ interface DesktopShellProps {
   settings: UserSettings;
   periods: PeriodEntry[];
   dailyLogs: DailyLog[];
-  partnerNotes: PartnerNote[];
   status: CalculatedCycleStatus;
   isSampleData: boolean;
+  canLog?: boolean;
   onOpenQuickLog: () => void;
   onOpenSettings: () => void;
   children: React.ReactNode;
@@ -36,9 +35,9 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
   settings,
   periods,
   dailyLogs,
-  partnerNotes,
   status,
   isSampleData,
+  canLog = true,
   onOpenQuickLog,
   onOpenSettings,
   children,
@@ -55,6 +54,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
       activeTab={activeTab}
       onSelectTab={onSelectTab}
       settings={settings}
+      role={settings.role}
       isSampleData={isSampleData}
       recordedCycleCount={status.recordedCycleCount}
     />
@@ -63,6 +63,7 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
       activeTab={activeTab}
       settings={settings}
       isSampleData={isSampleData}
+      canLog={canLog}
       onOpenQuickLog={onOpenQuickLog}
       onOpenSettings={onOpenSettings}
     />
@@ -77,10 +78,10 @@ export const DesktopShell: React.FC<DesktopShellProps> = ({
     <RightPanel
       periods={periods}
       dailyLogs={dailyLogs}
-      partnerNotes={partnerNotes}
       settings={settings}
       status={status}
       onNavigateToCalendar={() => onSelectTab('kalender')}
+      canLog={canLog}
       onOpenQuickLog={onOpenQuickLog}
     />
   </div>

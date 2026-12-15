@@ -10,7 +10,8 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import { UserSettings } from '../../types/cycle';
+import { UserRole, UserSettings } from '../../types/cycle';
+import { resolveRole } from '../../utils/navigation';
 import { exportDataAsJSON, importDataFromJSON } from '../../utils/storage';
 import { Modal } from '../common/Modal';
 
@@ -38,7 +39,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
   const [cycleLength, setCycleLength] = useState(settings.defaultCycleLength || 28);
   const [periodDuration, setPeriodDuration] = useState(settings.defaultPeriodDuration || 5);
   const [lutealLength, setLutealLength] = useState(settings.estimatedLutealLength || 14);
-  const [partnerConsent, setPartnerConsent] = useState(settings.partnerSharingConsent || false);
+  const [pendingRole, setPendingRole] = useState<UserRole | null>(null);
+  const currentRole = resolveRole(settings.role);
   const [remindersEnabled, setRemindersEnabled] = useState(settings.remindersEnabled ?? true);
 
   const [savedSuccess, setSavedSuccess] = useState(false);
@@ -54,7 +56,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
       defaultCycleLength: Number(cycleLength),
       defaultPeriodDuration: Number(periodDuration),
       estimatedLutealLength: Number(lutealLength),
-      partnerSharingConsent: partnerConsent,
       remindersEnabled,
     });
     setSavedSuccess(true);
@@ -216,25 +217,61 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <div className="flex items-center gap-2">
             <Shield className="w-4 h-4 text-[#8C4A5E]" />
             <h3 className="font-serif text-sm font-semibold text-[#262422]">
-              Kawalan Privasi & Perkongsian
+              Peranan & Privasi
             </h3>
           </div>
 
-          <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#F8F7F4] border border-[#E2E5DE]">
+          <div className="p-2.5 rounded-xl bg-[#F8F7F4] border border-[#E2E5DE] space-y-2">
             <div>
-              <span className="text-xs font-medium text-[#262422] block">
-                Kebenaran Perkongsian Catatan
-              </span>
+              <span className="text-xs font-medium text-[#262422] block">Peranan anda</span>
               <span className="text-[10px] text-[#7A726A]">
-                Hanya nota yang ditanda "Kongsi" boleh dibaca oleh pasangan
+                Menentukan skrin yang dipaparkan. Data kitaran tidak dipadam apabila peranan ditukar.
               </span>
             </div>
-            <input
-              type="checkbox"
-              checked={partnerConsent}
-              onChange={(e) => setPartnerConsent(e.target.checked)}
-              className="rounded text-[#8C4A5E] focus:ring-[#8C4A5E] w-4 h-4"
-            />
+            <div className="flex bg-[#EEF1EC] p-1 rounded-xl text-xs font-medium" role="group" aria-label="Peranan">
+              {(['suami', 'isteri'] as UserRole[]).map((r) => (
+                <button
+                  key={r}
+                  type="button"
+                  aria-pressed={currentRole === r}
+                  onClick={() => (r === currentRole ? setPendingRole(null) : setPendingRole(r))}
+                  className={`flex-1 py-1.5 rounded-lg text-center transition-all ${
+                    currentRole === r
+                      ? 'bg-white text-[#8C4A5E] shadow-xs font-semibold'
+                      : 'text-[#696159] hover:text-[#262422]'
+                  }`}
+                >
+                  {r === 'suami' ? 'Suami' : 'Isteri'}
+                </button>
+              ))}
+            </div>
+            {pendingRole && (
+              <div className="p-2 rounded-lg bg-white border border-[#E3C7D0] space-y-2">
+                <p className="text-[11px] text-[#423D39]">
+                  Tukar peranan kepada <strong>{pendingRole === 'suami' ? 'Suami' : 'Isteri'}</strong>?
+                  Skrin dan menu akan berubah.
+                </p>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onUpdateSettings({ role: pendingRole });
+                      setPendingRole(null);
+                    }}
+                    className="flex-1 py-1.5 rounded-lg bg-[#8C4A5E] text-white text-[11px] font-semibold hover:bg-[#753B4D]"
+                  >
+                    Ya, tukar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPendingRole(null)}
+                    className="py-1.5 px-3 rounded-lg border border-[#D5C7B8] text-[11px] text-[#5C5652] hover:bg-[#EEF1EC]"
+                  >
+                    Batal
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#F8F7F4] border border-[#E2E5DE]">

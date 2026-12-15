@@ -20,6 +20,7 @@ interface DashboardScreenProps {
   todayLog?: DailyLog;
   periods: PeriodEntry[];
   onOpenQuickLog: () => void;
+  canLog?: boolean;
   onNavigateToCalendar: () => void;
   onNavigateToGuide: () => void;
   onNavigateToSummary: () => void;
@@ -41,6 +42,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   todayLog,
   periods: _periods,
   onOpenQuickLog,
+  canLog = true,
   onNavigateToCalendar,
   onNavigateToGuide,
   onNavigateToSummary,
@@ -187,6 +189,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
           Fasa dalam kalendar ini ialah anggaran. Pengalaman setiap individu berbeza; tanyakan bagaimana keadaan hari ini.
         </p>
 
+        {canLog && (
         <div className="pt-2 border-t border-[#F0EAE2] flex items-center justify-between">
           {todayLog ? (
             <div className="flex items-center gap-2 text-xs text-[#3E6B52]">
@@ -210,6 +213,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
             {todayLog ? 'Kemaskini' : '+ Catat Hari Ini'}
           </button>
         </div>
+        )}
       </div>
 
       <div className="tk-card p-4 space-y-3 bg-[#FFFDFB] shadow-sm">

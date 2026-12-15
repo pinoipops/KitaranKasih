@@ -8,6 +8,7 @@ interface HeaderProps {
   onOpenSettings: () => void;
   onOpenQuickLog: () => void;
   isSampleData: boolean;
+  canLog?: boolean;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -15,6 +16,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenSettings,
   onOpenQuickLog,
   isSampleData,
+  canLog = true,
 }) => {
   const todayStr = formatMalayDate(getTodayISO(), true);
 
@@ -43,14 +45,16 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         <div className="flex items-center gap-1.5">
-          <button
-            onClick={onOpenQuickLog}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#F7EDF0] text-[#8C4A5E] border border-[#E3C7D0] hover:bg-[#F5E1E8] transition-colors shadow-sm"
-            title="Catat Hari Ini"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Catat</span>
-          </button>
+          {canLog && (
+            <button
+              onClick={onOpenQuickLog}
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#F7EDF0] text-[#8C4A5E] border border-[#E3C7D0] hover:bg-[#F5E1E8] transition-colors shadow-sm"
+              title="Catat Hari Ini"
+            >
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Catat</span>
+            </button>
+          )}
           <button
             onClick={onOpenSettings}
             className="p-1.5 rounded-lg text-[#6E6760] hover:text-[#262422] hover:bg-[#EEF1EC] border border-transparent hover:border-[#E5DDD2] transition-colors"

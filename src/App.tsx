@@ -2,7 +2,6 @@
 import {
   CalculatedCycleStatus,
   DailyLog,
-  PartnerNote,
   PeriodEntry,
   UserSettings,
 } from './types/cycle';
@@ -10,20 +9,19 @@ import {
   clearAllLocalData,
   DEFAULT_SETTINGS,
   getStoredDailyLogs,
-  getStoredPartnerNotes,
   getStoredPeriods,
   getStoredSettings,
   isSampleDataActive,
   loadSampleEvaluationData,
   saveDailyLogs,
-  savePartnerNotes,
   savePeriods,
   saveSettings,
 } from './utils/storage';
 import { calculateCycleStatus } from './utils/cycleCalculator';
+import { ActiveTab, canLogDaily, isTabAllowed, resolveRole } from './utils/navigation';
 import { getTodayISO } from './utils/dateUtils';
 import { Header } from './components/layout/Header';
-import { ActiveTab, BottomNav } from './components/layout/BottomNav';
+import { BottomNav } from './components/layout/BottomNav';
 import { DesktopShell } from './components/layout/DesktopShell';
 import { AppFooter } from './components/layout/AppFooter';
 import { ViewportFrame } from './components/layout/ViewportFrame';
@@ -36,17 +34,15 @@ import { ChartsScreen } from './components/screens/ChartsScreen';
 import { GuideScreen } from './components/screens/GuideScreen';
 import { LogScreen } from './components/screens/LogScreen';
 import { ComparisonScreen } from './components/screens/ComparisonScreen';
-import { PartnerNotesScreen } from './components/screens/PartnerNotesScreen';
 import { SettingsScreen } from './components/screens/SettingsScreen';
 
 export function App() {
   const [settings, setSettings] = useState<UserSettings>(getStoredSettings);
   const [periods, setPeriods] = useState<PeriodEntry[]>(getStoredPeriods);
   const [dailyLogs, setDailyLogs] = useState<DailyLog[]>(getStoredDailyLogs);
-  const [partnerNotes, setPartnerNotes] = useState<PartnerNote[]>(getStoredPartnerNotes);
   const [isSampleData, setIsSampleData] = useState<boolean>(isSampleDataActive);
 
-  const [activeTab, setActiveTab] = useState<ActiveTab>('hari-ini');
+  const [requestedTab, setActiveTab] = useState<ActiveTab>('hari-ini');
   const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(() => {
     const s = getStoredSettings();
     const p = getStoredPeriods();
@@ -55,6 +51,11 @@ export function App() {
 
   const [selectedDateForLog, setSelectedDateForLog] = useState<string>(getTodayISO());
   const { isDesktop } = useBreakpoint();
+
+  const role = resolveRole(settings.role);
+  const canLog = canLogDaily(settings.role);
+  // A tab that the current role may not open (e.g. after switching role) falls back to the home screen.
+  const activeTab: ActiveTab = isTabAllowed(settings.role, requestedTab) ? requestedTab : 'hari-ini';
 
   const today = getTodayISO();
   const status: CalculatedCycleStatus = calculateCycleStatus(periods, settings, today);
@@ -104,37 +105,10 @@ export function App() {
     });
   };
 
-  const handleSavePartnerNote = (note: PartnerNote) => {
-    setPartnerNotes((prev) => {
-      const existingIdx = prev.findIndex((n) => n.id === note.id);
-      let updated: PartnerNote[];
-      if (existingIdx >= 0) {
-        updated = [...prev];
-        updated[existingIdx] = note;
-      } else {
-        updated = [note, ...prev];
-      }
-      savePartnerNotes(updated);
-      return updated;
-    });
-  };
-
-  const handleDeletePartnerNote = (id: string) => {
-    setPartnerNotes((prev) => {
-      const updated = prev.filter((n) => n.id !== id);
-      savePartnerNotes(updated);
-      return updated;
-    });
-  };
-
   const handleUpdateSettings = (newSettings: Partial<UserSettings>) => {
     const merged = { ...settings, ...newSettings };
     setSettings(merged);
     saveSettings(merged);
-  };
-
-  const handleTogglePartnerConsent = (consent: boolean) => {
-    handleUpdateSettings({ partnerSharingConsent: consent });
   };
 
   const handleLoadSampleData = () => {
@@ -142,7 +116,6 @@ export function App() {
     setSettings(sample.settings);
     setPeriods(sample.periods);
     setDailyLogs(sample.dailyLogs);
-    setPartnerNotes(sample.partnerNotes);
     setIsSampleData(true);
     setIsOnboardingOpen(false);
   };
@@ -152,7 +125,6 @@ export function App() {
     setSettings(DEFAULT_SETTINGS);
     setPeriods([]);
     setDailyLogs([]);
-    setPartnerNotes([]);
     setIsSampleData(false);
   };
 
@@ -161,8 +133,9 @@ export function App() {
     setSettings(DEFAULT_SETTINGS);
     setPeriods([]);
     setDailyLogs([]);
-    setPartnerNotes([]);
     setIsSampleData(false);
+    setActiveTab('hari-ini');
+    setIsOnboardingOpen(true);
   };
 
   const handleCompleteOnboarding = (
@@ -195,6 +168,7 @@ export function App() {
           todayLog={todayLog}
           periods={periods}
           onOpenQuickLog={() => openQuickLogForDate(today)}
+          canLog={canLog}
           onNavigateToCalendar={() => setActiveTab('kalender')}
           onNavigateToGuide={() => setActiveTab('panduan')}
           onNavigateToSummary={() => setActiveTab('ringkasan')}
@@ -209,6 +183,7 @@ export function App() {
           onSavePeriod={handleSavePeriod}
           onDeletePeriod={handleDeletePeriod}
           onSelectDateToLog={(dateStr) => openQuickLogForDate(dateStr)}
+          canLog={canLog}
         />
       )}
 
@@ -259,16 +234,6 @@ export function App() {
         />
       )}
 
-      {activeTab === 'pasangan' && (
-        <PartnerNotesScreen
-          notes={partnerNotes}
-          settings={settings}
-          onSaveNote={handleSavePartnerNote}
-          onDeleteNote={handleDeletePartnerNote}
-          onToggleConsent={handleTogglePartnerConsent}
-        />
-      )}
-
       {activeTab === 'tetapan' && (
         <SettingsScreen
           settings={settings}
@@ -302,9 +267,9 @@ export function App() {
         settings={settings}
         periods={periods}
         dailyLogs={dailyLogs}
-        partnerNotes={partnerNotes}
         status={status}
         isSampleData={isSampleData}
+        canLog={canLog}
         onOpenQuickLog={() => openQuickLogForDate(today)}
         onOpenSettings={() => setActiveTab('tetapan')}
       >
@@ -318,6 +283,7 @@ export function App() {
       <Header
         settings={settings}
         isSampleData={isSampleData}
+        canLog={canLog}
         onOpenQuickLog={() => openQuickLogForDate(today)}
         onOpenSettings={() => setActiveTab('tetapan')}
       />
@@ -365,6 +331,7 @@ export function App() {
       </main>
 
       <BottomNav
+        role={role}
         activeTab={activeTab}
         onSelectTab={(tab) => setActiveTab(tab)}
       />

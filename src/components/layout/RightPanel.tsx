@@ -2,23 +2,21 @@ import React from 'react';
 import {
   CalculatedCycleStatus,
   DailyLog,
-  PartnerNote,
   PeriodEntry,
   UserSettings,
 } from '../../types/cycle';
 import { calculateCycleHistory } from '../../utils/cycleCalculator';
-import { formatShortMalayDate, getTodayISO } from '../../utils/dateUtils';
-import { getVisiblePartnerNotes } from '../../utils/partnerNotes';
+import { getTodayISO } from '../../utils/dateUtils';
 import { MiniCalendar } from './MiniCalendar';
 
 interface RightPanelProps {
   periods: PeriodEntry[];
   dailyLogs: DailyLog[];
-  partnerNotes: PartnerNote[];
   settings: UserSettings;
   status: CalculatedCycleStatus;
   onNavigateToCalendar: () => void;
   onOpenQuickLog: () => void;
+  canLog?: boolean;
 }
 
 const MOOD_EMOJI: Record<string, string> = {
@@ -58,9 +56,9 @@ const cardTitle = 'font-serif text-[13px] font-semibold text-[#262422]';
 export const RightPanel: React.FC<RightPanelProps> = ({
   periods,
   dailyLogs,
-  partnerNotes,
   settings,
   status,
+  canLog = true,
   onNavigateToCalendar,
   onOpenQuickLog,
 }) => {
@@ -69,7 +67,6 @@ export const RightPanel: React.FC<RightPanelProps> = ({
     dailyLogs.find((l) => l.date === today && l.author === 'isteri') ||
     dailyLogs.find((l) => l.date === today);
 
-  const notes = getVisiblePartnerNotes(partnerNotes, settings.partnerSharingConsent, 2);
   const history = calculateCycleHistory(periods, settings.defaultPeriodDuration);
   const hasAverage = history.averageCycleLength !== null;
 
@@ -109,6 +106,7 @@ export const RightPanel: React.FC<RightPanelProps> = ({
       </section>
 
       {/* Today's log */}
+      {canLog && (
       <section className={card}>
         <h3 className={`${cardTitle} mb-2.5`}>Log Hari Ini</h3>
         {todayLog ? (
@@ -154,45 +152,18 @@ export const RightPanel: React.FC<RightPanelProps> = ({
         ) : (
           <div className="text-center py-2">
             <p className="text-[12px] text-[#7A726A] mb-2">Belum ada catatan hari ini</p>
-            <button
-              onClick={onOpenQuickLog}
-              className="text-[12px] font-semibold text-[#8C4A5E] hover:text-[#753B4D] bg-transparent border-0 cursor-pointer"
-            >
-              Catat Sekarang →
-            </button>
+            {canLog && (
+              <button
+                onClick={onOpenQuickLog}
+                className="text-[12px] font-semibold text-[#8C4A5E] hover:text-[#753B4D] bg-transparent border-0 cursor-pointer"
+              >
+                Catat Sekarang →
+              </button>
+            )}
           </div>
         )}
       </section>
-
-      {/* Partner notes */}
-      <section className={card}>
-        <h3 className={`${cardTitle} mb-2.5`}>Nota Pasangan</h3>
-        {notes.length === 0 ? (
-          <p className="text-[12px] text-[#7A726A]">Belum ada nota pasangan</p>
-        ) : (
-          <ul className="space-y-2.5">
-            {notes.map((n) => {
-              const name = n.author === 'suami' ? settings.husbandName : settings.wifeName;
-              return (
-                <li key={n.id} className="flex gap-2">
-                  <span
-                    className="w-6 h-6 shrink-0 rounded-full bg-[#8C4A5E] text-white text-[11px] font-bold flex items-center justify-center"
-                    aria-hidden="true"
-                  >
-                    {(name || '?').charAt(0).toUpperCase()}
-                  </span>
-                  <div className="min-w-0">
-                    <div className="text-[11px] text-[#7A726A]">
-                      {name} · {formatShortMalayDate(n.date)}
-                    </div>
-                    <p className="text-[12px] italic text-[#4A4440] line-clamp-2">{n.content}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
+      )}
 
       {/* Stats */}
       <section className={card}>

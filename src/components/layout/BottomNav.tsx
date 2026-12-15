@@ -1,37 +1,61 @@
 ﻿import React, { useEffect, useState } from 'react';
 import {
   BarChart3,
+  BookOpen,
   Calendar,
   GitCompare,
-  HeartHandshake,
   History,
   Home,
-  Lightbulb,
   MoreHorizontal,
+  Edit2,
   Settings,
   X,
 } from 'lucide-react';
+import type { UserRole } from '../../types/cycle';
+import { getNavigation } from '../../utils/navigation';
+import type { ActiveTab, PrimaryTab } from '../../utils/navigation';
 
-export type ActiveTab =
-  | 'hari-ini'
-  | 'kalender'
-  | 'ringkasan'
-  | 'graf'
-  | 'panduan'
-  | 'catat'
-  | 'perbandingan'
-  | 'pasangan'
-  | 'tetapan';
+export type { ActiveTab };
 
 interface BottomNavProps {
   activeTab: ActiveTab;
   onSelectTab: (tab: ActiveTab) => void;
+  role?: UserRole;
 }
+
+const PRIMARY_META: Record<PrimaryTab, { label: string; icon: React.ElementType }> = {
+  'hari-ini': { label: 'Hari ini', icon: Home },
+  kalender: { label: 'Kalendar', icon: Calendar },
+  catat: { label: 'Jurnal', icon: Edit2 },
+  graf: { label: 'Graf', icon: BarChart3 },
+  panduan: { label: 'Panduan', icon: BookOpen },
+  ringkasan: { label: 'Ringkasan', icon: History },
+  perbandingan: { label: 'Perbandingan', icon: GitCompare },
+  tetapan: { label: 'Tetapan', icon: Settings },
+  lagi: { label: 'Lagi', icon: MoreHorizontal },
+};
+
+const MORE_META: Partial<Record<ActiveTab, { label: string; description: string }>> = {
+  tetapan: {
+    label: 'Tetapan & Privasi',
+    description: 'Peranan, profil kitaran & sandaran',
+  },
+  perbandingan: {
+    label: 'Perbandingan Kitaran',
+    description: 'Pola berulang merentasi beberapa kitaran',
+  },
+  ringkasan: {
+    label: 'Ringkasan Kitaran',
+    description: 'Statistik purata 3-kitaran & sejarah lengkap',
+  },
+};
 
 export const BottomNav: React.FC<BottomNavProps> = ({
   activeTab,
   onSelectTab,
+  role,
 }) => {
+  const navigation = getNavigation(role);
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
 
   useEffect(() => {
@@ -43,59 +67,26 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isMoreMenuOpen]);
 
-  // Five approved primary tabs matching mockup
-  const primaryTabs: Array<{
-    id: 'hari-ini' | 'kalender' | 'graf' | 'panduan' | 'lagi';
-    label: string;
-    icon: React.ElementType;
-  }> = [
-    { id: 'hari-ini', label: 'Hari ini', icon: Home },
-    { id: 'kalender', label: 'Kalendar', icon: Calendar },
-    { id: 'graf', label: 'Graf', icon: BarChart3 },
-    { id: 'panduan', label: 'Panduan', icon: Lightbulb },
-    { id: 'lagi', label: 'Lagi', icon: MoreHorizontal },
-  ];
+  const primaryTabs = navigation.primary.map((id) => ({
+    id,
+    label: PRIMARY_META[id].label,
+    icon: PRIMARY_META[id].icon,
+  }));
 
   // Secondary destinations accessible via the "Lagi" sheet
-  const moreItems: Array<{
-    id: ActiveTab;
-    label: string;
-    description: string;
-    icon: React.ElementType;
-    badge?: string;
-  }> = [
-    {
-      id: 'tetapan',
-      label: 'Tetapan & Privasi',
-      description: 'Profil kitaran, kawalan perkongsian & sandaran',
-      icon: Settings,
-    },
-    {
-      id: 'pasangan',
-      label: 'Catatan Pasangan',
-      description: 'Refleksi peribadi & penghargaan kasih',
-      icon: HeartHandshake,
-    },
-    {
-      id: 'perbandingan',
-      label: 'Perbandingan Kitaran',
-      description: 'Pola berulang merentasi beberapa kitaran',
-      icon: GitCompare,
-    },
-    {
-      id: 'ringkasan',
-      label: 'Ringkasan Kitaran',
-      description: 'Statistik purata 3-kitaran & sejarah lengkap',
-      icon: History,
-    },
-  ];
+  const moreItems = navigation.more.map((id) => ({
+    id,
+    label: MORE_META[id]?.label ?? PRIMARY_META[id].label,
+    description: MORE_META[id]?.description ?? '',
+    icon: PRIMARY_META[id].icon,
+  }));
 
-  const handleTabClick = (tabId: 'hari-ini' | 'kalender' | 'graf' | 'panduan' | 'lagi') => {
+  const handleTabClick = (tabId: PrimaryTab) => {
     if (tabId === 'lagi') {
       setIsMoreMenuOpen(!isMoreMenuOpen);
     } else {
       setIsMoreMenuOpen(false);
-      onSelectTab(tabId as ActiveTab);
+      onSelectTab(tabId);
     }
   };
 
@@ -105,7 +96,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   };
 
   // Determine if active screen belongs to secondary "Lagi" menu
-  const isSecondaryActive = ['tetapan', 'pasangan', 'perbandingan', 'ringkasan'].includes(activeTab);
+  const isSecondaryActive = navigation.more.includes(activeTab);
 
   return (
     <>
@@ -172,7 +163,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         </div>
       )}
 
-      {/* Main Persistent Bottom Navigation (5 tabs) */}
+      {/* Main Persistent Bottom Navigation */}
       <nav
         aria-label="Navigasi Utama"
         className="fixed bottom-0 left-0 right-0 z-40 bg-[#FFFFFF]/95 backdrop-blur-md border-t border-[#E2E5DE] safe-area-pb shadow-[0_-2px_12px_-2px_rgba(45,40,36,0.08)]"

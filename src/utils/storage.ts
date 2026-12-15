@@ -1,4 +1,4 @@
-import { DailyLog, PartnerNote, PeriodEntry, UserSettings } from '../types/cycle';
+import { DailyLog, PartnerNote, PeriodEntry, UserRole, UserSettings } from '../types/cycle';
 import { addDays, getTodayISO, isValidISODate } from './dateUtils';
 
 const STORAGE_KEYS = {
@@ -31,11 +31,26 @@ const VALID_MOODS: ReadonlyArray<NonNullable<DailyLog['mood']>> = [
   'neutral',
 ];
 
+function isUserRole(val: unknown): val is UserRole {
+  return val === 'suami' || val === 'isteri';
+}
+
+/**
+ * Settings saved before roles existed have no role but a finished onboarding.
+ * That data was always written from the wife's side, so it becomes 'isteri'.
+ * A user who has not finished onboarding keeps no role and is asked to choose.
+ */
+export function withMigratedRole(settings: UserSettings): UserSettings {
+  if (isUserRole(settings.role)) return settings;
+  const { role: _ignored, ...rest } = settings;
+  return settings.hasCompletedOnboarding ? { ...rest, role: 'isteri' } : rest;
+}
+
 export function getStoredSettings(): UserSettings {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.SETTINGS);
     if (!raw) return DEFAULT_SETTINGS;
-    return { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
+    return withMigratedRole({ ...DEFAULT_SETTINGS, ...JSON.parse(raw) });
   } catch (e) {
     console.error('Failed to parse settings from localStorage', e);
     return DEFAULT_SETTINGS;
@@ -252,6 +267,7 @@ export function loadSampleEvaluationData(): {
     showSampleDataNotification: true,
     partnerSharingConsent: false,
     remindersEnabled: true,
+    role: getStoredSettings().role ?? 'isteri',
   };
 
   saveSettings(sampleSettings);
@@ -306,6 +322,7 @@ export function importDataFromJSON(jsonString: string): { success: boolean; erro
       const s = data.settings;
       nextSettings = {
         ...DEFAULT_SETTINGS,
+        role: isUserRole(s.role) ? s.role : undefined,
         wifeName:
           typeof s.wifeName === 'string' && s.wifeName.trim()
             ? s.wifeName.trim().slice(0, 60)
@@ -335,6 +352,7 @@ export function importDataFromJSON(jsonString: string): { success: boolean; erro
             : DEFAULT_SETTINGS.remindersEnabled,
         lastDataClearedAt: typeof s.lastDataClearedAt === 'string' ? s.lastDataClearedAt : undefined,
       };
+      nextSettings = withMigratedRole(nextSettings);
     }
 
     let nextPeriods: PeriodEntry[] | null = null;
