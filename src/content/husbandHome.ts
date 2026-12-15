@@ -71,7 +71,7 @@ export const HUSBAND_HOME: Record<CyclePhase, HusbandPhaseHome> = {
   ovulasi_anggaran: {
     subtitle: 'Pertengahan kitaran, mengikut anggaran kalendar',
     dayHint: 'Anggaran pertengahan kitaran. Sesuai untuk masa berdua.',
-    headline: 'Pada pertengahan kitaran ini, kebanyakan wanita berasa lebih terbuka untuk berbual, emosinya juga normal dan biasa saja. Tentu saja ia boleh berlaku pada sang isteri.',
+    headline: 'Pada pertengahan kitaran ini, kebanyakan wanita berasa lebih terbuka untuk berbual, emosinya juga normal dan biasa saja. Boleh saja ia berlaku pada sang isteri.',
     feeling: [
       'Ini hanya anggaran. Dia mungkin tidak merasai apa-apa perubahan, dan itu normal.',
     ],
