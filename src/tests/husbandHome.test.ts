@@ -5,10 +5,10 @@ describe('husband home content', () => {
   it('has a subtitle, a calendar hint and three small steps for every phase', () => {
     for (const p of PHASE_ORDER) {
       const c = HUSBAND_HOME[p];
-      expect(c.subtitle.length).toBeGreaterThan(0);
-      expect(c.dayHint.length).toBeGreaterThan(0);
+      expect(c.subtitle.length > 0).toBe(true);
+      expect(c.dayHint.length > 0).toBe(true);
       expect(c.otherActions).toHaveLength(3);
-      expect(c.feeling.length).toBeGreaterThanOrEqual(2);
+      expect(c.feeling.length >= 2).toBe(true);
     }
   });
 
