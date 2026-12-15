@@ -498,12 +498,12 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
             {[5, 4, 3, 2, 1, 0].map((level) => {
               const y = paddingTop + chartInnerHeight - (level / 5) * chartInnerHeight;
               const severityLabels: Record<number, string> = {
-                5: 'Teruk',
-                4: 'Kuat',
-                3: 'Sederh.',
-                2: 'Ringan',
-                1: 'Min',
-                0: 'Tiada',
+                5: '5',
+                4: '4',
+                3: '3',
+                2: '2',
+                1: '1',
+                0: '0',
               };
               // Sleep is normalised: (sleepHours/10)*5, so level 5 ≈ 10h, level 1 ≈ 2h
               const sleepLabels: Record<number, string> = {
@@ -641,6 +641,11 @@ export const ChartsScreen: React.FC<ChartsScreenProps> = ({
               );
             })}
           </svg>
+          {activeCategory !== 'tidur' && (
+            <p className="text-[10.5px] text-[#80776F] text-center pt-1">
+              Skala: 0 tiada · 1 sedikit · 2 ringan · 3 sederhana · 4 kuat · 5 teruk
+            </p>
+          )}
         </div>
 
         {/* Phase Region Markers Beneath Graph (Reflects recorded bleeding duration or neutral labels without assuming D5) */}
