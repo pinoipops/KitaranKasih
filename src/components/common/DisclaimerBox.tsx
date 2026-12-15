@@ -68,7 +68,7 @@ export const DisclaimerBox: React.FC<DisclaimerBoxProps> = ({
         <Info className="w-3.5 h-3.5" />
       </div>
       <div>
-        <p className="font-medium text-[#4D3C33] mb-0.5">Penafian & Batasan Prototaip</p>
+        <p className="font-medium text-[#4D3C33] mb-0.5">Penafian</p>
         <p>
           KitaranKasih direka untuk memupuk kefahaman pasangan dan komunikasi yang membina. Ia <strong>bukan</strong> penentu kesuburan, perancang kehamilan, atau alat diagnostik klinikal. Gejala dan kitaran setiap individu adalah unik.
         </p>
