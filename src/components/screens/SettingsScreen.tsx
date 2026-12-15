@@ -14,6 +14,7 @@ import { UserRole, UserSettings } from '../../types/cycle';
 import { resolveRole } from '../../utils/navigation';
 import { exportDataAsJSON, importDataFromJSON } from '../../utils/storage';
 import { Modal } from '../common/Modal';
+import { DisclaimerBox } from '../common/DisclaimerBox';
 
 interface SettingsScreenProps {
   settings: UserSettings;
@@ -400,6 +401,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           </button>
         </div>
       </div>
+
+      <DisclaimerBox />
 
       <Modal
         isOpen={isResetConfirmOpen}
