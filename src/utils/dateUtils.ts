@@ -1,5 +1,5 @@
 /**
- * Robust date utilities for Teman Kitaran.
+ * Robust date utilities for KitaranKasih.
  * Treats YYYY-MM-DD as local calendar dates to avoid UTC timezone drift.
  */
 
