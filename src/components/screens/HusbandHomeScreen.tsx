@@ -68,6 +68,7 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
     );
   }
 
+  const her = DEFAULT_WIFE_NAMES.includes(wifeName) ? 'sang isteri' : wifeName;
   const heading = DEFAULT_WIFE_NAMES.includes(wifeName)
     ? 'Hari Ini Bersama Isteri Tersayang'
     : `Hari Ini Bersama ${wifeName}`;
@@ -115,13 +116,13 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
         <p className="text-[11px] font-medium tracking-wide" style={{ color: cfg.textColor }}>
           {heading}
         </p>
-        <blockquote className="font-serif text-xl font-semibold italic leading-snug" style={{ color: cfg.textColor }}>
+        <blockquote className="font-serif text-xl font-semibold italic leading-snug text-[#8C4A5E]">
           "{content.phrase}"
         </blockquote>
         <p className="text-xs leading-relaxed" style={{ color: cfg.textColor }}>
           Hari ini hari ke-{status.currentDayInCycle} kitaran, fasa {PHASE_NAME[phase].toLowerCase()}, mengikut jangkaan di kalendar.
         </p>
-        <p className="text-sm leading-relaxed text-[#262422]">{content.headline}</p>
+        <p className="text-sm leading-relaxed text-[#262422]">{content.headline.replace('sang isteri', her)}</p>
 
         <div>
           <p className="text-[10.5px] mb-2" style={{ color: cfg.textColor }}>
