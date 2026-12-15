@@ -108,7 +108,7 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
             {cfg.shortLabel}
           </h2>
           <p className="text-xs mt-0.5" style={{ color: cfg.textColor }}>
-            Hari ke-{status.currentDayInCycle} kitaran
+            Hari ke-{status.currentDayInCycle} kitaran · {content.subtitle}
           </p>
         </div>
         <p className="text-sm leading-relaxed text-[#262422]">{content.headline}</p>
@@ -144,19 +144,6 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
         )}
       </section>
 
-      {/* What she may feel */}
-      <section className="tk-card p-4 bg-white space-y-2">
-        <h3 className="font-serif text-sm font-semibold text-[#262422]">Apa yang mungkin dirasainya</h3>
-        <ul className="space-y-1.5">
-          {content.feeling.map((f) => (
-            <li key={f} className="text-xs text-[#423D39] leading-relaxed pl-3 relative before:content-['•'] before:absolute before:left-0">
-              {f}
-            </li>
-          ))}
-        </ul>
-        <p className="text-[10.5px] text-[#80776F]">Fasa ini anggaran. Setiap wanita berbeza, jadi tanya dia.</p>
-      </section>
-
       {/* One thing today */}
       <section className="tk-card p-4 bg-[#FFFDFB] space-y-3">
         <div className="rounded-2xl bg-[#F3F6F1] border border-[#DCE5D7] p-3">
@@ -167,7 +154,7 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
 
         <div className="flex items-center justify-between text-xs">
           <span className="font-medium text-[#4A443E]">
-            Senarai hari ini ({doneCount}/{actions.length})
+            Langkah kecil, kira-kira 10 minit ({doneCount}/{actions.length})
           </span>
           <button type="button" onClick={onNavigateToGuide} className="text-[11px] text-[#8C4A5E] hover:underline">
             Panduan penuh →
@@ -197,6 +184,19 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
             );
           })}
         </ul>
+      </section>
+
+      {/* What she may feel */}
+      <section className="tk-card p-4 bg-white space-y-2">
+        <h3 className="font-serif text-sm font-semibold text-[#262422]">Apa yang mungkin dirasainya</h3>
+        <ul className="space-y-1.5">
+          {content.feeling.map((f) => (
+            <li key={f} className="text-xs text-[#423D39] leading-relaxed pl-3 relative before:content-['•'] before:absolute before:left-0">
+              {f}
+            </li>
+          ))}
+        </ul>
+        <p className="text-[10.5px] text-[#80776F]">Fasa ini anggaran. Setiap wanita berbeza, jadi tanya dia.</p>
       </section>
 
       {/* A sentence to use */}

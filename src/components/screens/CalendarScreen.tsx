@@ -1,3 +1,4 @@
+import { HUSBAND_HOME } from '../../content/husbandHome';
 import React, { useState } from 'react';
 import {
   ChevronLeft,
@@ -332,6 +333,12 @@ export const CalendarScreen: React.FC<CalendarScreenProps> = ({
               )}
             </span>
           </div>
+
+          {!canLog && selectedClassification.estimatedPhase && (
+            <p className="text-[11px] text-[#4A443F] pt-1 border-t border-[#E8DDD0] leading-relaxed">
+              {HUSBAND_HOME[selectedClassification.estimatedPhase].dayHint}
+            </p>
+          )}
 
           {selectedClassification.isRecordedPeriod && selectedClassification.entryDetails && (
             <div className="text-[11px] text-[#696159] pt-1 border-t border-[#E8DDD0] flex items-center justify-between">
