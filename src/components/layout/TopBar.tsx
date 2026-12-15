@@ -10,17 +10,17 @@ interface TopBarProps {
   isSampleData: boolean;
   onOpenQuickLog: () => void;
   onOpenSettings: () => void;
+  canLog?: boolean;
 }
 
 const TAB_TITLES: Record<ActiveTab, string> = {
   'hari-ini':     'Hari Ini',
   'kalender':     'Kalendar',
   'graf':         'Graf Gejala',
-  'panduan':      'Panduan Empati Suami',
-  'catat':        'Catat Pemerhatian',
+  'panduan':      'Belajar Memahami Kitaran',
+  'catat':        'Jurnal Harian',
   'ringkasan':    'Ringkasan Kitaran',
   'perbandingan': 'Perbandingan Kitaran',
-  'pasangan':     'Catatan Pasangan',
   'tetapan':      'Tetapan & Privasi',
 };
 
@@ -30,6 +30,7 @@ export const TopBar: React.FC<TopBarProps> = ({
   isSampleData,
   onOpenQuickLog,
   onOpenSettings,
+  canLog = true,
 }) => {
   const todayStr = formatMalayDate(getTodayISO(), true);
   const screenTitle = TAB_TITLES[activeTab] ?? 'KitaranKasih';
@@ -114,28 +115,30 @@ export const TopBar: React.FC<TopBarProps> = ({
           <Settings style={{ width: '15px', height: '15px' }} />
         </button>
 
-        <button
-          onClick={onOpenQuickLog}
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            gap: '6px',
-            padding: '7px 14px',
-            borderRadius: '8px',
-            background: '#8C4A5E',
-            color: 'white',
-            fontSize: '12.5px',
-            fontWeight: 600,
-            border: 'none',
-            cursor: 'pointer',
-            transition: 'background .12s',
-          }}
-          onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = '#753B4D'; }}
-          onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = '#8C4A5E'; }}
-        >
-          <Plus style={{ width: '14px', height: '14px' }} />
-          Catat Hari Ini
-        </button>
+        {canLog && (
+          <button
+            onClick={onOpenQuickLog}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '6px',
+              padding: '7px 14px',
+              borderRadius: '8px',
+              background: '#8C4A5E',
+              color: 'white',
+              fontSize: '12.5px',
+              fontWeight: 600,
+              border: 'none',
+              cursor: 'pointer',
+              transition: 'background .12s',
+            }}
+            onMouseEnter={(e) => { (e.currentTarget as HTMLButtonElement).style.background = '#753B4D'; }}
+            onMouseLeave={(e) => { (e.currentTarget as HTMLButtonElement).style.background = '#8C4A5E'; }}
+          >
+            <Plus style={{ width: '14px', height: '14px' }} />
+            Catat Hari Ini
+          </button>
+        )}
       </div>
     </header>
   );

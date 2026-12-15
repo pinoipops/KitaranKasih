@@ -9,7 +9,7 @@ import {
   Check,
   ChevronRight,
 } from 'lucide-react';
-import { PeriodEntry, UserSettings } from '../../types/cycle';
+import { PeriodEntry, UserRole, UserSettings } from '../../types/cycle';
 import { addDays, getTodayISO } from '../../utils/dateUtils';
 import { DisclaimerBox } from '../common/DisclaimerBox';
 import coupleWelcomeImg from '../../assets/couple-welcome.jpg';
@@ -30,6 +30,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const [step, setStep] = useState<0 | 1 | 2 | 3>(0);
 
   // Form states
+  const [role, setRole] = useState<UserRole | null>(null);
   const [wifeName, setWifeName] = useState('Isteri');
   const [husbandName, setHusbandName] = useState('Suami');
   const [lastPeriodStart, setLastPeriodStart] = useState(addDays(getTodayISO(), -14));
@@ -39,6 +40,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const [consentAcknowledged, setConsentAcknowledged] = useState(false);
 
   if (!isOpen) return null;
+
+  const isHusband = role === 'suami';
 
   const handleFinish = () => {
     let initialPeriod: PeriodEntry | undefined;
@@ -56,6 +59,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
     onComplete(
       {
+        role: role ?? 'isteri',
         wifeName: wifeName.trim() || 'Isteri',
         husbandName: husbandName.trim() || 'Suami',
         defaultCycleLength: Number(cycleLength) || 28,
@@ -177,6 +181,46 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           <div className="p-5 sm:p-6 overflow-y-auto space-y-4">
             {step === 1 && (
               <div className="space-y-4 animate-in fade-in">
+                <fieldset className="space-y-2">
+                  <legend className="font-serif text-sm font-semibold text-[#262422] mb-1">
+                    Anda menggunakan aplikasi ini sebagai
+                  </legend>
+                  {([
+                    {
+                      value: 'suami' as UserRole,
+                      title: 'Suami',
+                      text: 'Fahami fasa kitaran isteri dan cara menyokongnya dengan bahasa yang tepat.',
+                    },
+                    {
+                      value: 'isteri' as UserRole,
+                      title: 'Isteri',
+                      text: 'Pantau fasa kitaran, kalendar dan jurnal gejala saya.',
+                    },
+                  ]).map((opt) => (
+                    <label
+                      key={opt.value}
+                      className={`flex items-start gap-3 p-3 rounded-2xl border cursor-pointer transition-colors ${
+                        role === opt.value
+                          ? 'border-[#8C4A5E] bg-[#F7EDF0]'
+                          : 'border-[#EBE3D8] bg-white hover:bg-[#F8F7F4]'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="kk-role"
+                        value={opt.value}
+                        checked={role === opt.value}
+                        onChange={() => setRole(opt.value)}
+                        className="mt-1 text-[#8C4A5E] focus:ring-[#8C4A5E]"
+                      />
+                      <span>
+                        <span className="block text-sm font-semibold text-[#262422]">{opt.title}</span>
+                        <span className="block text-xs text-[#5C5652] leading-snug mt-0.5">{opt.text}</span>
+                      </span>
+                    </label>
+                  ))}
+                </fieldset>
+
                 <div className="bg-white p-4 rounded-2xl border border-[#EBE3D8] space-y-2">
                   <h3 className="font-serif text-sm font-semibold text-[#262422]">Panggilan Mesra Pasangan</h3>
                   <p className="text-xs text-[#5C5652] leading-relaxed">
@@ -218,8 +262,12 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     Kembali
                   </button>
                   <button
+                    type="button"
+                    disabled={!role}
                     onClick={() => setStep(2)}
-                    className="flex-1 py-2.5 px-4 rounded-xl bg-[#8C4A5E] text-white text-xs font-semibold hover:bg-[#753B4D] transition-colors flex items-center justify-center gap-1.5"
+                    className={`flex-1 py-2.5 px-4 rounded-xl text-white text-xs font-semibold transition-colors flex items-center justify-center gap-1.5 ${
+                      role ? 'bg-[#8C4A5E] hover:bg-[#753B4D]' : 'bg-[#BFA5AD] cursor-not-allowed opacity-70'
+                    }`}
                   >
                     <span>Seterusnya: Tetapan Kitaran</span>
                     <ArrowRight className="w-4 h-4" />
@@ -233,13 +281,17 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 <div className="bg-white p-4 rounded-2xl border border-[#EBE3D8] space-y-3">
                   <h3 className="font-serif text-sm font-semibold text-[#262422]">Maklumat Kitaran Asas</h3>
                   <p className="text-xs text-[#6B645D]">
-                    Dengan persetujuan isteri, masukkan tarikh mula haid terakhir yang diketahui untuk membuat anggaran kalendar.
+                    {isHusband
+                      ? 'Masukkan tarikh mula haid terakhir isteri. Jika tidak pasti, tanya terus kepadanya — ia juga cara yang baik untuk mula berbual tentang kitarannya.'
+                      : 'Masukkan tarikh mula haid terakhir anda untuk membuat anggaran kalendar.'}
                   </p>
 
                   <div className="space-y-3 pt-1">
                     <div>
                       <div className="flex items-center justify-between">
-                        <label className="text-xs font-medium text-[#4D4742]">Tarikh Mula Haid Terkini</label>
+                        <label className="text-xs font-medium text-[#4D4742]">
+                          {isHusband ? 'Tarikh Mula Haid Terakhir Isteri' : 'Tarikh Mula Haid Terkini'}
+                        </label>
                         <button
                           type="button"
                           onClick={() => setKnowsLastPeriod(!knowsLastPeriod)}
@@ -332,7 +384,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       🔒 <strong>Storan Setempat Pelayar:</strong> Rekod kitaran disimpan dalam storan setempat pelayar pada peranti ini. Sesiapa yang boleh membuka profil pelayar yang sama mungkin dapat melihat rekod. Memadam data laman boleh menyebabkan rekod hilang.
                     </p>
                     <p>
-                      🛡️ <strong>Aliran Paparan Aplikasi:</strong> Dalam antara muka aplikasi, catatan peribadi ditetapkan sebagai rahsia secara lalai dan hanya dipaparkan kepada pasangan jika dipilih untuk dikongsi. Ini adalah kawalan paparan dalam aplikasi sahaja, bukan penyulitan teknikal (encryption) — sesiapa yang membuka profil pelayar yang sama pada peranti ini masih boleh melihat data yang disimpan secara setempat.
+                      🛡️ <strong>Tiada perkongsian antara telefon:</strong> Data anda tidak dihantar ke mana-mana pelayan dan tidak dikongsi dengan pasangan melalui aplikasi ini. Data ini tidak disulitkan (encryption) — sesiapa yang membuka profil pelayar yang sama pada peranti ini masih boleh melihatnya.
                     </p>
                   </div>
 

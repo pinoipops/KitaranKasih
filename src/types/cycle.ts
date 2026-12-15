@@ -45,7 +45,10 @@ export interface PartnerNote {
   updatedAt: string;
 }
 
+export type UserRole = 'suami' | 'isteri';
+
 export interface UserSettings {
+  role?: UserRole; // chosen in onboarding; legacy data without a role is treated as 'isteri'
   wifeName: string;
   husbandName: string;
   defaultCycleLength: number; // default 28 days

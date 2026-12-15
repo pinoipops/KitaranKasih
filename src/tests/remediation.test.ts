@@ -24,6 +24,7 @@ import {
 import { addDays, diffDays } from '../utils/dateUtils';
 import { PeriodEntry } from '../types/cycle';
 import { getChartPhaseBands, getRecordedBleedingDuration } from '../components/screens/ChartsScreen';
+import { getNavigation } from '../utils/navigation';
 
 describe('Remediation TK-AUD-001 — Onboarding & Returning User Behaviour', () => {
   it('correctly identifies first-launch vs returning user state', () => {
@@ -64,23 +65,17 @@ describe('Remediation TK-AUD-001 — Onboarding & Returning User Behaviour', () 
   });
 });
 
-describe('Remediation TK-AUD-002 — 5-Tab Navigation Structure & Destinations', () => {
-  it('defines the 5 approved bottom navigation tabs matching the mockup', () => {
-    const approvedTabIds = ['hari-ini', 'kalender', 'graf', 'panduan', 'lagi'];
-    expect(approvedTabIds).toHaveLength(5);
-    expect(approvedTabIds).toContain('hari-ini');
-    expect(approvedTabIds).toContain('kalender');
-    expect(approvedTabIds).toContain('graf');
-    expect(approvedTabIds).toContain('panduan');
-    expect(approvedTabIds).toContain('lagi');
+describe('Remediation TK-AUD-002 — Role-based navigation structure', () => {
+  it('wife keeps the five original destinations in the bottom bar plus the Lagi sheet', () => {
+    const nav = getNavigation('isteri');
+    expect(nav.primary).toEqual(['hari-ini', 'kalender', 'catat', 'graf', 'lagi']);
+    expect(nav.more).toEqual(['perbandingan', 'ringkasan', 'tetapan']);
   });
 
-  it('ensures all secondary destinations are represented under Lagi sheet', () => {
-    const secondaryTabs = ['tetapan', 'pasangan', 'perbandingan', 'ringkasan'];
-    expect(secondaryTabs).toHaveLength(4);
-    // Together with primary tabs (hari-ini, kalender, graf, panduan) + catat quick entry = 10 screens
-    const allScreens = ['hari-ini', 'kalender', 'graf', 'panduan', 'tetapan', 'pasangan', 'perbandingan', 'ringkasan', 'catat'];
-    expect(allScreens).toHaveLength(9);
+  it('husband sees learning content and no symptom-logging tabs', () => {
+    const nav = getNavigation('suami');
+    expect(nav.primary).toEqual(['hari-ini', 'kalender', 'panduan', 'lagi']);
+    expect(nav.more).toEqual(['tetapan']);
   });
 });
 
