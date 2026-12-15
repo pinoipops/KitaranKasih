@@ -8,7 +8,7 @@ describe('husband home content', () => {
       expect(c.subtitle.length > 0).toBe(true);
       expect(c.dayHint.length > 0).toBe(true);
       expect(c.otherActions).toHaveLength(3);
-      expect(c.feeling.length >= 2).toBe(true);
+      expect(c.feeling.length >= 1).toBe(true);
     }
   });
 

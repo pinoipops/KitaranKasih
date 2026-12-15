@@ -82,10 +82,7 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
           ? 'Haid dijangka hari ini'
           : `Haid lewat ${Math.abs(days)} hari daripada anggaran`;
 
-  const actions = [
-    { id: 'main', text: content.mainAction.title },
-    ...content.otherActions.map((t, i) => ({ id: 'o' + i, text: t })),
-  ];
+  const actions = content.otherActions.map((t, i) => ({ id: 'o' + i, text: t }));
   const doneCount = actions.filter((a) => done[a.id]).length;
 
   return (
@@ -161,11 +158,7 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
                       Perhentian {i + 1}: {PHASE_NAME[p]}
                       {current ? ' (anda di sini)' : ''}
                     </p>
-                    {current ? (
-                      <p className="text-[11px] mt-0.5 leading-relaxed text-[#3E3A36]">
-                        Bekal hari ini: {content.mainAction.title.toLowerCase()}.
-                      </p>
-                    ) : (
+                    {current ? null : (
                       <p className="text-[10.5px] text-[#80776F]">
                         {passed ? 'Sudah dilalui' : i === phaseIndex + 1 ? 'Perhentian seterusnya' : 'Di hadapan'}
                       </p>

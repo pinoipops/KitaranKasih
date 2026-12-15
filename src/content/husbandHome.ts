@@ -30,7 +30,6 @@ export const HUSBAND_HOME: Record<CyclePhase, HusbandPhaseHome> = {
     dayHint: 'Fasa haid. Utamakan keselesaannya dan ringankan beban rumah.',
     headline: 'Pada fasa haid ini, ramai wanita berasa letih dan kurang bertenaga, dan mungkin saja berlaku pada sang isteri.',
     feeling: [
-      'Badan sedang bekerja keras meluruhkan lapisan rahim, jadi tenaga biasanya paling rendah dalam kitaran.',
       'Sebahagian wanita mengalami senggugut, sakit pinggang atau pening kepala.',
       'Letih dan tidur yang terganggu boleh menjadikan nada suaranya lebih pendek. Itu biasanya kerana kurang tenaga, bukan kerana benci.',
     ],
@@ -51,7 +50,6 @@ export const HUSBAND_HOME: Record<CyclePhase, HusbandPhaseHome> = {
     dayHint: 'Fasa selepas haid. Sesuai untuk berbual dan merancang.',
     headline: 'Selepas haid ini, ramai wanita berasa tenaga beransur pulih dan lebih mudah berbual, dan mungkin saja berlaku pada sang isteri.',
     feeling: [
-      'Sebahagian wanita rasa lebih bertenaga dan lebih fokus.',
       'Mood biasanya lebih stabil berbanding beberapa hari sebelumnya.',
     ],
     mainAction: {
@@ -71,7 +69,6 @@ export const HUSBAND_HOME: Record<CyclePhase, HusbandPhaseHome> = {
     dayHint: 'Anggaran pertengahan kitaran. Sesuai untuk masa berdua.',
     headline: 'Pada pertengahan kitaran ini, kebanyakan wanita berasa lebih terbuka untuk berbual, dan mungkin saja berlaku pada sang isteri.',
     feeling: [
-      'Sebahagian wanita rasa lebih yakin, ceria dan mudah diajak berbincang.',
       'Ini hanya anggaran. Dia mungkin tidak merasai apa-apa perubahan, dan itu normal.',
     ],
     mainAction: {
@@ -91,7 +88,6 @@ export const HUSBAND_HOME: Record<CyclePhase, HusbandPhaseHome> = {
     dayHint: 'Fasa sebelum haid. Utamakan ketenangan dan selesaikan teguran lebih awal.',
     headline: 'Pada beberapa hari sebelum haid ini, sebahagian wanita berasa lebih sensitif dan mudah letih, dan mungkin saja berlaku pada sang isteri.',
     feeling: [
-      'Sebahagian wanita mengalami letih, kembung atau mood yang lebih sensitif (kadangkala dipanggil PMS).',
       'Perkara kecil yang tertangguh boleh terasa lebih membebankan daripada biasa.',
       'Hormon boleh menguatkan cara sesuatu dirasai, tetapi tidak menjadikan aduannya palsu.',
     ],
