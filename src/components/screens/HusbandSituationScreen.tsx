@@ -158,7 +158,7 @@ export const HusbandSituationScreen: React.FC<HusbandSituationScreenProps> = ({
       <div className="tk-card-elevated p-4 bg-[#FFFDFB] space-y-2">
         <div className="flex items-center gap-2 text-[#8C4A5E]">
           <MessageCircle className="w-4 h-4" aria-hidden="true" />
-          <span className="text-xs font-semibold uppercase tracking-wider">Situasi hari ini</span>
+          <span className="text-xs font-semibold uppercase tracking-wider">Catatan perjalanan</span>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           <PhaseBadge phase={status.currentPhase} size="sm" />

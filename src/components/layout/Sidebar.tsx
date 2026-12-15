@@ -31,14 +31,16 @@ interface NavItem {
 
 const HOME: NavItem = { id: 'hari-ini', label: 'Hari Ini', icon: LayoutDashboard };
 const CALENDAR: NavItem = { id: 'kalender', label: 'Kalendar', icon: Calendar };
+const HUSBAND_HOME_ITEM: NavItem = { id: 'hari-ini', label: 'Perjalanan', icon: LayoutDashboard };
+const HUSBAND_MAP_ITEM: NavItem = { id: 'kalender', label: 'Peta', icon: Calendar };
 
 const SECTIONS: Record<UserRole, Array<{ label: string; items: NavItem[] }>> = {
   suami: [
     {
       label: 'UTAMA',
-      items: [HOME, CALENDAR, { id: 'situasi', label: 'Situasi', icon: MessageCircle }],
+      items: [HUSBAND_HOME_ITEM, HUSBAND_MAP_ITEM, { id: 'situasi', label: 'Catatan', icon: MessageCircle }],
     },
-    { label: 'PANDUAN', items: [{ id: 'panduan', label: 'Panduan', icon: BookOpen }] },
+    { label: 'BEKAL', items: [{ id: 'panduan', label: 'Bekal', icon: BookOpen }] },
   ],
   isteri: [
     {

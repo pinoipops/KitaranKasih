@@ -59,7 +59,7 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
             onClick={onNavigateToCalendar}
             className="w-full py-2.5 rounded-xl bg-[#8C4A5E] text-white text-xs font-semibold hover:bg-[#753B4D]"
           >
-            Masukkan tarikh di Kalendar
+            Masukkan tarikh di Peta
           </button>
         </div>
       </div>
@@ -127,33 +127,49 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
         <p className="text-sm leading-relaxed text-[#262422]">{content.headline}</p>
 
         <div>
-          <p className="text-[10.5px] mb-1.5" style={{ color: cfg.textColor }}>
+          <p className="text-[10.5px] mb-2" style={{ color: cfg.textColor }}>
             Perjalanan kitaran · hari {status.currentDayInCycle} daripada kira-kira {cycleLen}
           </p>
-          <ol className="grid grid-cols-4 gap-1.5" aria-label="Perjalanan melalui empat fasa">
+          <ol className="space-y-0" aria-label="Perjalanan melalui empat perhentian">
             {PHASE_ORDER.map((p, i) => {
               const c = PHASE_CONFIG[p];
               const current = p === phase;
-              const reached = i <= phaseIndex;
+              const passed = i < phaseIndex;
+              const last = i === PHASE_ORDER.length - 1;
               return (
-                <li key={p} aria-current={current ? 'step' : undefined} className="space-y-1">
-                  <div
-                    className="h-1.5 rounded-full"
-                    style={{ background: reached ? c.accentColor : 'rgba(0,0,0,0.08)' }}
-                  />
-                  <div className="flex items-center gap-1">
+                <li key={p} aria-current={current ? 'step' : undefined} className="flex gap-3">
+                  <div className="flex flex-col items-center w-3.5 shrink-0">
                     <span
-                      className="w-2 h-2 rounded-full shrink-0"
+                      className="mt-1 w-3 h-3 rounded-full shrink-0"
                       style={{
-                        background: reached ? c.accentColor : 'transparent',
-                        border: `1.5px solid ${reached ? c.accentColor : '#B5ADA4'}`,
-                        boxShadow: current ? `0 0 0 3px ${c.borderColor}` : undefined,
+                        background: passed || current ? c.accentColor : 'transparent',
+                        border: `2px solid ${passed || current ? c.accentColor : '#B5ADA4'}`,
+                        boxShadow: current ? `0 0 0 4px ${c.borderColor}` : undefined,
                       }}
                       aria-hidden="true"
                     />
-                    <span className={`text-[10px] ${current ? 'font-semibold text-[#262422]' : 'text-[#6E6760]'}`}>
-                      {PHASE_NAME[p]}
-                    </span>
+                    {!last && (
+                      <span
+                        className="flex-1 w-0.5 min-h-[14px]"
+                        style={{ background: passed ? c.accentColor : 'rgba(0,0,0,0.12)' }}
+                        aria-hidden="true"
+                      />
+                    )}
+                  </div>
+                  <div className="pb-3 flex-1 min-w-0">
+                    <p className={`text-xs ${current ? 'font-semibold text-[#262422]' : 'text-[#4A443F]'}`}>
+                      Perhentian {i + 1}: {PHASE_NAME[p]}
+                      {current ? ' (anda di sini)' : ''}
+                    </p>
+                    {current ? (
+                      <p className="text-[11px] mt-0.5 leading-relaxed text-[#3E3A36]">
+                        Bekal hari ini: {content.mainAction.title.toLowerCase()}.
+                      </p>
+                    ) : (
+                      <p className="text-[10.5px] text-[#80776F]">
+                        {passed ? 'Sudah dilalui' : i === phaseIndex + 1 ? 'Perhentian seterusnya' : 'Di hadapan'}
+                      </p>
+                    )}
                   </div>
                 </li>
               );
@@ -186,7 +202,7 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
             Langkah kecil, kira-kira 10 minit ({doneCount}/{actions.length})
           </span>
           <button type="button" onClick={onNavigateToGuide} className="text-[11px] text-[#8C4A5E] hover:underline">
-            Panduan penuh →
+            Buka Bekal →
           </button>
         </div>
         <ul className="space-y-1.5">

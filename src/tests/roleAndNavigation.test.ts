@@ -18,6 +18,7 @@ import {
   getNavigation,
   isTabAllowed,
   resolveRole,
+  getTabLabel,
 } from '../utils/navigation';
 import {
   clearAllLocalData,
@@ -111,5 +112,18 @@ describe('role in stored settings', () => {
     clearAllLocalData();
     expect(importDataFromJSON(JSON.stringify(data)).success).toBe(true);
     expect(getStoredSettings().role).toBe('isteri');
+  });
+});
+
+describe('journey tab names', () => {
+  it('names the husband tabs for the journey', () => {
+    expect(getTabLabel('suami', 'hari-ini', 'Hari ini')).toBe('Perjalanan');
+    expect(getTabLabel('suami', 'kalender', 'Kalendar')).toBe('Peta');
+    expect(getTabLabel('suami', 'situasi', 'Situasi')).toBe('Catatan');
+    expect(getTabLabel('suami', 'panduan', 'Panduan')).toBe('Bekal');
+  });
+  it('keeps the standard names for the wife and for legacy data', () => {
+    expect(getTabLabel('isteri', 'hari-ini', 'Hari ini')).toBe('Hari ini');
+    expect(getTabLabel(undefined, 'kalender', 'Kalendar')).toBe('Kalendar');
   });
 });
