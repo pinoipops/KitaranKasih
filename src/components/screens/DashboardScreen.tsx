@@ -9,8 +9,9 @@ import {
   HelpCircle,
   Lightbulb,
   Sparkles,
+  Heart,
 } from 'lucide-react';
-import { CalculatedCycleStatus, DailyLog, PeriodEntry, PhaseDetails, UserSettings } from '../../types/cycle';
+import { CalculatedCycleStatus, DailyLog, PeriodEntry, PhaseDetails, UserRole, UserSettings } from '../../types/cycle';
 import { PhaseBadge } from '../common/PhaseBadge';
 import { formatMalayDate } from '../../utils/dateUtils';
 import type { Reminder } from '../../utils/patterns';
@@ -22,6 +23,7 @@ interface DashboardScreenProps {
   periods: PeriodEntry[];
   onOpenQuickLog: () => void;
   canLog?: boolean;
+  role?: UserRole;
   reminder?: Reminder | null;
   onNavigateToCalendar: () => void;
   onNavigateToGuide: () => void;
@@ -45,15 +47,51 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   periods: _periods,
   onOpenQuickLog,
   canLog = true,
+  role = 'isteri',
   reminder = null,
   onNavigateToCalendar,
   onNavigateToGuide,
   onNavigateToSummary,
 }) => {
+  const isHusband = role === 'suami';
   const [completedActions, setCompletedActions] = useState<Record<string, boolean>>({});
 
   const toggleAction = (id: string) => {
     setCompletedActions((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
+  // For the wife: a short self-care list. General wellbeing tips only, not medical advice.
+  const getSelfCareChecklist = () => {
+    switch (status.currentPhase) {
+      case 'haid':
+        return [
+          { id: 's-h1', text: 'Rehat secukupnya. Tuam hangat pada perut jika terasa selesa.' },
+          { id: 's-h2', text: 'Minum air secukupnya dan makan makanan yang mengenyangkan.' },
+          { id: 's-h3', text: 'Minta bantuan kerja rumah jika letih. Meminta bantuan itu wajar.' },
+        ];
+      case 'folikular':
+        return [
+          { id: 's-f1', text: 'Tenaga biasanya beransur pulih. Sesuai untuk senaman ringan.' },
+          { id: 's-f2', text: 'Gunakan masa ini untuk urusan yang memerlukan fokus.' },
+          { id: 's-f3', text: 'Catat tenaga dan mood untuk melihat corak anda sendiri.' },
+        ];
+      case 'ovulasi_anggaran':
+        return [
+          { id: 's-o1', text: 'Luangkan masa untuk perkara yang anda suka.' },
+          { id: 's-o2', text: 'Catat mood dan tenaga hari ini. Fasa ini hanya anggaran.' },
+          { id: 's-o3', text: 'Berbual dengan orang yang anda percayai jika ada yang terbuku.' },
+        ];
+      case 'luteal':
+        return [
+          { id: 's-l1', text: 'Beritahu orang rumah apa yang membantu: ruang, bantuan, atau sekadar didengar.' },
+          { id: 's-l2', text: 'Tidur cukup dan kurangkan kafein jika rasa gelisah.' },
+          { id: 's-l3', text: 'Jika perubahan mood yang teruk berulang setiap bulan, bincangkan dengan doktor.' },
+        ];
+      default:
+        return [
+          { id: 's-d1', text: 'Rekod tarikh mula haid terkini di Kalendar untuk mendapatkan anggaran fasa.' },
+        ];
+    }
   };
 
   const getPhaseChecklist = () => {
@@ -86,7 +124,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
     }
   };
 
-  const checklistItems = getPhaseChecklist();
+  const checklistItems = isHusband ? getPhaseChecklist() : getSelfCareChecklist();
   const completedCount = checklistItems.filter((i) => completedActions[i.id]).length;
 
   return (
@@ -111,7 +149,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         <div className="flex items-start justify-between">
           <div>
             <span className="text-[11px] font-medium uppercase tracking-wider text-[#8A7968]">
-              {settings.wifeName ? `Kitaran ${settings.wifeName}` : 'Status Kitaran'}
+              {isHusband ? (settings.wifeName ? `Kitaran ${settings.wifeName}` : 'Status Kitaran') : 'Kitaran anda'}
             </span>
             <div className="flex items-center gap-2 mt-1">
               <h2 className="text-2xl font-serif font-bold text-[#262422]">
@@ -205,7 +243,9 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         </p>
 
         <p className="text-[11px] text-[#7A726A] bg-[#F8F7F4] p-2.5 rounded-xl border border-[#EBE3D8] leading-relaxed">
-          Fasa dalam kalendar ini ialah anggaran. Pengalaman setiap individu berbeza; tanyakan bagaimana keadaan hari ini.
+          {isHusband
+            ? 'Fasa dalam kalendar ini ialah anggaran. Pengalaman setiap individu berbeza; tanyakan bagaimana keadaan hari ini.'
+            : 'Fasa dalam kalendar ini ialah anggaran. Pengalaman anda mungkin berbeza daripada gambaran umum ini.'}
         </p>
 
         {canLog && (
@@ -238,35 +278,46 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
       <div className="tk-card p-4 space-y-3 bg-[#FFFDFB] shadow-sm">
         <div className="flex items-center gap-2">
           <div className="p-1.5 rounded-lg bg-[#FAF3EE] text-[#965636]">
-            <Lightbulb className="w-4 h-4" />
+            {isHusband ? <Lightbulb className="w-4 h-4" /> : <Heart className="w-4 h-4" />}
           </div>
           <div>
             <h3 className="font-serif text-sm font-semibold text-[#262422]">
-              Tindakan Prihatin Suami Hari Ini
+              {isHusband ? 'Tindakan Prihatin Suami Hari Ini' : 'Jaga Diri Hari Ini'}
             </h3>
             <p className="text-[11px] text-[#80776F]">
-              Berdasarkan fasa anggaran & empati harian
+              {isHusband ? 'Berdasarkan fasa anggaran & empati harian' : 'Berdasarkan fasa anggaran'}
             </p>
           </div>
         </div>
 
-        <div className="p-3 rounded-xl bg-[#FAF6F2] border border-[#EAE1D5] text-xs text-[#5E5147] leading-relaxed">
-          <p className="font-medium text-[#4A3C32]">
-            {getPhasePartnerTip(status.phaseDetails)}
-          </p>
-        </div>
+        {isHusband && (
+          <div className="p-3 rounded-xl bg-[#FAF6F2] border border-[#EAE1D5] text-xs text-[#5E5147] leading-relaxed">
+            <p className="font-medium text-[#4A3C32]">
+              {getPhasePartnerTip(status.phaseDetails)}
+            </p>
+          </div>
+        )}
 
         <div className="space-y-2 pt-1">
           <div className="flex items-center justify-between text-xs">
             <span className="font-medium text-[#4A443E]">
-              Senarai Semak Prihatin ({completedCount}/{checklistItems.length})
+              {isHusband ? 'Senarai Semak Prihatin' : 'Senarai Semak'} ({completedCount}/{checklistItems.length})
             </span>
-            <button
-              onClick={onNavigateToGuide}
-              className="text-[#8C4A5E] text-[11px] hover:underline"
-            >
-              Lihat panduan frasa sokongan →
-            </button>
+            {isHusband ? (
+              <button
+                onClick={onNavigateToGuide}
+                className="text-[#8C4A5E] text-[11px] hover:underline"
+              >
+                Lihat panduan frasa sokongan →
+              </button>
+            ) : canLog ? (
+              <button
+                onClick={onOpenQuickLog}
+                className="text-[#8C4A5E] text-[11px] hover:underline"
+              >
+                Catat di jurnal →
+              </button>
+            ) : null}
           </div>
 
           <div className="space-y-1.5">

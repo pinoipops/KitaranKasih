@@ -31,7 +31,8 @@ export const LogScreen: React.FC<LogScreenProps> = ({
   onBack,
 }) => {
   const [selectedDate, setSelectedDate] = useState(initialDate);
-  const [author, setAuthor] = useState<'isteri' | 'suami'>('isteri');
+  // The journal is the wife's own; the husband writes in the Situasi tab instead.
+  const author: 'isteri' | 'suami' = 'isteri';
 
   const currentLog = existingLogs.find((l) => l.date === selectedDate && l.author === author);
   const [mood, setMood] = useState<DailyLog['mood']>(currentLog?.mood || 'tenang');
@@ -71,12 +72,6 @@ export const LogScreen: React.FC<LogScreenProps> = ({
   const handleDateChange = (newDate: string) => {
     setSelectedDate(newDate);
     const found = existingLogs.find((l) => l.date === newDate && l.author === author);
-    applyLogFields(found);
-  };
-
-  const handleAuthorChange = (nextAuthor: 'isteri' | 'suami') => {
-    setAuthor(nextAuthor);
-    const found = existingLogs.find((l) => l.date === selectedDate && l.author === nextAuthor);
     applyLogFields(found);
   };
 
@@ -185,34 +180,6 @@ export const LogScreen: React.FC<LogScreenProps> = ({
                 onChange={(e) => handleDateChange(e.target.value)}
                 className="mt-1 px-3 py-1.5 bg-[#F8F7F4] rounded-xl border border-[#DDD5CB] text-xs text-[#262422] focus:outline-hidden focus:border-[#8C4A5E]"
               />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-[#4D4742]">Penulis Catatan</label>
-              <div className="flex items-center gap-1 mt-1 bg-[#F8F7F4] p-0.5 rounded-xl border border-[#DDD5CB]">
-                <button
-                  type="button"
-                  onClick={() => handleAuthorChange('isteri')}
-                  className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
-                    author === 'isteri'
-                      ? 'bg-[#8C4A5E] text-white shadow-xs'
-                      : 'text-[#696159] hover:bg-[#EEF1EC]'
-                  }`}
-                >
-                  {settings.wifeName || 'Pasangan A'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleAuthorChange('suami')}
-                  className={`px-3 py-1 rounded-lg text-xs font-medium transition-colors ${
-                    author === 'suami'
-                      ? 'bg-[#8C4A5E] text-white shadow-xs'
-                      : 'text-[#696159] hover:bg-[#EEF1EC]'
-                  }`}
-                >
-                  {settings.husbandName || 'Pasangan B'}
-                </button>
-              </div>
             </div>
           </div>
         </div>
