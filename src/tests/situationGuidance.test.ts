@@ -131,3 +131,23 @@ describe('husband notes storage', () => {
     expect(getStoredHusbandNotes()[0].tags).toEqual(['kerja_rumah']);
   });
 });
+
+describe('safety detection refinements', () => {
+  it('does not treat cooking as violence', () => {
+    expect(detectSafetyNotice('Tolong tumbuk sambal belacan untuk makan malam')).toBeNull();
+  });
+  it('still flags real violence and extra words', () => {
+    expect(detectSafetyNotice('dia kata saya tumbuk dia')?.level).toBe('keselamatan');
+    expect(detectSafetyNotice('saya sepak pintu dan halau dia')?.level).toBe('keselamatan');
+  });
+  it('flags English and slang self-harm wording', () => {
+    expect(detectSafetyNotice('dia cakap suicide')?.level).toBe('kesihatan_mental');
+    expect(detectSafetyNotice('dia ugut nak telan ubat')?.level).toBe('kesihatan_mental');
+  });
+  it('does not match inside longer words', () => {
+    expect(detectSafetyNotice('pukulan angin kuat malam tadi')).toBeNull();
+  });
+  it('lists Talian HEAL for mental-health notices', () => {
+    expect(detectSafetyNotice('nak mati')?.contacts.join(' ')).toContain('15555');
+  });
+});

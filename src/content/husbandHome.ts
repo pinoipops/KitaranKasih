@@ -80,7 +80,7 @@ export const HUSBAND_HOME: Record<CyclePhase, HusbandPhaseHome> = {
     ],
     mainAction: {
       title: 'Buat sekarang apa yang biasanya dia tegur',
-      detail: 'Kerja yang kerap ditegurkan, siapkan dahulu sebelum dia menyebutnya. Itu cara paling berkesan mengelakkan salah faham.',
+      detail: 'Siapkan dahulu kerja rumah yang kerap menjadi punca teguran, sebelum dia sempat menyebutnya. Itu cara paling berkesan mengelakkan salah faham.',
     },
     otherActions: [
       'Tanya dengan lembut: "Ada apa-apa yang saya boleh ringankan hari ni?"',

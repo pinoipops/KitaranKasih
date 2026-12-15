@@ -47,7 +47,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
       case 'haid':
         return [
           { id: 's-h1', text: 'Rehat secukupnya. Tuam hangat pada perut jika terasa selesa.' },
-          { id: 's-h2', text: 'Minum air secukupnya dan makan makanan yang mengenyangkan.' },
+          { id: 's-h2', text: 'Minum air secukupnya dan ambil makanan berkhasiat, termasuk sumber zat besi seperti bayam, daging atau kekacang.' },
           { id: 's-h3', text: 'Minta bantuan kerja rumah jika letih. Meminta bantuan itu wajar.' },
         ];
       case 'folikular':
@@ -66,7 +66,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
         return [
           { id: 's-l1', text: 'Beritahu orang rumah apa yang membantu: ruang, bantuan, atau sekadar didengar.' },
           { id: 's-l2', text: 'Tidur cukup dan kurangkan kafein jika rasa gelisah.' },
-          { id: 's-l3', text: 'Jika perubahan mood yang teruk berulang setiap bulan, bincangkan dengan doktor.' },
+          { id: 's-l3', text: 'Jika perubahan mood atau kesakitan yang teruk berulang setiap bulan hingga mengganggu rutin harian, bincangkan dengan doktor.' },
         ];
       default:
         return [
@@ -140,6 +140,12 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
             <ArrowRight className="w-3 h-3" />
           </button>
         </div>
+
+        {status.daysUntilNextPeriod !== null && status.daysUntilNextPeriod < -5 && (
+          <p role="note" className="mt-3 text-xs text-[#5C4A2B] bg-[#FBF5E8] border border-[#E8D9B5] rounded-xl p-3 leading-relaxed">
+            Haid anda lewat beberapa hari daripada anggaran. Tekanan, keletihan atau perubahan rutin boleh mempengaruhi tarikhnya, dan kehamilan juga satu kemungkinan. Pertimbangkan ujian kehamilan atau rujuk klinik jika perlu.
+          </p>
+        )}
 
         {status.isEstimateUncertain && status.uncertaintyReason && (
           <div className="mt-3 p-2.5 rounded-2xl bg-[#FBF4EC] border border-[#ECD9C5] text-xs text-[#7A5A38] flex items-start gap-2">

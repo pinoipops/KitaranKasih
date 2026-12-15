@@ -20,7 +20,7 @@ export const TAG_INFO: TagInfo[] = [
   },
   {
     id: 'ditegur',
-    label: 'Kena tegur / leteran',
+    label: 'Kena tegur / pasangan marah',
     keywords: ['leter', 'tegur', 'marah', 'bising', 'membebel', 'bebel', 'tengking', 'jerit', 'merajuk'],
   },
   {
@@ -45,6 +45,25 @@ export const TAG_INFO: TagInfo[] = [
   },
 ];
 
+/**
+ * Whole-word match, used only for safety words so they do not fire inside another word.
+ * Inflected forms (memukul, dipukul) are listed explicitly in SAFETY_RULES.
+ * Tag suggestion keeps plain substring matching on purpose, so stems like "tegur" still match "ditegur".
+ */
+export function containsWord(text: string, word: string): boolean {
+  const t = text.toLowerCase();
+  const w = word.toLowerCase();
+  let from = 0;
+  while (true) {
+    const i = t.indexOf(w, from);
+    if (i === -1) return false;
+    const before = i === 0 ? '' : t[i - 1];
+    const after = i + w.length >= t.length ? '' : t[i + w.length];
+    if (!/[\p{L}\p{N}]/u.test(before) && !/[\p{L}\p{N}]/u.test(after)) return true;
+    from = i + 1;
+  }
+}
+
 /** Suggest tags from free text by simple keyword matching. Order follows TAG_INFO. */
 export function suggestTags(text: string): SituationTag[] {
   const t = text.toLowerCase();
@@ -63,34 +82,50 @@ export interface SafetyNotice {
 const SAFETY_RULES: Array<{ level: SafetyLevel; words: string[] }> = [
   {
     level: 'kesihatan_mental',
-    words: ['bunuh diri', 'nak mati', 'mahu mati', 'tak nak hidup', 'cederakan diri', 'melukakan diri', 'mencederakan diri', 'toreh tangan'],
+    words: [
+      'bunuh diri', 'membunuh diri', 'nak mati', 'mahu mati', 'tak nak hidup', 'tak guna hidup', 'tidak mahu hidup',
+      'cederakan diri', 'melukakan diri', 'mencederakan diri', 'toreh tangan', 'kelar tangan', 'kelar diri',
+      'telan ubat', 'gantung diri', 'terjun bangunan', 'suicide', 'self harm', 'self-harm',
+    ],
   },
   {
     level: 'keselamatan',
-    words: ['pukul', 'tampar', 'tendang', 'cekik', 'ugut', 'ancam', 'baling', 'tumbuk', 'takut dengan saya', 'takut pada saya', 'dia takut'],
+    words: [
+      'pukul', 'memukul', 'dipukul', 'tampar', 'menampar', 'tendang', 'sepak', 'terajang', 'cekik', 'ugut', 'mengugut',
+      'ancam', 'mengancam', 'baling', 'tumbuk', 'menumbuk', 'hempas', 'kurung', 'halau', 'pecah barang', 'rosak barang',
+      'cederakan dia', 'takut dengan saya', 'takut pada saya', 'dia takut',
+    ],
   },
 ];
+
+/** Cooking phrases that contain a safety word but are not about violence, e.g. "tumbuk sambal". */
+const FOOD_PHRASES = /\b(tumbuk|menumbuk)\s+(sambal|cili|bawang|lada|rempah|halia|belacan|serai|kunyit|bumbu|ikan|daging)\b/giu;
 
 const SAFETY_TEXT: Record<SafetyLevel, Omit<SafetyNotice, 'level'>> = {
   keselamatan: {
     title: 'Perkara ini lebih penting daripada panduan kitaran',
     message:
       'Jika ada keganasan, ugutan atau ketakutan, itu bukan kesan hormon dan tidak boleh diselesaikan dengan "bersabar". Hentikan perbalahan, beri jarak yang selamat, dan dapatkan bantuan. Jika anda risau tentang tindakan anda sendiri ketika marah, bercakaplah dengan orang yang dipercayai atau pihak profesional.',
-    contacts: ['Kecemasan: 999', 'Talian Kasih: 15999'],
+    contacts: ['Kecemasan: 999', 'Talian Kasih (24 jam): 15999, atau WhatsApp 019-261 5999'],
   },
   kesihatan_mental: {
     title: 'Ini perlu diambil serius',
     message:
       'Kenyataan tentang mencederakan diri atau tidak mahu hidup tidak boleh dianggap perubahan mood biasa. Tinggal bersama dia, dengar tanpa menghakimi, dan hubungi bantuan profesional segera. Jika dia dalam bahaya sekarang, hubungi 999.',
-    contacts: ['Kecemasan: 999', 'Befrienders KL: 03-7627 2929', 'Talian Kasih: 15999'],
+    contacts: [
+      'Kecemasan: 999',
+      'Talian HEAL (KKM): 15555',
+      'Befrienders KL (24 jam): 03-7627 2929',
+      'Talian Kasih (24 jam): 15999, atau WhatsApp 019-261 5999',
+    ],
   },
 };
 
 /** The most serious notice that matches the text, or null. Mental-health wording wins over violence wording. */
 export function detectSafetyNotice(text: string): SafetyNotice | null {
-  const t = text.toLowerCase();
+  const cleaned = text.replace(FOOD_PHRASES, ' ');
   for (const rule of SAFETY_RULES) {
-    if (rule.words.some((w) => t.includes(w))) {
+    if (rule.words.some((w) => containsWord(cleaned, w))) {
       return { level: rule.level, ...SAFETY_TEXT[rule.level] };
     }
   }
@@ -132,7 +167,7 @@ interface TagGuidance {
 const TAG_GUIDANCE: Record<SituationTag, TagGuidance> = {
   kerja_rumah: {
     steps: [
-      'Siapkan kerja yang ditegurkan itu sekarang, sebelum dia perlu menyebutnya sekali lagi.',
+      'Siapkan kerja yang ditegur itu sekarang, sebelum dia perlu menyebutnya sekali lagi.',
       'Tanya terus: "Selain ini, ada apa lagi yang saya boleh ambil alih hari ini?"',
     ],
     phrases: [

@@ -17,6 +17,8 @@ const PHASE_NAME: Record<CyclePhase, string> = {
 
 /** A tag needs at least this many notes on different days before it is called a pattern. */
 export const MIN_PATTERN_NOTES = 3;
+/** Notes of a tag must span at least this many days (roughly one cycle phase to the next) to count as a pattern. */
+export const MIN_PATTERN_SPAN_DAYS = 14;
 /** Share of a tag's notes that must fall in one phase. */
 export const MIN_PATTERN_SHARE = 0.6;
 /** Reminder window: this many days before the expected period (0 = the expected day itself). */
@@ -26,6 +28,7 @@ export interface TagPattern {
   tag: SituationTag;
   total: number;
   distinctDays: number;
+  spanDays: number;
   byPhase: Record<CyclePhase, number>;
   dominantPhase: CyclePhase | null;
   dominantShare: number;
@@ -34,6 +37,7 @@ export interface TagPattern {
 
 export function analyzePatterns(notes: HusbandNote[]): TagPattern[] {
   const map = new Map<SituationTag, { total: number; days: Set<string>; byPhase: Record<CyclePhase, number> }>();
+  const dayMs = 24 * 60 * 60 * 1000;
   for (const n of notes) {
     for (const tag of n.tags) {
       let e = map.get(tag);
@@ -58,16 +62,20 @@ export function analyzePatterns(notes: HusbandNote[]): TagPattern[] {
         dominantPhase = p;
       }
     }
+    const times = [...e.days].map((d) => Date.parse(d + 'T00:00:00Z')).filter((n) => !Number.isNaN(n));
+    const spanDays = times.length > 1 ? Math.round((Math.max(...times) - Math.min(...times)) / dayMs) : 0;
     const dominantShare = withPhase > 0 ? best / withPhase : 0;
     out.push({
       tag,
       total: e.total,
       distinctDays: e.days.size,
+      spanDays,
       byPhase: e.byPhase,
       dominantPhase,
       dominantShare,
       isPattern:
         e.days.size >= MIN_PATTERN_NOTES &&
+        spanDays >= MIN_PATTERN_SPAN_DAYS &&
         withPhase >= MIN_PATTERN_NOTES &&
         dominantShare >= MIN_PATTERN_SHARE,
     });

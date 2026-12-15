@@ -66,6 +66,17 @@ describe('analyzePatterns', () => {
     expect(analyzePatterns(spread)[0].isPattern).toBe(false);
   });
 
+  it('does not call three notes inside one cycle a pattern', () => {
+    const oneCycle = [
+      note(1, '2026-10-24', 'luteal', ['ditegur']),
+      note(2, '2026-10-25', 'luteal', ['ditegur']),
+      note(3, '2026-10-26', 'luteal', ['ditegur']),
+    ];
+    const p = analyzePatterns(oneCycle)[0];
+    expect(p.spanDays).toBe(2);
+    expect(p.isPattern).toBe(false);
+  });
+
   it('ignores notes without a phase when judging dominance', () => {
     const noPhase = [1, 2, 3].map((i) => note(i, `2026-10-0${i}`, null, ['senyap']));
     expect(analyzePatterns(noPhase)[0].isPattern).toBe(false);

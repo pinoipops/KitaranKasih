@@ -56,6 +56,11 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
           icon: Home,
         },
         {
+          title: 'Faham Perubahan Rutin Ibadahnya',
+          desc: 'Ketika uzur syarie (tidak solat atau berpuasa), jangan bertanya soalan sensitif di hadapan orang lain. Tetap ajak dia berkongsi masa yang tenang bersama.',
+          icon: Heart,
+        },
+        {
           title: 'Hormati Ruang Rehat',
           desc: 'Benarkan waktu tidur yang mencukupi dan jangan jadikan kelesuan fizikal sebagai isu peribadi.',
           icon: Shield,
@@ -63,11 +68,11 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
       ],
       phrases: [
         {
-          prompt: 'Kelihatan letih hari ini. Baringlah rehat dulu, urusan makan malam dan dapur biar diselesaikan.',
+          prompt: 'Awak nampak letih hari ni. Baringlah rehat dulu, hal makan malam dan dapur biar saya uruskan.',
           why: 'Mengurangkan beban mental dan memberi kelegaan serta-merta tanpa perlu diminta.',
         },
         {
-          prompt: 'Nak disediakan tuam suam atau ditemankan berehat sekejap?',
+          prompt: 'Nak saya sediakan tuam suam, atau awak nak saya temankan rehat sekejap?',
           why: 'Tawarkan bantuan terlebih dahulu dan sentiasa hormati pilihan untuk berehat atau bersendirian.',
         },
       ],
@@ -101,11 +106,11 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
       ],
       phrases: [
         {
-          prompt: 'Seronok melihat tenaga yang positif hari ini. Hujung minggu ini nak pergi jalan-jalan santai berdua?',
+          prompt: 'Seronok tengok awak bertenaga hari ni. Hujung minggu ni nak keluar jalan-jalan santai berdua?',
           why: 'Meraikan tenaga positif dan mengeratkan hubungan secara proaktif.',
         },
         {
-          prompt: 'Sangat dihargai usaha minggu ini. Ada apa-apa rancangan atau idea yang ingin dikongsikan?',
+          prompt: 'Saya hargai usaha awak minggu ni. Ada apa-apa rancangan atau idea yang awak nak kongsikan?',
           why: 'Menunjukkan sokongan tulen terhadap pencapaian dan idea pasangan.',
         },
       ],
@@ -117,7 +122,7 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
     ovulasi_anggaran: {
       title: 'Fasa Ovulasi (Anggaran Pertengahan Kitaran)',
       biologicalContext:
-        'Puncak paras estrogen mencetuskan lonjakan LH. Tahap keyakinan diri, keterbukaan komunikasi, dan daya tarikan biasanya berada pada tahap kemuncak kitaran.',
+        'Perubahan hormon pada pertengahan kitaran membuatkan sebahagian wanita berasa lebih yakin, bertenaga, dan terbuka untuk berbual. Namun, pengalaman ini berbeza bagi setiap individu.',
       husbandMindset:
         'Sambut kehangatan komunikasi, puji kebaikan dan keanggunan pasangan, serta nikmati saat harmoni bersama.',
       supportActions: [
@@ -134,7 +139,7 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
       ],
       phrases: [
         {
-          prompt: 'Nampak sangat ceria dan bertenaga hari ini. Terima kasih kerana sentiasa membawa ketenangan.',
+          prompt: 'Awak nampak ceria hari ni. Terima kasih sebab selalu bawa ketenangan dalam rumah kita.',
           why: 'Pujian ikhlas membina rasa dihargai dan keyakinan emosi yang kukuh.',
         },
       ],
@@ -145,9 +150,9 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
     luteal: {
       title: 'Fasa Luteal (Pra-Kitaran)',
       biologicalContext:
-        'Progesteron dominan sebelum menurun jika tiada persenyawaan. Perubahan biokimia ini boleh menyebabkan sensitiviti emosi, kembung, keletihan, atau sakit kepala pada sesetengah wanita.',
+        'Selepas ovulasi, paras hormon berubah menjelang haid seterusnya. Perubahan ini boleh menyebabkan sesetengah wanita berasa lebih sensitif, kembung, letih, atau sakit kepala.',
       husbandMindset:
-        'Tingkatkan kesabaran, jangan cepat berkecil hati, dan cipta suasana rumah yang aman tanpa provokasi atau kritikan.',
+        'Tingkatkan kesabaran, dengar keluhannya tanpa cepat membela diri, dan bantu kurangkan beban supaya suasana rumah kekal tenang.',
       supportActions: [
         {
           title: 'Sabar & Beri Ruang Emosi',
@@ -167,11 +172,11 @@ export const GuideScreen: React.FC<GuideScreenProps> = ({
       ],
       phrases: [
         {
-          prompt: 'Ada apa-apa yang membuatkan rasa kurang selesa hari ini? Ruang sedia ada jika ingin meluahkan atau berehat.',
+          prompt: 'Ada apa-apa yang buat awak tak selesa hari ni? Kalau awak nak cerita atau nak rehat, saya ada.',
           why: 'Membuka ruang tanpa memberi label negatif atau menuduh emosi tidak rasional.',
         },
         {
-          prompt: 'Kalau ada apa-apa yang boleh dibantu mudahkan petang ini, maklumkan sahaja ya.',
+          prompt: 'Kalau ada apa-apa yang saya boleh bantu petang ni, bagitahu saya ya.',
           why: 'Menawarkan bantuan dengan sikap rendah diri dan penuh rasa tanggungjawab.',
         },
       ],

@@ -28,7 +28,7 @@ export const PHASE_CONFIG: Record<CyclePhase, PhaseDetails> = {
     key: 'ovulasi_anggaran',
     label: 'Fasa Ovulasi (Anggaran)',
     shortLabel: 'Ovulasi (Anggaran)',
-    description: 'Zon pertengahan kitaran secara anggaran kalendar statistik. Tahap keyakinan dan komunikasi biasanya berada pada tahap positif.',
+    description: 'Anggaran pertengahan kitaran berdasarkan kiraan kalendar. Pada waktu ini, sebahagian wanita berasa lebih yakin dan selesa berbual.',
     partnerTip: 'Puji usahanya, dengar dengan minat, dan nikmati perbualan mendalam tanpa gangguan gajet.',
     accentColor: '#6B5282',
     bgColor: '#F6F3F9',
