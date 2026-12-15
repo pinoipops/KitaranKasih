@@ -28,7 +28,7 @@ export const HUSBAND_HOME: Record<CyclePhase, HusbandPhaseHome> = {
   haid: {
     subtitle: 'Fasa rehat dan pemulihan fizikal',
     dayHint: 'Fasa haid. Utamakan keselesaannya dan ringankan beban rumah.',
-    headline: 'Badannya sedang bekerja keras. Tenaga biasanya paling rendah dalam kitaran.',
+    headline: 'Pada fasa haid ini, ramai wanita berasa letih dan kurang bertenaga, dan mungkin saja berlaku pada sang isteri.',
     feeling: [
       'Badan sedang bekerja keras meluruhkan lapisan rahim, jadi tenaga biasanya paling rendah dalam kitaran.',
       'Sebahagian wanita mengalami senggugut, sakit pinggang atau pening kepala.',
@@ -49,7 +49,7 @@ export const HUSBAND_HOME: Record<CyclePhase, HusbandPhaseHome> = {
   folikular: {
     subtitle: 'Selepas haid, tenaga beransur pulih',
     dayHint: 'Fasa selepas haid. Sesuai untuk berbual dan merancang.',
-    headline: 'Tenaga biasanya sedang pulih. Waktu yang lebih mudah untuk berbual dengan tenang.',
+    headline: 'Selepas haid ini, ramai wanita berasa tenaga beransur pulih dan lebih mudah berbual, dan mungkin saja berlaku pada sang isteri.',
     feeling: [
       'Sebahagian wanita rasa lebih bertenaga dan lebih fokus.',
       'Mood biasanya lebih stabil berbanding beberapa hari sebelumnya.',
@@ -69,7 +69,7 @@ export const HUSBAND_HOME: Record<CyclePhase, HusbandPhaseHome> = {
   ovulasi_anggaran: {
     subtitle: 'Pertengahan kitaran, mengikut anggaran kalendar',
     dayHint: 'Anggaran pertengahan kitaran. Sesuai untuk masa berdua.',
-    headline: 'Pertengahan kitaran (anggaran). Ramai wanita rasa lebih terbuka berbual.',
+    headline: 'Pada pertengahan kitaran ini, kebanyakan wanita berasa lebih terbuka untuk berbual, dan mungkin saja berlaku pada sang isteri.',
     feeling: [
       'Sebahagian wanita rasa lebih yakin, ceria dan mudah diajak berbincang.',
       'Ini hanya anggaran. Dia mungkin tidak merasai apa-apa perubahan, dan itu normal.',
@@ -89,7 +89,7 @@ export const HUSBAND_HOME: Record<CyclePhase, HusbandPhaseHome> = {
   luteal: {
     subtitle: 'Beberapa hari sebelum haid',
     dayHint: 'Fasa sebelum haid. Utamakan ketenangan dan selesaikan teguran lebih awal.',
-    headline: 'Beberapa hari sebelum haid. Sebahagian wanita lebih sensitif dan mudah letih.',
+    headline: 'Pada beberapa hari sebelum haid ini, sebahagian wanita berasa lebih sensitif dan mudah letih, dan mungkin saja berlaku pada sang isteri.',
     feeling: [
       'Sebahagian wanita mengalami letih, kembung atau mood yang lebih sensitif (kadangkala dipanggil PMS).',
       'Perkara kecil yang tertangguh boleh terasa lebih membebankan daripada biasa.',

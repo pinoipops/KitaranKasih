@@ -15,6 +15,13 @@ interface HusbandHomeScreenProps {
   onNavigateToGuide: () => void;
 }
 
+const PHASE_NAME: Record<CyclePhase, string> = {
+  haid: 'Haid',
+  folikular: 'Folikular',
+  ovulasi_anggaran: 'Ovulasi',
+  luteal: 'Luteal',
+};
+
 const DEFAULT_WIFE_NAMES = ['', 'Isteri', 'Pasangan A'];
 
 export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
@@ -59,6 +66,12 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
     );
   }
 
+  const heading = DEFAULT_WIFE_NAMES.includes(wifeName)
+    ? 'Hari Ini Bersama Isteri Tersayang'
+    : `Hari Ini Bersama ${wifeName}`;
+  const phaseIndex = PHASE_ORDER.indexOf(phase);
+  const cycleLen = settings.defaultCycleLength || 28;
+
   const days = status.daysUntilNextPeriod;
   const nextText =
     days === null
@@ -94,43 +107,59 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
         </div>
       )}
 
-      {/* Where she is now */}
+      {/* Where she is now: the start of the journey */}
       <section
         className="rounded-3xl p-5 border space-y-3"
         style={{ background: cfg.bgColor, borderColor: cfg.borderColor }}
         aria-label="Keadaan semasa"
       >
-        <p className="text-[11px] font-medium uppercase tracking-wider" style={{ color: cfg.textColor }}>
-          Hari ini bersama {who}
+        <p className="text-[11px] font-medium tracking-wide" style={{ color: cfg.textColor }}>
+          {heading}
         </p>
         <div>
           <h2 className="text-2xl font-serif font-bold" style={{ color: cfg.textColor }}>
-            {cfg.shortLabel}
+            Fasa {PHASE_NAME[phase]}
           </h2>
-          <p className="text-xs mt-0.5" style={{ color: cfg.textColor }}>
-            Hari ke-{status.currentDayInCycle} kitaran · {content.subtitle}
+          <p className="text-xs mt-1 leading-relaxed" style={{ color: cfg.textColor }}>
+            Hari ke-{status.currentDayInCycle} kitaran (jangkaan), mengikut anggaran di kalendar.
           </p>
         </div>
         <p className="text-sm leading-relaxed text-[#262422]">{content.headline}</p>
 
-        <ol className="flex items-center gap-1" aria-label="Fasa kitaran">
-          {PHASE_ORDER.map((p) => {
-            const c = PHASE_CONFIG[p];
-            const current = p === phase;
-            return (
-              <li
-                key={p}
-                aria-current={current ? 'step' : undefined}
-                className={`flex-1 text-center rounded-full py-1 text-[10px] font-medium border ${
-                  current ? 'text-white' : 'bg-white/70 text-[#6E6760] border-[#E2E5DE]'
-                }`}
-                style={current ? { background: c.accentColor, borderColor: c.accentColor } : undefined}
-              >
-                {p === 'ovulasi_anggaran' ? 'Ovulasi' : c.shortLabel}
-              </li>
-            );
-          })}
-        </ol>
+        <div>
+          <p className="text-[10.5px] mb-1.5" style={{ color: cfg.textColor }}>
+            Perjalanan kitaran · hari {status.currentDayInCycle} daripada kira-kira {cycleLen}
+          </p>
+          <ol className="grid grid-cols-4 gap-1.5" aria-label="Perjalanan melalui empat fasa">
+            {PHASE_ORDER.map((p, i) => {
+              const c = PHASE_CONFIG[p];
+              const current = p === phase;
+              const reached = i <= phaseIndex;
+              return (
+                <li key={p} aria-current={current ? 'step' : undefined} className="space-y-1">
+                  <div
+                    className="h-1.5 rounded-full"
+                    style={{ background: reached ? c.accentColor : 'rgba(0,0,0,0.08)' }}
+                  />
+                  <div className="flex items-center gap-1">
+                    <span
+                      className="w-2 h-2 rounded-full shrink-0"
+                      style={{
+                        background: reached ? c.accentColor : 'transparent',
+                        border: `1.5px solid ${reached ? c.accentColor : '#B5ADA4'}`,
+                        boxShadow: current ? `0 0 0 3px ${c.borderColor}` : undefined,
+                      }}
+                      aria-hidden="true"
+                    />
+                    <span className={`text-[10px] ${current ? 'font-semibold text-[#262422]' : 'text-[#6E6760]'}`}>
+                      {PHASE_NAME[p]}
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
 
         {nextText && (
           <p className="flex items-center gap-1.5 text-xs text-[#4A443F]">
