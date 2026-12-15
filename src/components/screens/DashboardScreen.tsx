@@ -13,6 +13,7 @@ import {
 import { CalculatedCycleStatus, DailyLog, PeriodEntry, PhaseDetails, UserSettings } from '../../types/cycle';
 import { PhaseBadge } from '../common/PhaseBadge';
 import { formatMalayDate } from '../../utils/dateUtils';
+import type { Reminder } from '../../utils/patterns';
 
 interface DashboardScreenProps {
   status: CalculatedCycleStatus;
@@ -21,6 +22,7 @@ interface DashboardScreenProps {
   periods: PeriodEntry[];
   onOpenQuickLog: () => void;
   canLog?: boolean;
+  reminder?: Reminder | null;
   onNavigateToCalendar: () => void;
   onNavigateToGuide: () => void;
   onNavigateToSummary: () => void;
@@ -43,6 +45,7 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
   periods: _periods,
   onOpenQuickLog,
   canLog = true,
+  reminder = null,
   onNavigateToCalendar,
   onNavigateToGuide,
   onNavigateToSummary,
@@ -88,6 +91,22 @@ export const DashboardScreen: React.FC<DashboardScreenProps> = ({
 
   return (
     <div className="space-y-4 pb-4 px-4 pt-3">
+      {reminder && (
+        <div role="status" className="rounded-2xl border border-[#E3C7D0] bg-[#FEF2F5] p-4 space-y-1.5">
+          <h3 className="text-sm font-serif font-semibold text-[#5C2B3B]">{reminder.title}</h3>
+          <p className="text-xs text-[#5C2B3B] leading-relaxed">{reminder.message}</p>
+          {reminder.hints.length > 0 && (
+            <ul className="space-y-1">
+              {reminder.hints.map((h) => (
+                <li key={h} className="text-xs text-[#423D39] pl-3 relative before:content-['•'] before:absolute before:left-0">
+                  {h}
+                </li>
+              ))}
+            </ul>
+          )}
+          {reminder.caveat && <p className="text-[10.5px] text-[#80776F]">{reminder.caveat}</p>}
+        </div>
+      )}
       <div className="tk-card-elevated p-6 bg-gradient-to-br from-[#FFFDFB] to-[#EEF1EC] border-[#EAE1D5] relative overflow-hidden">
         <div className="flex items-start justify-between">
           <div>

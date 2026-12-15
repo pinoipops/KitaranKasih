@@ -277,10 +277,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#F8F7F4] border border-[#E2E5DE]">
             <div>
               <span className="text-xs font-medium text-[#262422] block">
-                Peringatan Lembut Harian (Simulasi)
+                Peringatan sebelum haid
               </span>
               <span className="text-[10px] text-[#7A726A]">
-                Peringatan empati & tip pasangan di skrin utama
+                Peringatan di skrin utama suami kira-kira 2 hari sebelum haid dijangka
               </span>
             </div>
             <input

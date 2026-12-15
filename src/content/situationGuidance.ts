@@ -276,3 +276,12 @@ export function resolveGuidance(input: GuidanceInput): Guidance {
       'Panduan ini umum dan berasaskan peraturan tetap, bukan nasihat perubatan atau kaunseling. Fasa adalah anggaran dan pengalaman setiap wanita berbeza.',
   };
 }
+
+/** One short prevention tip per tag, used by reminders. */
+export function getPreventionHint(tag: SituationTag): string {
+  return TAG_GUIDANCE[tag].prevent[0];
+}
+
+export function getTagLabel(tag: SituationTag): string {
+  return TAG_INFO.find((t) => t.id === tag)?.label ?? tag;
+}

@@ -21,6 +21,7 @@ import {
   saveSettings,
 } from './utils/storage';
 import { calculateCycleStatus } from './utils/cycleCalculator';
+import { getUpcomingReminder } from './utils/patterns';
 import { ActiveTab, canLogDaily, isTabAllowed, resolveRole } from './utils/navigation';
 import { getTodayISO } from './utils/dateUtils';
 import { Header } from './components/layout/Header';
@@ -64,6 +65,10 @@ export function App() {
 
   const today = getTodayISO();
   const status: CalculatedCycleStatus = calculateCycleStatus(periods, settings, today);
+  const reminder =
+    role === 'suami'
+      ? getUpcomingReminder(status, husbandNotes, settings.remindersEnabled ?? true)
+      : null;
   const todayLog =
     dailyLogs.find((l) => l.date === today && l.author === 'isteri') ||
     dailyLogs.find((l) => l.date === today);
@@ -192,6 +197,7 @@ export function App() {
           periods={periods}
           onOpenQuickLog={() => openQuickLogForDate(today)}
           canLog={canLog}
+          reminder={reminder}
           onNavigateToCalendar={() => setActiveTab('kalender')}
           onNavigateToGuide={() => setActiveTab('panduan')}
           onNavigateToSummary={() => setActiveTab('ringkasan')}
