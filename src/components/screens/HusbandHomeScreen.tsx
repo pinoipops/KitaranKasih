@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, CalendarPlus, CheckCircle2, Circle, Clock, MessageCircle, Quote } from 'lucide-react';
+import { ArrowRight, CalendarPlus, CheckCircle2, ChevronDown, Circle, Clock, MessageCircle, Quote } from 'lucide-react';
 import { CalculatedCycleStatus, CyclePhase, UserSettings } from '../../types/cycle';
 import { HUSBAND_HOME, PHASE_ORDER } from '../../content/husbandHome';
 import { PHASE_CONFIG } from '../../utils/cycleCalculator';
@@ -33,6 +33,7 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
   onNavigateToGuide,
 }) => {
   const [done, setDone] = useState<Record<string, boolean>>({});
+  const [showMain, setShowMain] = useState(false);
   const toggle = (id: string) => setDone((p) => ({ ...p, [id]: !p[id] }));
 
   const wifeName = (settings.wifeName ?? '').trim();
@@ -184,10 +185,30 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
 
       {/* One thing today */}
       <section className="tk-card p-4 bg-[#FFFDFB] space-y-3">
-        <div className="rounded-2xl bg-[#F3F6F1] border border-[#DCE5D7] p-3">
-          <p className="text-[10.5px] font-semibold uppercase tracking-wider text-[#2F5A43]">Satu perkara hari ini</p>
-          <h3 className="font-serif text-base font-semibold text-[#262422] mt-0.5">{content.mainAction.title}</h3>
-          <p className="text-xs text-[#3E5A4A] leading-relaxed mt-1">{content.mainAction.detail}</p>
+        <div className="rounded-2xl bg-[#F3F6F1] border border-[#DCE5D7]">
+          <button
+            type="button"
+            aria-expanded={showMain}
+            onClick={() => setShowMain((v) => !v)}
+            className="w-full text-left p-3 flex items-start gap-2"
+          >
+            <span className="flex-1">
+              <span className="block text-[10.5px] font-semibold uppercase tracking-wider text-[#2F5A43]">
+                Satu perkara hari ini
+              </span>
+              <span className="block font-serif text-base font-semibold text-[#262422] mt-0.5">
+                {content.mainAction.title}
+              </span>
+              {!showMain && <span className="block text-[11px] text-[#3E5A4A] mt-1">Ketik untuk penerangan lanjut</span>}
+            </span>
+            <ChevronDown
+              className={`w-4 h-4 mt-1 shrink-0 text-[#2F5A43] transition-transform ${showMain ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            />
+          </button>
+          {showMain && (
+            <p className="px-3 pb-3 text-xs text-[#3E5A4A] leading-relaxed">{content.mainAction.detail}</p>
+          )}
         </div>
 
         <div className="flex items-center justify-between text-xs">
