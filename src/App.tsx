@@ -197,6 +197,7 @@ export function App() {
           periods={periods}
           onOpenQuickLog={() => openQuickLogForDate(today)}
           canLog={canLog}
+          role={role}
           reminder={reminder}
           onNavigateToCalendar={() => setActiveTab('kalender')}
           onNavigateToGuide={() => setActiveTab('panduan')}

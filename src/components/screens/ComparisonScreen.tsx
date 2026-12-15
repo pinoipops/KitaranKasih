@@ -136,7 +136,7 @@ export const ComparisonScreen: React.FC<ComparisonScreenProps> = ({
                 ))}
               </div>
               <div className="p-2.5 rounded-xl bg-[#FAF6F2] border border-[#EAE1D5] text-[11px] text-[#6E6155] leading-relaxed">
-                💡 <strong>Catatan Kefahaman:</strong> Kehadiran gejala yang berulang ini membantu suami membuat persediaan awal (contohnya menyediakan air suam atau membantu kerja berat) beberapa hari sebelum fasa berkenaan tiba.
+                💡 <strong>Catatan Kefahaman:</strong> Gejala yang berulang ini membantu anda merancang awal, contohnya menyediakan masa rehat atau meminta bantuan kerja berat beberapa hari sebelum fasa berkenaan tiba.
               </div>
             </div>
           ) : (

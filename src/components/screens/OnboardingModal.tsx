@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import { PeriodEntry, UserRole, UserSettings } from '../../types/cycle';
 import { addDays, getTodayISO } from '../../utils/dateUtils';
-import { DisclaimerBox } from '../common/DisclaimerBox';
 import coupleWelcomeImg from '../../assets/couple-welcome.jpg';
 
 interface OnboardingModalProps {
@@ -379,14 +378,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     <h3 className="font-serif text-sm font-semibold text-[#262422]">Privasi Tempatan & Persetujuan</h3>
                   </div>
 
-                  <div className="text-xs text-[#5C5652] space-y-2 leading-relaxed">
-                    <p>
-                      🔒 <strong>Storan Setempat Pelayar:</strong> Rekod kitaran disimpan dalam storan setempat pelayar pada peranti ini. Sesiapa yang boleh membuka profil pelayar yang sama mungkin dapat melihat rekod. Memadam data laman boleh menyebabkan rekod hilang.
-                    </p>
-                    <p>
-                      🛡️ <strong>Tiada perkongsian antara telefon:</strong> Data anda tidak dihantar ke mana-mana pelayan dan tidak dikongsi dengan pasangan melalui aplikasi ini. Data ini tidak disulitkan (encryption) — sesiapa yang membuka profil pelayar yang sama pada peranti ini masih boleh melihatnya.
-                    </p>
-                  </div>
+                  <p className="text-xs text-[#5C5652] leading-relaxed">
+                    Data disimpan dalam pelayar peranti ini sahaja, tidak dihantar ke mana-mana dan tidak disulitkan.
+                    Fon dimuat turun dari Google Fonts pada lawatan pertama.
+                  </p>
 
                   <div className="pt-2 border-t border-[#EEF1EC]">
                     <label className="flex items-start gap-2.5 cursor-pointer">
@@ -397,13 +392,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                         className="mt-0.5 rounded text-[#8C4A5E] focus:ring-[#8C4A5E]"
                       />
                       <span className="text-xs text-[#423D39] font-medium leading-snug">
-                        Saya faham bahawa data disimpan secara setempat dan KitaranKasih adalah panduan empati peribadi, bukan khidmat perubatan klinikal.
+                        Saya faham data disimpan di peranti ini dan KitaranKasih bukan nasihat atau diagnosis perubatan.
                       </span>
                     </label>
                   </div>
                 </div>
-
-                <DisclaimerBox compact showTechnicalPrivacy />
 
                 <div className="flex gap-2">
                   <button
