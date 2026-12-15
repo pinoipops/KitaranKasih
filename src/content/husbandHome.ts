@@ -16,7 +16,7 @@ export interface HusbandPhaseHome {
   /** The single most useful thing to do today. */
   mainAction: { title: string; detail: string };
   /** Three smaller things (about ten minutes each). */
-  otherActions: string[];
+  otherActions: Array<{ title: string; detail: string }>;
   /** One sentence he can say today. */
   phrase: string;
   avoid: string[];
@@ -38,9 +38,9 @@ export const HUSBAND_HOME: Record<CyclePhase, HusbandPhaseHome> = {
       detail: 'Pilih yang biasanya dia buat, contohnya basuh pinggan atau urusan makan malam, dan siapkan sebelum dia perlu menyebutnya.',
     },
     otherActions: [
-      'Sediakan air suam atau tuam hangat jika dia kelihatan lenguh.',
-      'Uruskan makan malam supaya dia tidak perlu ke dapur.',
-      'Beri ruang rehat tanpa membuatnya rasa bersalah jika rumah tidak kemas.',
+      { title: "Sediakan air suam atau tuam hangat", detail: "Haba boleh membantu sebahagian wanita yang lenguh atau senggugut. Tanya dahulu sama ada dia mahu, kerana ada yang tidak selesa dengan tuam. Letakkan di tempat dia berehat dan jangan tunggu diminta." },
+      { title: "Uruskan makan malam", detail: "Masak ringkas atau beli makanan yang dia suka supaya dia tidak perlu ke dapur. Jika tidak pasti, tanya: \"Malam ni nak makan apa? Saya uruskan.\"" },
+      { title: "Beri ruang rehat tanpa rasa bersalah", detail: "Jika rumah tidak kemas, jangan sebut atau mengeluh. Biarkan dia tidur atau berehat, dan ambil alih tugas kecil yang biasanya dia buat." },
     ],
     phrase: 'Awak rehatlah dahulu. Hal rumah dan makan malam biar saya uruskan.',
     avoid: ['Jangan anggap sakitnya perkara kecil.', 'Jangan bising jika rumah tidak sekemas biasa.'],
@@ -57,9 +57,9 @@ export const HUSBAND_HOME: Record<CyclePhase, HusbandPhaseHome> = {
       detail: 'Ini masa yang baik untuk membincangkan isu yang berulang, contohnya pembahagian kerja rumah, ketika kedua-dua belah pihak tenang.',
     },
     otherActions: [
-      'Ajak dia berbual santai tentang perkara yang sedang dia usahakan minggu ini.',
-      'Cadangkan satu aktiviti ringan bersama, seperti berjalan petang atau minum teh.',
-      'Teruskan tugasan rumah yang sudah anda ambil alih.',
+      { title: "Ajak dia berbual santai", detail: "Tanya tentang perkara yang sedang dia usahakan minggu ini, dan dengar tanpa tergesa-gesa memberi pendapat atau penyelesaian." },
+      { title: "Cadangkan aktiviti ringan bersama", detail: "Berjalan petang, minum teh atau makan di luar. Pilih sesuatu yang kecil dan mudah supaya dia tidak rasa terbeban, dan ikut pilihannya." },
+      { title: "Teruskan tugasan rumah yang anda ambil alih", detail: "Jangan serahkan semula semua kerja hanya kerana dia sudah lebih bertenaga. Konsisten lebih bermakna daripada bantuan sekali-sekala." },
     ],
     phrase: 'Seronok tengok awak bertenaga hari ni. Hujung minggu ni nak keluar berdua?',
     avoid: ['Jangan anggap dia sudah pulih sepenuhnya dan kembalikan semua kerja rumah kepadanya.'],
@@ -76,9 +76,9 @@ export const HUSBAND_HOME: Record<CyclePhase, HusbandPhaseHome> = {
       detail: 'Telefon diketepikan, tanya tentang harinya, dan dengar tanpa memberi penyelesaian.',
     },
     otherActions: [
-      'Ucapkan satu penghargaan yang spesifik tentang usahanya minggu ini.',
-      'Dengar ceritanya dengan tumpuan penuh, tanpa tergesa-gesa memberi penyelesaian.',
-      'Elakkan membangkitkan isu lama secara mengejut.',
+      { title: "Ucapkan satu penghargaan yang spesifik", detail: "Sebut perkara tertentu, contohnya \"Terima kasih sebab uruskan hal sekolah anak minggu ni\", bukan sekadar \"terima kasih\"." },
+      { title: "Dengar dengan tumpuan penuh", detail: "Telefon diketepikan, pandang dia, dan jangan terus memberi penyelesaian. Kadangkala dia hanya mahu didengar." },
+      { title: "Elakkan membangkitkan isu lama secara mengejut", detail: "Suasana yang baik bukan tanda isu lama sudah selesai, tetapi ini bukan masa untuk menyerangnya tiba-tiba. Jika perlu dibincang, cadangkan masa yang sesuai dengan lembut." },
     ],
     phrase: 'Saya perasan awak uruskan banyak benda minggu ni. Terima kasih, saya hargai.',
     avoid: ['Jangan anggap suasana yang baik bermakna isu lama sudah selesai.'],
@@ -96,9 +96,9 @@ export const HUSBAND_HOME: Record<CyclePhase, HusbandPhaseHome> = {
       detail: 'Siapkan dahulu kerja rumah yang kerap menjadi punca teguran, sebelum dia sempat menyebutnya. Itu cara paling berkesan mengelakkan salah faham.',
     },
     otherActions: [
-      'Periksa dapur, sampah atau ruang tamu dan kemaskan satu bahagian sekarang.',
-      'Tanya dengan lembut: "Ada apa-apa yang saya boleh ringankan hari ni?"',
-      'Jika dia senyap, hadir dengan tenang. Jangan paksa dia ceria.',
+      { title: "Kemaskan satu bahagian rumah sekarang", detail: "Periksa dapur, sampah atau ruang tamu dan siapkan satu bahagian yang biasanya menjadi punca teguran, sebelum dia sempat menyebutnya." },
+      { title: "Tanya apa yang boleh diringankan", detail: "Tanya dengan lembut: \"Ada apa-apa yang saya boleh ringankan hari ni?\" Terima jawapannya tanpa membela diri." },
+      { title: "Hadir dengan tenang jika dia senyap", detail: "Jangan paksa dia ceria atau bercerita. Duduk berdekatan, tawarkan teh atau air, dan biarkan dia bersuara apabila bersedia." },
     ],
     phrase: 'Awak betul pasal tu. Maaf, saya buat sekarang.',
     avoid: ['Jangan sebut "awak tengah PMS" apabila dia mengadu.', 'Jangan membalas teguran dengan senarai kesalahannya.'],

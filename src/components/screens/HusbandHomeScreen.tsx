@@ -34,6 +34,7 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
 }) => {
   const [done, setDone] = useState<Record<string, boolean>>({});
   const [showMain, setShowMain] = useState(false);
+  const [open, setOpen] = useState<Record<string, boolean>>({});
   const toggle = (id: string) => setDone((p) => ({ ...p, [id]: !p[id] }));
 
   const wifeName = (settings.wifeName ?? '').trim();
@@ -83,7 +84,7 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
           ? 'Haid dijangka hari ini'
           : `Haid lewat ${Math.abs(days)} hari daripada anggaran`;
 
-  const actions = content.otherActions.map((t, i) => ({ id: 'o' + i, text: t }));
+  const actions = content.otherActions.map((t, i) => ({ id: 'o' + i, text: t.title, detail: t.detail }));
   const doneCount = actions.filter((a) => done[a.id]).length;
 
   return (
@@ -222,23 +223,42 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
         <ul className="space-y-1.5">
           {actions.map((a) => {
             const on = !!done[a.id];
+            const isOpen = !!open[a.id];
             return (
-              <li key={a.id}>
-                <button
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => toggle(a.id)}
-                  className={`w-full text-left p-2.5 rounded-xl border flex items-start gap-2.5 transition-colors ${
-                    on ? 'bg-[#F2F7F4] border-[#CADDCF] text-[#2E4C3E]' : 'bg-white border-[#E2E5DE] text-[#4A443F]'
-                  }`}
-                >
-                  {on ? (
-                    <CheckCircle2 className="w-4 h-4 mt-0.5 text-[#3E6B52] shrink-0" aria-hidden="true" />
-                  ) : (
-                    <Circle className="w-4 h-4 mt-0.5 text-[#B5ADA4] shrink-0" aria-hidden="true" />
-                  )}
-                  <span className={`text-xs ${on ? 'line-through opacity-80' : ''}`}>{a.text}</span>
-                </button>
+              <li
+                key={a.id}
+                className={`rounded-xl border transition-colors ${
+                  on ? 'bg-[#F2F7F4] border-[#CADDCF] text-[#2E4C3E]' : 'bg-white border-[#E2E5DE] text-[#4A443F]'
+                }`}
+              >
+                <div className="flex items-start gap-1">
+                  <button
+                    type="button"
+                    aria-pressed={on}
+                    aria-label={on ? `Batal tanda: ${a.text}` : `Tandakan selesai: ${a.text}`}
+                    onClick={() => toggle(a.id)}
+                    className="p-2.5 pr-1.5"
+                  >
+                    {on ? (
+                      <CheckCircle2 className="w-4 h-4 text-[#3E6B52]" aria-hidden="true" />
+                    ) : (
+                      <Circle className="w-4 h-4 text-[#B5ADA4]" aria-hidden="true" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    onClick={() => setOpen((p) => ({ ...p, [a.id]: !p[a.id] }))}
+                    className="flex-1 text-left py-2.5 pr-2.5 flex items-start gap-2"
+                  >
+                    <span className={`flex-1 text-xs ${on ? 'line-through opacity-80' : ''}`}>{a.text}</span>
+                    <ChevronDown
+                      className={`w-3.5 h-3.5 mt-0.5 shrink-0 text-[#80776F] transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
+                {isOpen && <p className="px-3 pb-3 pl-9 text-[11.5px] leading-relaxed text-[#4A443F]">{a.detail}</p>}
               </li>
             );
           })}
