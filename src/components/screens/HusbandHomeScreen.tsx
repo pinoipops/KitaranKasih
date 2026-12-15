@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ArrowRight, CalendarPlus, CheckCircle2, ChevronDown, Circle, Clock, MessageCircle, Quote } from 'lucide-react';
+import { ArrowRight, CalendarPlus, CheckCircle2, ChevronDown, Circle, Clock, MessageCircle } from 'lucide-react';
 import { CalculatedCycleStatus, CyclePhase, UserSettings } from '../../types/cycle';
 import { HUSBAND_HOME, PHASE_ORDER } from '../../content/husbandHome';
 import { PHASE_CONFIG } from '../../utils/cycleCalculator';
@@ -115,14 +115,12 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
         <p className="text-[11px] font-medium tracking-wide" style={{ color: cfg.textColor }}>
           {heading}
         </p>
-        <div>
-          <h2 className="text-2xl font-serif font-bold" style={{ color: cfg.textColor }}>
-            Fasa {PHASE_NAME[phase]}
-          </h2>
-          <p className="text-xs mt-1 leading-relaxed" style={{ color: cfg.textColor }}>
-            Hari ke-{status.currentDayInCycle} kitaran (jangkaan), mengikut anggaran di kalendar.
-          </p>
-        </div>
+        <blockquote className="font-serif text-xl font-semibold italic leading-snug" style={{ color: cfg.textColor }}>
+          "{content.phrase}"
+        </blockquote>
+        <p className="text-xs leading-relaxed" style={{ color: cfg.textColor }}>
+          Hari ini hari ke-{status.currentDayInCycle} kitaran, fasa {PHASE_NAME[phase].toLowerCase()}, mengikut jangkaan di kalendar.
+        </p>
         <p className="text-sm leading-relaxed text-[#262422]">{content.headline}</p>
 
         <div>
@@ -262,43 +260,6 @@ export const HusbandHomeScreen: React.FC<HusbandHomeScreenProps> = ({
               </li>
             );
           })}
-        </ul>
-      </section>
-
-      {/* What she may feel */}
-      <section className="tk-card p-4 bg-white space-y-2">
-        <h3 className="font-serif text-sm font-semibold text-[#262422]">Apa yang mungkin dirasainya</h3>
-        <ul className="space-y-1.5">
-          {content.feeling.map((f) => (
-            <li key={f} className="text-xs text-[#423D39] leading-relaxed pl-3 relative before:content-['•'] before:absolute before:left-0">
-              {f}
-            </li>
-          ))}
-        </ul>
-        <p className="text-[10.5px] text-[#80776F]">Fasa ini anggaran. Setiap wanita berbeza, jadi tanya dia.</p>
-      </section>
-
-      {/* A sentence to use */}
-      <section className="tk-card p-4 bg-white space-y-2">
-        <div className="flex items-center gap-1.5 text-[#8C4A5E]">
-          <Quote className="w-4 h-4" aria-hidden="true" />
-          <h3 className="font-serif text-sm font-semibold text-[#262422]">Ayat untuk hari ini</h3>
-        </div>
-        <p className="text-sm italic text-[#5C2B3B] bg-[#F7EDF0] border border-[#E3C7D0] rounded-xl px-3 py-2.5 leading-relaxed">
-          "{content.phrase}"
-        </p>
-        <p className="text-[10.5px] text-[#80776F]">Ubah mengikut cara anda berdua bercakap.</p>
-      </section>
-
-      {/* Avoid */}
-      <section className="tk-card p-4 bg-white space-y-2">
-        <h3 className="font-serif text-sm font-semibold text-[#262422]">Elakkan hari ini</h3>
-        <ul className="space-y-1.5">
-          {content.avoid.map((a) => (
-            <li key={a} className="text-xs text-[#423D39] leading-relaxed pl-3 relative before:content-['•'] before:absolute before:left-0">
-              {a}
-            </li>
-          ))}
         </ul>
       </section>
 
